@@ -1,10 +1,12 @@
 # Architecture and trust boundaries
 
-This section records the approved v0.1 direction, not implemented task execution.
+This section records the approved v0.1 direction as amended by the
+[December requirements](requirements-2026-12-08.md), not implemented task execution.
 DryDock owns the control plane; worker selection is only one internal responsibility.
 The [post-v0.1 proposal](orchestration-proposal.md) specifies durable task graphs,
 asynchronous workers, deterministic integration and aggregate regression inspection.
-It requires a PRD amendment and does not expand the scope approved below.
+Its detailed graph design remains proposed. The December amendment authorizes
+multi-agent product direction while prioritizing the serial CM1 lifecycle.
 Implemented today: CLI prerequisite reporting and experimental M0 probe tooling.
 
 ```text
@@ -52,3 +54,24 @@ proposal extends controller state and artifact lineage before adding concurrency
 provider-neutral interfaces do not imply runtime plugins or distributed scheduling.
 See the [roadmap](roadmap.md) for dependency-ordered, independently verifiable
 increments and the proposal’s explicit conflicts with the authoritative PRD.
+
+## December requirement boundaries
+
+The ledger and controller-owned evidence capsules preserve committed operations,
+remaining budgets and unresolved gates across handoffs. Unknown outcomes require
+reconciliation; recovery never silently replays effects. Evidence reuse requires
+valid digests, scope and assumptions, and does not bypass fresh inspection.
+Execution authorization and final acceptance are separate immutable bindings.
+Reserve verification capacity before worker dispatch and retain usage provenance.
+
+Domain-specific validation belongs to pinned external workload profiles; DryDock
+stores generic contracts, artifacts, policy references and verdicts. The initial
+ClassicalRemediate target delivers patch/summary and inspects only a scratch
+catalog. It introduces no production mutation authority or plugin framework.
+See [traceability](requirement-traceability.md) for planned proof and missing evidence.
+
+Isolated control-plane development/testing may precede runtime qualification under
+separate I2/M1 authorization. This permits no engineering worker execution, live
+provider contact or production effects. I3 joins qualified I1 execution with I2
+ledger proof; I4/I5 can use the Python timeout-parser profile alone. Domain checks
+remain external. See the [I1](work-package-i1.md) and [I2](work-package-i2.md) proposals.

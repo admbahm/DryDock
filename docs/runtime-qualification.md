@@ -36,3 +36,17 @@ The probes operate on synthetic sentinels, never actual secrets.
 
 Do not substitute unrestricted host subprocesses if a boundary cannot be
 enforced. Do not assume Docker's defaults enforce the required limits.
+
+## Development versus execution authorization
+
+Under the [review remediation amendment](requirements-2026-12-08.md), isolated I2
+control-plane development/tests may be authorized before qualification completes.
+That changes no worker execution gate: no engineering worker, including a bounded
+fake, may execute in an unqualified runtime. Live-provider contact and production
+effects require separate grants. M0 remains UNQUALIFIED and M1 NOT STARTED until
+explicit authorization. The closeout task authorizes documentation and a local
+commit only; no campaign or implementation.
+
+The [I1 campaign proposal](work-package-i1.md) specifies proposed limits and proof
+thresholds with unresolved prelaunch pins; the [I2 proposal](work-package-i2.md)
+requires no running worker runtime. Neither proposal authorizes its execution.

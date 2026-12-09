@@ -4,7 +4,9 @@ DryDock’s long-term direction is a local-first, evidence-driven engineering
 orchestration platform. Current implementation remains a qualification prototype.
 Read `docs/HANDOFF.md`, `README.md`, `docs/decisions.md`, and the authoritative
 `docs/DryDock_PRD_v0.1.1.docx` before implementation decisions. Product requirements
-live in the PRD; observed results live in evidence. Surface conflicts explicitly.
+live in the PRD plus docs/requirements-2026-12-08.md; use
+docs/requirement-traceability.md for requirement-to-proof mapping. Observed results
+live in evidence. Surface conflicts explicitly.
 
 ## Trust and authority
 
@@ -33,12 +35,20 @@ finishing M0 is not implicit permission to begin M1. Go is the implementation
 language; database/sql with modernc.org/sqlite is approved but not implemented.
 No live model/provider integration or TUI during M1. Defer router until there is
 more than one selectable worker. Keep the fake worker a bounded helper process.
-The approved v0.1 scope excludes autonomous planning, parallel task execution and
-multi-agent collaboration; M1 remains single-task. The future controller-owned
-asynchronous multi-worker design in docs/orchestration-proposal.md is a proposed
-PRD amendment, not implementation authority. Distributed scheduling, plugin systems
-and worker-to-worker orchestration remain deferred. These scope restrictions do
-not forbid documenting future architecture; adoption requires owner approval.
+The December 8 amendment authorizes multi-agent orchestration as product direction,
+not concurrent execution. Prioritize the serial persistent lifecycle and the
+ClassicalRemediate reference acceptance target in docs/reference-workload.md.
+The timeout-parser target is Python; its profile alone may satisfy I4/I5 fake proof.
+No classical-music business logic belongs in DryDock. November's graph design remains proposed; distributed scheduling, plugin
+systems, worker-to-worker orchestration and autonomous planning remain deferred.
+The operator authorized documentation baseline closeout and a local commit only.
+No runtime changes, campaigns, provider contact, dependency installation, production
+access or push are authorized. Minimal CLI digest-bound review is planned before live CM1 proof; M4 retains
+full release gates. Isolated I2 control-plane development/testing may precede I1
+qualification after explicit I2/M1 authorization; none is granted this session.
+Worker execution (including fake workers) still requires a qualified runtime and
+execution authorization. Live-provider contact and production effects each require
+separate authorization. Implementation and campaigns need scoped approval.
 
 Linux is the supported execution platform. Rootless Docker is only a candidate.
 Reactor is a future inference host, not an assumed controller/execution host.

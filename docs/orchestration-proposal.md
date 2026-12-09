@@ -1,8 +1,12 @@
 # Proposed post-v0.1 orchestration architecture
 
-Status: proposed for owner approval, 2026-11-08. This records the requested
+Status: detailed architecture proposed for owner approval, 2026-11-08.
+The [December amendment](requirements-2026-12-08.md) now authorizes multi-agent
+product direction and revises the immediate sequence. It does not adopt this
+document's graph/schema/concurrency design; historical approval statements below
+refer to those detailed changes. This records the requested
 long-term product direction; it grants no implementation or execution authority.
-The unchanged [PRD](DryDock_PRD_v0.1.1.docx) and [approved decisions](decisions.md)
+The unchanged [PRD](DryDock_PRD_v0.1.1.docx), December amendment and [approved decisions](decisions.md)
 govern current work. M0 runtime is UNQUALIFIED; M1 is NOT STARTED.
 
 ## Product and authority

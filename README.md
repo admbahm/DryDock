@@ -1,11 +1,16 @@
 # DryDock
 
-DryDock’s long-term direction is a local-first, evidence-driven engineering
-orchestration platform: the primary interface and control plane for engineering
-objectives, bounded workers, independent verification and human review.
-The [proposed orchestration architecture](docs/orchestration-proposal.md) describes
-asynchronous task graphs and integrated results; these extend the current PRD
-and require owner approval before implementation.
+DryDock is the primary commercial project for resource-aware, evidence-driven
+orchestration of AI-assisted engineering, aimed at independent developers and
+small teams with constrained inference budgets. Its first commercial milestone is
+one serial task accepted, delegated, persisted, independently verified and
+presented for human approval. This is a target, not current capability.
+
+The [December requirements amendment](docs/requirements-2026-12-08.md) records the
+authorized direction and explicit PRD deltas. ClassicalRemediate is a separate
+project and the [first reference acceptance target](docs/reference-workload.md).
+The [November proposal](docs/orchestration-proposal.md) remains design input;
+multi-agent direction does not authorize concurrency or distributed scheduling.
 
 The intended workflow starts with a bounded task contract executed by an
 untrusted worker. Candidate changes are independently inspected. Objective
@@ -56,7 +61,12 @@ qualification. No automatic push, merge, release or deployment is part of DryDoc
 
 ## Project records
 
-- [Authoritative PRD](docs/DryDock_PRD_v0.1.1.docx)
+- [Original authoritative PRD](docs/DryDock_PRD_v0.1.1.docx)
+- [Versioned December requirements amendment](docs/requirements-2026-12-08.md)
+- [Requirement traceability](docs/requirement-traceability.md)
+- [Reference workload contract](docs/reference-workload.md)
+- [I1 qualification proposal](docs/work-package-i1.md)
+- [I2 isolated control-plane proposal](docs/work-package-i2.md)
 - [Architecture and trust boundaries](docs/architecture.md)
 - [Roadmap and dependency-ordered backlog recommendation](docs/roadmap.md)
 - [Proposed post-v0.1 architecture and PRD amendment](docs/orchestration-proposal.md)
