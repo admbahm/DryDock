@@ -1,0 +1,453 @@
+package storage
+
+import (
+	"context"
+	"database/sql"
+	"errors"
+	"fmt"
+	"net/url"
+	"path/filepath"
+	"strings"
+	"sync"
+	"time"
+
+	_ "modernc.org/sqlite"
+)
+
+const (
+	// RequiredBusyTimeoutMS is the bounded busy timeout enforced on every connection.
+	RequiredBusyTimeoutMS = 1000
+)
+
+// DBInfo records the observed SQLite runtime version and verified durability pragmas.
+type DBInfo struct {
+	SQLiteVersion     string
+	JournalMode       string
+	Synchronous       int
+	ForeignKeys       int
+	RecursiveTriggers int
+	BusyTimeoutMS     int
+	SchemaVersion     int
+	ReadOnly          bool
+}
+
+// FaultHook is a test-only seam invoked at named SQL transaction boundaries.
+type FaultHook func(point string) error
+
+// Store owns a serialized SQLite handle. Opening a Store never triggers crash
+// recovery automatically. When another live controller holds exclusive
+// ownership, Open automatically fences the handle to read-only observer mode.
+type Store struct {
+	db        *sql.DB
+	dbPath    string
+	info      DBInfo
+	readOnly  bool
+	lease     *OwnershipLease
+	ownsLease bool
+
+	faultMu   sync.RWMutex
+	faultHook FaultHook
+}
+
+// OpenOwned acquires exclusive controller ownership on dbPath and opens a
+// writable Store fenced by that lease. Fails closed with ErrControllerOwned if
+// another live controller owns the database.
+func OpenOwned(ctx context.Context, dbPath, ownerID string) (*Store, error) {
+	if strings.TrimSpace(dbPath) == "" || dbPath == ":memory:" || strings.HasPrefix(dbPath, "file::memory:") {
+		return nil, errors.New("storage requires a local filesystem path (in-memory databases cannot verify WAL durability)")
+	}
+	lease, err := AcquireControllerOwnership(dbPath, ownerID)
+	if err != nil {
+		return nil, err
+	}
+	s, err := openInternal(ctx, dbPath, false, lease, true)
+	if err != nil {
+		_ = lease.Release()
+		return nil, err
+	}
+	return s, nil
+}
+
+// OpenReadOnly opens an existing database strictly for read-only observation
+// (PRAGMA query_only = ON). All mutating operations and recovery fail closed
+// with ErrOwnershipRequired.
+func OpenReadOnly(ctx context.Context, dbPath string) (*Store, error) {
+	return openInternal(ctx, dbPath, true, nil, false)
+}
+
+// Open opens or initializes a SQLite database at dbPath on a local filesystem.
+// If another live controller currently holds exclusive ownership on dbPath,
+// Open automatically enters read-only observer mode so unleased handles cannot
+// mutate live controller state.
+func Open(ctx context.Context, dbPath string) (*Store, error) {
+	if strings.TrimSpace(dbPath) == "" || dbPath == ":memory:" || strings.HasPrefix(dbPath, "file::memory:") {
+		return nil, errors.New("storage requires a local filesystem path (in-memory databases cannot verify WAL durability)")
+	}
+	absPath, err := filepath.Abs(dbPath)
+	if err != nil {
+		return nil, fmt.Errorf("resolve db path: %w", err)
+	}
+	owned, err := probeOwnershipHeld(absPath)
+	if err != nil {
+		return nil, fmt.Errorf("probe controller ownership: %w", err)
+	}
+	return openInternal(ctx, absPath, owned, nil, false)
+}
+
+func openInternal(ctx context.Context, dbPath string, readOnly bool, lease *OwnershipLease, ownsLease bool) (*Store, error) {
+	if strings.TrimSpace(dbPath) == "" || dbPath == ":memory:" || strings.HasPrefix(dbPath, "file::memory:") {
+		return nil, errors.New("storage requires a local filesystem path (in-memory databases cannot verify WAL durability)")
+	}
+	absPath, err := filepath.Abs(dbPath)
+	if err != nil {
+		return nil, fmt.Errorf("resolve db path: %w", err)
+	}
+
+	dsn := buildDSN(absPath)
+	db, err := sql.Open("sqlite", dsn)
+	if err != nil {
+		return nil, fmt.Errorf("open sqlite: %w", err)
+	}
+	db.SetMaxOpenConns(1)
+	db.SetMaxIdleConns(1)
+
+	info, err := configureAndVerifyConnection(ctx, db, readOnly)
+	if err != nil {
+		_ = db.Close()
+		return nil, err
+	}
+
+	s := &Store{
+		db:        db,
+		dbPath:    absPath,
+		info:      info,
+		readOnly:  readOnly,
+		lease:     lease,
+		ownsLease: ownsLease,
+	}
+
+	ver, err := s.ensureSchema(ctx)
+	if err != nil {
+		_ = db.Close()
+		return nil, err
+	}
+	s.info.SchemaVersion = ver
+	return s, nil
+}
+
+func buildDSN(absPath string) string {
+	q := url.Values{}
+	q.Add("_pragma", fmt.Sprintf("busy_timeout(%d)", RequiredBusyTimeoutMS))
+	q.Add("_pragma", "foreign_keys(ON)")
+	q.Add("_pragma", "recursive_triggers(ON)")
+	q.Add("_pragma", "journal_mode(WAL)")
+	q.Add("_pragma", "synchronous(FULL)")
+	return "file:" + absPath + "?" + q.Encode()
+}
+
+func configureAndVerifyConnection(ctx context.Context, db *sql.DB, readOnly bool) (DBInfo, error) {
+	var info DBInfo
+	info.ReadOnly = readOnly
+	conn, err := db.Conn(ctx)
+	if err != nil {
+		return info, fmt.Errorf("acquire sqlite connection: %w", err)
+	}
+	defer conn.Close()
+
+	if _, err := conn.ExecContext(ctx, fmt.Sprintf("PRAGMA busy_timeout = %d", RequiredBusyTimeoutMS)); err != nil {
+		return info, fmt.Errorf("set busy_timeout: %w", err)
+	}
+	if _, err := conn.ExecContext(ctx, "PRAGMA foreign_keys = ON"); err != nil {
+		return info, fmt.Errorf("set foreign_keys: %w", err)
+	}
+	if _, err := conn.ExecContext(ctx, "PRAGMA recursive_triggers = ON"); err != nil {
+		return info, fmt.Errorf("set recursive_triggers: %w", err)
+	}
+	if !readOnly {
+		if _, err := conn.ExecContext(ctx, "PRAGMA journal_mode = WAL"); err != nil {
+			return info, fmt.Errorf("set journal_mode: %w", err)
+		}
+		if _, err := conn.ExecContext(ctx, "PRAGMA synchronous = FULL"); err != nil {
+			return info, fmt.Errorf("set synchronous: %w", err)
+		}
+	} else {
+		if _, err := conn.ExecContext(ctx, "PRAGMA query_only = ON"); err != nil {
+			return info, fmt.Errorf("set query_only: %w", err)
+		}
+	}
+
+	if err := conn.QueryRowContext(ctx, "SELECT sqlite_version()").Scan(&info.SQLiteVersion); err != nil {
+		return info, fmt.Errorf("query sqlite_version: %w", err)
+	}
+	if err := conn.QueryRowContext(ctx, "PRAGMA journal_mode").Scan(&info.JournalMode); err != nil {
+		return info, fmt.Errorf("verify journal_mode: %w", err)
+	}
+	if err := conn.QueryRowContext(ctx, "PRAGMA synchronous").Scan(&info.Synchronous); err != nil {
+		return info, fmt.Errorf("verify synchronous: %w", err)
+	}
+	if err := conn.QueryRowContext(ctx, "PRAGMA foreign_keys").Scan(&info.ForeignKeys); err != nil {
+		return info, fmt.Errorf("verify foreign_keys: %w", err)
+	}
+	if err := conn.QueryRowContext(ctx, "PRAGMA recursive_triggers").Scan(&info.RecursiveTriggers); err != nil {
+		return info, fmt.Errorf("verify recursive_triggers: %w", err)
+	}
+	if err := conn.QueryRowContext(ctx, "PRAGMA busy_timeout").Scan(&info.BusyTimeoutMS); err != nil {
+		return info, fmt.Errorf("verify busy_timeout: %w", err)
+	}
+
+	if !strings.EqualFold(info.JournalMode, "wal") {
+		return info, fmt.Errorf("unsupported journal_mode %q (want wal)", info.JournalMode)
+	}
+	if info.Synchronous != 2 {
+		return info, fmt.Errorf("unsupported synchronous level %d (want 2/FULL)", info.Synchronous)
+	}
+	if info.ForeignKeys != 1 {
+		return info, fmt.Errorf("foreign_keys not enabled (got %d)", info.ForeignKeys)
+	}
+	if info.RecursiveTriggers != 1 {
+		return info, fmt.Errorf("recursive_triggers not enabled (got %d)", info.RecursiveTriggers)
+	}
+	if info.BusyTimeoutMS != RequiredBusyTimeoutMS {
+		return info, fmt.Errorf("unexpected busy_timeout %d (want %d)", info.BusyTimeoutMS, RequiredBusyTimeoutMS)
+	}
+	return info, nil
+}
+
+func (s *Store) ensureSchema(ctx context.Context) (int, error) {
+	if s.readOnly {
+		conn, err := s.db.Conn(ctx)
+		if err != nil {
+			return 0, err
+		}
+		defer conn.Close()
+		return verifyExistingSchemaV1(ctx, conn)
+	}
+
+	var version int
+	err := s.withImmediateTx(ctx, func(conn *sql.Conn) error {
+		var hasMigrations int
+		if err := conn.QueryRowContext(ctx,
+			`SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = 'schema_migrations'`,
+		).Scan(&hasMigrations); err != nil {
+			return fmt.Errorf("check schema_migrations: %w", err)
+		}
+
+		if hasMigrations == 0 {
+			var tableCount int
+			if err := conn.QueryRowContext(ctx,
+				`SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'`,
+			).Scan(&tableCount); err != nil {
+				return fmt.Errorf("check existing tables: %w", err)
+			}
+			if tableCount > 0 {
+				return errors.New("unrecognized database schema without schema_migrations table")
+			}
+			if _, err := conn.ExecContext(ctx, schemaV1SQL); err != nil {
+				return fmt.Errorf("apply schema v1: %w", err)
+			}
+			if _, err := conn.ExecContext(ctx,
+				`INSERT INTO schema_migrations (version, applied_at) VALUES (?, ?)`,
+				CurrentSchemaVersion, time.Now().UTC().Format(time.RFC3339Nano),
+			); err != nil {
+				return fmt.Errorf("record schema v1: %w", err)
+			}
+			version = CurrentSchemaVersion
+			return nil
+		}
+
+		ver, err := verifyExistingSchemaV1(ctx, conn)
+		if err != nil {
+			return err
+		}
+		version = ver
+		return nil
+	})
+	return version, err
+}
+
+// verifyExistingSchemaV1 verifies both the recorded schema_migrations version
+// AND the actual presence of all required tables, constraints/indexes, and
+// immutability triggers. Fails closed on incomplete or tampered schemas.
+func verifyExistingSchemaV1(ctx context.Context, conn *sql.Conn) (int, error) {
+	var hasMigrations int
+	if err := conn.QueryRowContext(ctx,
+		`SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = 'schema_migrations'`,
+	).Scan(&hasMigrations); err != nil {
+		return 0, fmt.Errorf("check schema_migrations: %w", err)
+	}
+	if hasMigrations == 0 {
+		return 0, errors.New("missing schema_migrations table")
+	}
+
+	var maxVer sql.NullInt64
+	if err := conn.QueryRowContext(ctx, `SELECT MAX(version) FROM schema_migrations`).Scan(&maxVer); err != nil {
+		return 0, fmt.Errorf("read schema version: %w", err)
+	}
+	if !maxVer.Valid || maxVer.Int64 != CurrentSchemaVersion {
+		return 0, fmt.Errorf("unsupported schema version %v (supported: %d)", maxVer.Int64, CurrentSchemaVersion)
+	}
+
+	for _, tbl := range requiredTablesV1 {
+		var cnt int
+		if err := conn.QueryRowContext(ctx,
+			`SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = ?`, tbl,
+		).Scan(&cnt); err != nil {
+			return 0, fmt.Errorf("verify table %s: %w", tbl, err)
+		}
+		if cnt != 1 {
+			return 0, fmt.Errorf("incomplete schema v1: missing required table %q", tbl)
+		}
+	}
+	for _, idx := range requiredIndexesV1 {
+		var cnt int
+		if err := conn.QueryRowContext(ctx,
+			`SELECT COUNT(*) FROM sqlite_master WHERE type = 'index' AND name = ?`, idx,
+		).Scan(&cnt); err != nil {
+			return 0, fmt.Errorf("verify index %s: %w", idx, err)
+		}
+		if cnt != 1 {
+			return 0, fmt.Errorf("incomplete schema v1: missing required index %q", idx)
+		}
+	}
+	for _, trg := range requiredTriggersV1 {
+		var cnt int
+		if err := conn.QueryRowContext(ctx,
+			`SELECT COUNT(*) FROM sqlite_master WHERE type = 'trigger' AND name = ?`, trg,
+		).Scan(&cnt); err != nil {
+			return 0, fmt.Errorf("verify trigger %s: %w", trg, err)
+		}
+		if cnt != 1 {
+			return 0, fmt.Errorf("incomplete schema v1: missing required immutability trigger %q", trg)
+		}
+	}
+	return CurrentSchemaVersion, nil
+}
+
+// Close closes the underlying database handle and releases the ownership lease
+// if this Store owns it.
+func (s *Store) Close() error {
+	var firstErr error
+	if s.db != nil {
+		if err := s.db.Close(); err != nil && firstErr == nil {
+			firstErr = err
+		}
+	}
+	if s.ownsLease && s.lease != nil {
+		if err := s.lease.Release(); err != nil && firstErr == nil {
+			firstErr = err
+		}
+	}
+	return firstErr
+}
+
+// Lease returns the ownership lease bound to this Store, if any.
+func (s *Store) Lease() *OwnershipLease {
+	return s.lease
+}
+
+// IsReadOnly reports whether this Store is fenced to read-only observer mode.
+func (s *Store) IsReadOnly() bool {
+	return s.readOnly
+}
+
+// Info returns the verified SQLite version, pragmas and schema version.
+func (s *Store) Info() DBInfo {
+	return s.info
+}
+
+// DBPath returns the canonical local path of the database file.
+func (s *Store) DBPath() string {
+	return s.dbPath
+}
+
+// SetFaultHook configures a test fault-injection hook invoked at SQL boundaries.
+func (s *Store) SetFaultHook(fn FaultHook) {
+	s.faultMu.Lock()
+	defer s.faultMu.Unlock()
+	s.faultHook = fn
+}
+
+func (s *Store) injectFault(point string) error {
+	s.faultMu.RLock()
+	fn := s.faultHook
+	s.faultMu.RUnlock()
+	if fn != nil {
+		return fn(point)
+	}
+	return nil
+}
+
+func (s *Store) requireWritable() error {
+	if s.readOnly {
+		return ErrOwnershipRequired
+	}
+	if s.lease != nil && !s.lease.Active(s.dbPath) {
+		return ErrOwnershipRequired
+	}
+	return nil
+}
+
+func (s *Store) ownerSessionID() string {
+	if s.lease != nil {
+		return s.lease.SessionID()
+	}
+	return ""
+}
+
+// withImmediateTx runs fn inside an explicit BEGIN IMMEDIATE transaction on a
+// single pinned *sql.Conn so SQLite acquires the write lock up front without
+// deferred-lock upgrade races.
+func (s *Store) withImmediateTx(ctx context.Context, fn func(conn *sql.Conn) error) error {
+	if err := s.requireWritable(); err != nil {
+		return err
+	}
+	conn, err := s.db.Conn(ctx)
+	if err != nil {
+		return fmt.Errorf("acquire connection: %w", err)
+	}
+	defer conn.Close()
+
+	if _, err := conn.ExecContext(ctx, "BEGIN IMMEDIATE"); err != nil {
+		return fmt.Errorf("begin immediate: %w", err)
+	}
+
+	if err := fn(conn); err != nil {
+		_, _ = conn.ExecContext(context.Background(), "ROLLBACK")
+		return err
+	}
+
+	if err := s.injectFault("before_commit"); err != nil {
+		_, _ = conn.ExecContext(context.Background(), "ROLLBACK")
+		return err
+	}
+
+	if _, err := conn.ExecContext(ctx, "COMMIT"); err != nil {
+		_, _ = conn.ExecContext(context.Background(), "ROLLBACK")
+		return fmt.Errorf("commit transaction: %w", err)
+	}
+	return nil
+}
+
+// CheckIntegrity runs PRAGMA integrity_check and PRAGMA foreign_key_check.
+func (s *Store) CheckIntegrity(ctx context.Context) error {
+	var ic string
+	if err := s.db.QueryRowContext(ctx, "PRAGMA integrity_check").Scan(&ic); err != nil {
+		return fmt.Errorf("integrity_check query: %w", err)
+	}
+	if ic != "ok" {
+		return fmt.Errorf("sqlite integrity_check failed: %s", ic)
+	}
+
+	rows, err := s.db.QueryContext(ctx, "PRAGMA foreign_key_check")
+	if err != nil {
+		return fmt.Errorf("foreign_key_check query: %w", err)
+	}
+	defer rows.Close()
+	if rows.Next() {
+		var tbl, parent string
+		var rowid, fkid sql.NullInt64
+		_ = rows.Scan(&tbl, &rowid, &parent, &fkid)
+		return fmt.Errorf("sqlite foreign_key_check violation in table %q (parent %q)", tbl, parent)
+	}
+	return rows.Err()
+}
