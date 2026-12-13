@@ -7,7 +7,10 @@ The [post-v0.1 proposal](orchestration-proposal.md) specifies durable task graph
 asynchronous workers, deterministic integration and aggregate regression inspection.
 Its detailed graph design remains proposed. The December amendment authorizes
 multi-agent product direction while prioritizing the serial CM1 lifecycle.
-Implemented today: CLI prerequisite reporting and experimental M0 probe tooling.
+The current unaccepted I2 candidate adds isolated contract, controller and SQLite
+storage APIs to CLI prerequisite reporting and experimental M0 tooling. The
+following end-to-end flow remains the target; I2 does not dispatch a worker or
+run independent checks. [HANDOFF](HANDOFF.md) identifies the review candidate.
 
 ```text
 CLI (later TUI)
@@ -42,10 +45,12 @@ Reactor is the future Ollama endpoint, not the assumed controller or execution
 host. `drydock-exec` is the current Linux qualification host only. Runtime support
 must be qualified independently for the actual image/profile/configuration.
 
-Go and SQLite through database/sql are approved. CLI-first; no TUI yet. Stable
+Go and SQLite through database/sql are implemented in the isolated I2 candidate.
+CLI-first; no TUI yet. Stable
 worker boundaries should support later providers without changing authorization
 or inspection. Routing, retries, live models and escalation are not implemented.
-See the PRD and decisions for milestone scope. M1 needs explicit authorization.
+See the PRD and decisions for milestone scope. I2 remains unaccepted; broader
+M1 work and all worker execution require their own authorization.
 
 ## Evolution without premature implementation
 
@@ -61,7 +66,8 @@ The ledger and controller-owned evidence capsules preserve committed operations,
 remaining budgets and unresolved gates across handoffs. Unknown outcomes require
 reconciliation; recovery never silently replays effects. Evidence reuse requires
 valid digests, scope and assumptions, and does not bypass fresh inspection.
-Execution authorization and final acceptance are separate immutable bindings.
+Execution authorization and final acceptance must be separate immutable bindings;
+the final human-acceptance path is not implemented in I2.
 Reserve verification capacity before worker dispatch and retain usage provenance.
 
 Domain-specific validation belongs to pinned external workload profiles; DryDock
@@ -75,3 +81,42 @@ separate I2/M1 authorization. This permits no engineering worker execution, live
 provider contact or production effects. I3 joins qualified I1 execution with I2
 ledger proof; I4/I5 can use the Python timeout-parser profile alone. Domain checks
 remain external. See the [I1](work-package-i1.md) and [I2](work-package-i2.md) proposals.
+
+## Current I2 candidate semantics
+
+These describe inspected implementation and the prior local test record, not an
+independently accepted architecture. The [remediation trace](i2-correctness-remediation.md)
+maps each claim to regression assertions; DD-E09 and DD-E10 control the normative rules.
+
+- Intents persist the task version they create and the candidate digest. Normal
+  completion checks that version; late evidence does not replace newer decisions.
+- Every seeded intent except read-only evidence review starts an attempt or
+  continues an active one in the same writer session with matching task,
+  revision, policy and attempt reservation. State alone cannot authorize work.
+  Completion checks liveness and closes attempts on exit from execution.
+  Recovery fences interrupted attempts. Late evidence cannot reopen them.
+  Durable attempt rows determine attempt eligibility. The automatic attempt
+  reservation is held until settlement/reconciliation and then charged as one,
+  independent of caller-supplied zero resource cost.
+- Reconciliation and late completion use the same operation/resource reservation.
+  An already-settled matching amount is not charged again; a conflicting amount
+  is rejected. Persisted task-wide overruns block new reservations and resume.
+- The owner retains a separate inspector recorder capability. It freezes
+  per-check exit codes and output digests plus scope evidence in an immutable
+  event for the current inspection. Completion verifies its digest, frozen
+  checks, profile and exact verified patch. Read-only review must cite the latest
+  normally completed successful inspection and match its stored evidence.
+- `USAGE_UNKNOWN` is distinct from an unknown inspection outcome. Unknown usage
+  keeps held capacity and a non-dispatchable ambiguity gate. Bound review may
+  proceed. The normal `review_evidence` intent/completion path rejects attempts,
+  reservations and resource settlements; it does not run checks. Independent
+  review must also assess late-result/replay paths against DD-E09. Final acceptance
+  is unavailable in I2.
+
+I2 seeds observations and trusts the recorder holder. It runs no real checks.
+Before writable setup or ownership diagnostics, schema validation uses a private
+copy of the main file and WAL. Rollback journals block opening. This assumes
+stable local files and temporary space. It is neither a backup nor protection
+against concurrent path substitution.
+Schema v2 is not backward compatible with v1; see the
+[compatibility decision](decisions.md#i2-schema-compatibility--current-schema-only).

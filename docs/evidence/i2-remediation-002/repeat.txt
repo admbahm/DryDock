@@ -1,0 +1,165 @@
+["go", "test", "-v", "-race", "-count=20", "-overlay", "/private/tmp/i2-002-xft5edqj/repeat.json", "-run", "^(TestIndependentConcurrentHandles|TestReconciledUsageConflictAndConcurrentLateCompletion)$", "./internal/storage"]
+=== RUN   TestIndependentConcurrentHandles
+--- PASS: TestIndependentConcurrentHandles (0.07s)
+=== RUN   TestReconciledUsageConflictAndConcurrentLateCompletion
+=== RUN   TestReconciledUsageConflictAndConcurrentLateCompletion/conflict
+=== RUN   TestReconciledUsageConflictAndConcurrentLateCompletion/concurrent
+--- PASS: TestReconciledUsageConflictAndConcurrentLateCompletion (0.10s)
+    --- PASS: TestReconciledUsageConflictAndConcurrentLateCompletion/conflict (0.05s)
+    --- PASS: TestReconciledUsageConflictAndConcurrentLateCompletion/concurrent (0.05s)
+=== RUN   TestIndependentConcurrentHandles
+--- PASS: TestIndependentConcurrentHandles (0.07s)
+=== RUN   TestReconciledUsageConflictAndConcurrentLateCompletion
+=== RUN   TestReconciledUsageConflictAndConcurrentLateCompletion/conflict
+=== RUN   TestReconciledUsageConflictAndConcurrentLateCompletion/concurrent
+--- PASS: TestReconciledUsageConflictAndConcurrentLateCompletion (0.10s)
+    --- PASS: TestReconciledUsageConflictAndConcurrentLateCompletion/conflict (0.05s)
+    --- PASS: TestReconciledUsageConflictAndConcurrentLateCompletion/concurrent (0.05s)
+=== RUN   TestIndependentConcurrentHandles
+--- PASS: TestIndependentConcurrentHandles (0.07s)
+=== RUN   TestReconciledUsageConflictAndConcurrentLateCompletion
+=== RUN   TestReconciledUsageConflictAndConcurrentLateCompletion/conflict
+=== RUN   TestReconciledUsageConflictAndConcurrentLateCompletion/concurrent
+--- PASS: TestReconciledUsageConflictAndConcurrentLateCompletion (0.10s)
+    --- PASS: TestReconciledUsageConflictAndConcurrentLateCompletion/conflict (0.05s)
+    --- PASS: TestReconciledUsageConflictAndConcurrentLateCompletion/concurrent (0.05s)
+=== RUN   TestIndependentConcurrentHandles
+--- PASS: TestIndependentConcurrentHandles (0.07s)
+=== RUN   TestReconciledUsageConflictAndConcurrentLateCompletion
+=== RUN   TestReconciledUsageConflictAndConcurrentLateCompletion/conflict
+=== RUN   TestReconciledUsageConflictAndConcurrentLateCompletion/concurrent
+--- PASS: TestReconciledUsageConflictAndConcurrentLateCompletion (0.10s)
+    --- PASS: TestReconciledUsageConflictAndConcurrentLateCompletion/conflict (0.05s)
+    --- PASS: TestReconciledUsageConflictAndConcurrentLateCompletion/concurrent (0.05s)
+=== RUN   TestIndependentConcurrentHandles
+--- PASS: TestIndependentConcurrentHandles (0.07s)
+=== RUN   TestReconciledUsageConflictAndConcurrentLateCompletion
+=== RUN   TestReconciledUsageConflictAndConcurrentLateCompletion/conflict
+=== RUN   TestReconciledUsageConflictAndConcurrentLateCompletion/concurrent
+--- PASS: TestReconciledUsageConflictAndConcurrentLateCompletion (0.10s)
+    --- PASS: TestReconciledUsageConflictAndConcurrentLateCompletion/conflict (0.05s)
+    --- PASS: TestReconciledUsageConflictAndConcurrentLateCompletion/concurrent (0.05s)
+=== RUN   TestIndependentConcurrentHandles
+--- PASS: TestIndependentConcurrentHandles (0.07s)
+=== RUN   TestReconciledUsageConflictAndConcurrentLateCompletion
+=== RUN   TestReconciledUsageConflictAndConcurrentLateCompletion/conflict
+=== RUN   TestReconciledUsageConflictAndConcurrentLateCompletion/concurrent
+--- PASS: TestReconciledUsageConflictAndConcurrentLateCompletion (0.10s)
+    --- PASS: TestReconciledUsageConflictAndConcurrentLateCompletion/conflict (0.05s)
+    --- PASS: TestReconciledUsageConflictAndConcurrentLateCompletion/concurrent (0.05s)
+=== RUN   TestIndependentConcurrentHandles
+--- PASS: TestIndependentConcurrentHandles (0.07s)
+=== RUN   TestReconciledUsageConflictAndConcurrentLateCompletion
+=== RUN   TestReconciledUsageConflictAndConcurrentLateCompletion/conflict
+=== RUN   TestReconciledUsageConflictAndConcurrentLateCompletion/concurrent
+--- PASS: TestReconciledUsageConflictAndConcurrentLateCompletion (0.10s)
+    --- PASS: TestReconciledUsageConflictAndConcurrentLateCompletion/conflict (0.05s)
+    --- PASS: TestReconciledUsageConflictAndConcurrentLateCompletion/concurrent (0.05s)
+=== RUN   TestIndependentConcurrentHandles
+--- PASS: TestIndependentConcurrentHandles (0.07s)
+=== RUN   TestReconciledUsageConflictAndConcurrentLateCompletion
+=== RUN   TestReconciledUsageConflictAndConcurrentLateCompletion/conflict
+=== RUN   TestReconciledUsageConflictAndConcurrentLateCompletion/concurrent
+--- PASS: TestReconciledUsageConflictAndConcurrentLateCompletion (0.10s)
+    --- PASS: TestReconciledUsageConflictAndConcurrentLateCompletion/conflict (0.05s)
+    --- PASS: TestReconciledUsageConflictAndConcurrentLateCompletion/concurrent (0.05s)
+=== RUN   TestIndependentConcurrentHandles
+--- PASS: TestIndependentConcurrentHandles (0.07s)
+=== RUN   TestReconciledUsageConflictAndConcurrentLateCompletion
+=== RUN   TestReconciledUsageConflictAndConcurrentLateCompletion/conflict
+=== RUN   TestReconciledUsageConflictAndConcurrentLateCompletion/concurrent
+--- PASS: TestReconciledUsageConflictAndConcurrentLateCompletion (0.10s)
+    --- PASS: TestReconciledUsageConflictAndConcurrentLateCompletion/conflict (0.05s)
+    --- PASS: TestReconciledUsageConflictAndConcurrentLateCompletion/concurrent (0.05s)
+=== RUN   TestIndependentConcurrentHandles
+--- PASS: TestIndependentConcurrentHandles (0.07s)
+=== RUN   TestReconciledUsageConflictAndConcurrentLateCompletion
+=== RUN   TestReconciledUsageConflictAndConcurrentLateCompletion/conflict
+=== RUN   TestReconciledUsageConflictAndConcurrentLateCompletion/concurrent
+--- PASS: TestReconciledUsageConflictAndConcurrentLateCompletion (0.10s)
+    --- PASS: TestReconciledUsageConflictAndConcurrentLateCompletion/conflict (0.05s)
+    --- PASS: TestReconciledUsageConflictAndConcurrentLateCompletion/concurrent (0.05s)
+=== RUN   TestIndependentConcurrentHandles
+--- PASS: TestIndependentConcurrentHandles (0.07s)
+=== RUN   TestReconciledUsageConflictAndConcurrentLateCompletion
+=== RUN   TestReconciledUsageConflictAndConcurrentLateCompletion/conflict
+=== RUN   TestReconciledUsageConflictAndConcurrentLateCompletion/concurrent
+--- PASS: TestReconciledUsageConflictAndConcurrentLateCompletion (0.10s)
+    --- PASS: TestReconciledUsageConflictAndConcurrentLateCompletion/conflict (0.05s)
+    --- PASS: TestReconciledUsageConflictAndConcurrentLateCompletion/concurrent (0.05s)
+=== RUN   TestIndependentConcurrentHandles
+--- PASS: TestIndependentConcurrentHandles (0.07s)
+=== RUN   TestReconciledUsageConflictAndConcurrentLateCompletion
+=== RUN   TestReconciledUsageConflictAndConcurrentLateCompletion/conflict
+=== RUN   TestReconciledUsageConflictAndConcurrentLateCompletion/concurrent
+--- PASS: TestReconciledUsageConflictAndConcurrentLateCompletion (0.10s)
+    --- PASS: TestReconciledUsageConflictAndConcurrentLateCompletion/conflict (0.05s)
+    --- PASS: TestReconciledUsageConflictAndConcurrentLateCompletion/concurrent (0.05s)
+=== RUN   TestIndependentConcurrentHandles
+--- PASS: TestIndependentConcurrentHandles (0.07s)
+=== RUN   TestReconciledUsageConflictAndConcurrentLateCompletion
+=== RUN   TestReconciledUsageConflictAndConcurrentLateCompletion/conflict
+=== RUN   TestReconciledUsageConflictAndConcurrentLateCompletion/concurrent
+--- PASS: TestReconciledUsageConflictAndConcurrentLateCompletion (0.10s)
+    --- PASS: TestReconciledUsageConflictAndConcurrentLateCompletion/conflict (0.05s)
+    --- PASS: TestReconciledUsageConflictAndConcurrentLateCompletion/concurrent (0.05s)
+=== RUN   TestIndependentConcurrentHandles
+--- PASS: TestIndependentConcurrentHandles (0.07s)
+=== RUN   TestReconciledUsageConflictAndConcurrentLateCompletion
+=== RUN   TestReconciledUsageConflictAndConcurrentLateCompletion/conflict
+=== RUN   TestReconciledUsageConflictAndConcurrentLateCompletion/concurrent
+--- PASS: TestReconciledUsageConflictAndConcurrentLateCompletion (0.10s)
+    --- PASS: TestReconciledUsageConflictAndConcurrentLateCompletion/conflict (0.05s)
+    --- PASS: TestReconciledUsageConflictAndConcurrentLateCompletion/concurrent (0.05s)
+=== RUN   TestIndependentConcurrentHandles
+--- PASS: TestIndependentConcurrentHandles (0.07s)
+=== RUN   TestReconciledUsageConflictAndConcurrentLateCompletion
+=== RUN   TestReconciledUsageConflictAndConcurrentLateCompletion/conflict
+=== RUN   TestReconciledUsageConflictAndConcurrentLateCompletion/concurrent
+--- PASS: TestReconciledUsageConflictAndConcurrentLateCompletion (0.10s)
+    --- PASS: TestReconciledUsageConflictAndConcurrentLateCompletion/conflict (0.05s)
+    --- PASS: TestReconciledUsageConflictAndConcurrentLateCompletion/concurrent (0.05s)
+=== RUN   TestIndependentConcurrentHandles
+--- PASS: TestIndependentConcurrentHandles (0.07s)
+=== RUN   TestReconciledUsageConflictAndConcurrentLateCompletion
+=== RUN   TestReconciledUsageConflictAndConcurrentLateCompletion/conflict
+=== RUN   TestReconciledUsageConflictAndConcurrentLateCompletion/concurrent
+--- PASS: TestReconciledUsageConflictAndConcurrentLateCompletion (0.10s)
+    --- PASS: TestReconciledUsageConflictAndConcurrentLateCompletion/conflict (0.05s)
+    --- PASS: TestReconciledUsageConflictAndConcurrentLateCompletion/concurrent (0.05s)
+=== RUN   TestIndependentConcurrentHandles
+--- PASS: TestIndependentConcurrentHandles (0.07s)
+=== RUN   TestReconciledUsageConflictAndConcurrentLateCompletion
+=== RUN   TestReconciledUsageConflictAndConcurrentLateCompletion/conflict
+=== RUN   TestReconciledUsageConflictAndConcurrentLateCompletion/concurrent
+--- PASS: TestReconciledUsageConflictAndConcurrentLateCompletion (0.10s)
+    --- PASS: TestReconciledUsageConflictAndConcurrentLateCompletion/conflict (0.05s)
+    --- PASS: TestReconciledUsageConflictAndConcurrentLateCompletion/concurrent (0.05s)
+=== RUN   TestIndependentConcurrentHandles
+--- PASS: TestIndependentConcurrentHandles (0.07s)
+=== RUN   TestReconciledUsageConflictAndConcurrentLateCompletion
+=== RUN   TestReconciledUsageConflictAndConcurrentLateCompletion/conflict
+=== RUN   TestReconciledUsageConflictAndConcurrentLateCompletion/concurrent
+--- PASS: TestReconciledUsageConflictAndConcurrentLateCompletion (0.10s)
+    --- PASS: TestReconciledUsageConflictAndConcurrentLateCompletion/conflict (0.05s)
+    --- PASS: TestReconciledUsageConflictAndConcurrentLateCompletion/concurrent (0.05s)
+=== RUN   TestIndependentConcurrentHandles
+--- PASS: TestIndependentConcurrentHandles (0.07s)
+=== RUN   TestReconciledUsageConflictAndConcurrentLateCompletion
+=== RUN   TestReconciledUsageConflictAndConcurrentLateCompletion/conflict
+=== RUN   TestReconciledUsageConflictAndConcurrentLateCompletion/concurrent
+--- PASS: TestReconciledUsageConflictAndConcurrentLateCompletion (0.10s)
+    --- PASS: TestReconciledUsageConflictAndConcurrentLateCompletion/conflict (0.05s)
+    --- PASS: TestReconciledUsageConflictAndConcurrentLateCompletion/concurrent (0.05s)
+=== RUN   TestIndependentConcurrentHandles
+--- PASS: TestIndependentConcurrentHandles (0.07s)
+=== RUN   TestReconciledUsageConflictAndConcurrentLateCompletion
+=== RUN   TestReconciledUsageConflictAndConcurrentLateCompletion/conflict
+=== RUN   TestReconciledUsageConflictAndConcurrentLateCompletion/concurrent
+--- PASS: TestReconciledUsageConflictAndConcurrentLateCompletion (0.10s)
+    --- PASS: TestReconciledUsageConflictAndConcurrentLateCompletion/conflict (0.05s)
+    --- PASS: TestReconciledUsageConflictAndConcurrentLateCompletion/concurrent (0.05s)
+PASS
+ok  	drydock/internal/storage	4.500s
+
+exit: 0

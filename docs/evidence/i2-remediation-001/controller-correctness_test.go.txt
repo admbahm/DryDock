@@ -1,0 +1,57 @@
+package controller
+
+import (
+	"context"
+	"errors"
+	"path/filepath"
+	"testing"
+
+	"drydock/internal/storage"
+)
+
+func TestBoundReviewWithUnknownUsageThroughController(t *testing.T) {
+	ctx := context.Background()
+	c, e := Open(ctx, filepath.Join(t.TempDir(), "db"), "review-owner", testResolver{})
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer c.Close()
+	a, e := c.AdmitContractJSON(ctx, sampleContractJSON(t, "review", 1, nil), "admit")
+	if e != nil {
+		t.Fatal(e)
+	}
+	rev, e := c.Store().GetContractRevision(ctx, "review", 1)
+	if e != nil {
+		t.Fatal(e)
+	}
+	intent, e := c.CommitSeededIntent(ctx, storage.IntentRequest{TaskID: "review", ContractRevision: 1, ExpectedState: a.Task.State, ExpectedStateVersion: a.Task.StateVersion, NextState: storage.TaskStateInspecting, OperationID: "inspection", OperationType: "inspection", CandidateDigest: "sha256:candidate", PayloadDigest: "sha256:p", PolicyRevision: "pol-1", ToolRef: "inspector", Reservations: []storage.ReservationRequest{{ReservationID: "wall", ResourceKind: storage.ResourceTaskWallSeconds, Purpose: storage.PurposeVerification, Amount: 1}}, EventID: "intent", Actor: "review"})
+	if e != nil {
+		t.Fatal(e)
+	}
+	if e = c.Store().RecordArtifactRef(ctx, storage.ArtifactRefRecord{ArtifactID: "patch", TaskID: "review", ContractRevision: 1, Kind: "patch", Digest: "sha256:candidate", VerificationStatus: storage.ArtifactVerified}); e != nil {
+		t.Fatal(e)
+	}
+	req := storage.CompletionRequest{TaskID: "review", ContractRevision: 1, OperationID: "inspection", ExpectedState: intent.State, ExpectedStateVersion: intent.StateVersion, NextState: storage.TaskStateAwaitingReview, OutcomeClass: storage.OutcomeSucceeded, ResultDigest: "sha256:inspection-report", Inspection: &storage.InspectionEvidence{OperationID: "wrong", TaskID: "review", ContractRevision: 1, CandidateArtifactID: "patch", CandidateDigest: "sha256:candidate", VerificationProfileDigest: rev.VerificationProfileDigest, AllChecksPassed: true, ScopePolicyPassed: true}, Settlements: []storage.UsageSettlement{{ResourceKind: storage.ResourceTaskWallSeconds, Known: false, Provenance: "missing-clock"}}, EventID: "complete", Actor: "review"}
+	if _, e = c.CommitSeededCompletion(ctx, req); !errors.Is(e, ErrUnverifiedCandidate) {
+		t.Fatalf("mismatched inspection allowed: %v", e)
+	}
+	req.Inspection.OperationID = "inspection"
+	result, e := c.CommitSeededCompletion(ctx, req)
+	if e != nil {
+		t.Fatal(e)
+	}
+	if result.Task.State != storage.TaskStateAwaitingReview || result.Task.ExecutionGate != storage.GateBlockedAmbiguous {
+		t.Fatalf("wrong review state/gate: %+v", result)
+	}
+	gate, e := c.EvaluateDispatchGate(ctx, "review")
+	if e != nil {
+		t.Fatal(e)
+	}
+	if gate.Dispatchable {
+		t.Fatal("unknown usage became dispatchable")
+	}
+	req.NextState = "ACCEPTED"
+	if _, e = c.CommitSeededCompletion(ctx, req); !errors.Is(e, ErrAcceptanceUnavailable) {
+		t.Fatalf("final acceptance permitted: %v", e)
+	}
+}

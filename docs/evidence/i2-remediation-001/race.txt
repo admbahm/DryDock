@@ -1,0 +1,8 @@
+cwd: /Users/adam/dev/cross/DryDock
+argv: ["go", "test", "-race", "-count=1", "./internal/contract", "./internal/storage", "./internal/controller"]
+environment: GOTOOLCHAIN=local GOPROXY=off GOSUMDB=off
+ok  	drydock/internal/contract	1.092s
+ok  	drydock/internal/storage	4.250s
+ok  	drydock/internal/controller	1.714s
+
+exit: 0

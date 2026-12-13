@@ -1,0 +1,22 @@
+package controller
+
+import (
+ "context"
+ "path/filepath"
+ "testing"
+ "drydock/internal/storage"
+)
+
+func TestIndependentReviewGateOnIntent(t *testing.T) {
+ ctx:=context.Background(); c,err:=Open(ctx,filepath.Join(t.TempDir(),"db"),"owner",testResolver{}); if err!=nil {t.Fatal(err)}; defer c.Close()
+ a,err:=c.AdmitContractJSON(ctx,sampleContractJSON(t,"task-review",1,nil),"admit"); if err!=nil {t.Fatal(err)}
+ i,err:=c.CommitSeededIntent(ctx,storage.IntentRequest{TaskID:"task-review",ContractRevision:1,ExpectedState:storage.TaskStateQueued,ExpectedStateVersion:a.Task.StateVersion,NextState:storage.TaskStateInspecting,OperationID:"inspect",OperationType:"inspection",PayloadDigest:"sha256:p",PolicyRevision:"pol-1",ToolRef:"inspector",EventID:"i1",Actor:"ctrl"}); if err!=nil {t.Fatal(err)}
+ r,err:=c.CommitSeededIntent(ctx,storage.IntentRequest{TaskID:"task-review",ContractRevision:1,ExpectedState:storage.TaskStateInspecting,ExpectedStateVersion:i.StateVersion,NextState:storage.TaskStateAwaitingReview,OperationID:"review",OperationType:"inspection",PayloadDigest:"sha256:p",PolicyRevision:"pol-1",ToolRef:"inspector",EventID:"i2",Actor:"ctrl"}); if err==nil {t.Errorf("entered %s with no candidate or verified artifact",r.State)}
+}
+
+func TestIndependentLiveOwnerRecovery(t *testing.T) {
+ ctx:=context.Background(); c,err:=Open(ctx,filepath.Join(t.TempDir(),"db"),"owner",testResolver{}); if err!=nil {t.Fatal(err)}; defer c.Close()
+ a,err:=c.AdmitContractJSON(ctx,sampleContractJSON(t,"task-live",1,nil),"admit"); if err!=nil {t.Fatal(err)}
+ _,err=c.CommitSeededIntent(ctx,storage.IntentRequest{TaskID:"task-live",ContractRevision:1,ExpectedState:storage.TaskStateQueued,ExpectedStateVersion:a.Task.StateVersion,NextState:storage.TaskStateRunning,OperationID:"op",OperationType:"worker_step",PayloadDigest:"sha256:p",PolicyRevision:"pol-1",ToolRef:"worker",StartAttempt:&storage.StartAttemptSpec{AttemptID:"a",WorkerID:"w",LeaseID:"l"},EventID:"i",Actor:"ctrl"}); if err!=nil {t.Fatal(err)}
+ report,err:=c.Reconcile(ctx); if err==nil {after,e:=c.Store().GetTask(ctx,"task-live"); if e!=nil {t.Fatal(e)}; t.Errorf("live owner recovered its own running work: state=%s report=%+v",after.State,report)}
+}

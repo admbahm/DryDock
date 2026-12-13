@@ -1,0 +1,66 @@
+{
+  "current": {
+    "argv": [
+      "go",
+      "test",
+      "-count=1",
+      "-v",
+      "./internal/contract",
+      "./internal/storage",
+      "./internal/controller"
+    ],
+    "exit_code": 0
+  },
+  "preserved": {
+    "argv": [
+      "go",
+      "test",
+      "-count=1",
+      "-v",
+      "-overlay",
+      "/var/folders/fy/6pbmgbq14n14dwlwssb4clwm0000gn/T/drydock-i2-independent-2ipmsykt/overlay.json",
+      "-run",
+      "^TestIndependent",
+      "./internal/contract",
+      "./internal/storage",
+      "./internal/controller"
+    ],
+    "exit_code": 0
+  },
+  "race": {
+    "argv": [
+      "go",
+      "test",
+      "-race",
+      "-count=1",
+      "./internal/contract",
+      "./internal/storage",
+      "./internal/controller"
+    ],
+    "exit_code": 0
+  },
+  "concurrency": {
+    "argv": [
+      "go",
+      "test",
+      "-race",
+      "-count=20",
+      "-overlay",
+      "/var/folders/fy/6pbmgbq14n14dwlwssb4clwm0000gn/T/drydock-i2-independent-2ipmsykt/overlay.json",
+      "-run",
+      "^(TestIndependentConcurrentHandles|TestReconciledUsageConflictAndConcurrentLateCompletion)$",
+      "./internal/storage"
+    ],
+    "exit_code": 0
+  },
+  "vet": {
+    "argv": [
+      "go",
+      "vet",
+      "./internal/contract",
+      "./internal/storage",
+      "./internal/controller"
+    ],
+    "exit_code": 0
+  }
+}

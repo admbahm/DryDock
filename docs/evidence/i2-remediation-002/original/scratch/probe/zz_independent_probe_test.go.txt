@@ -1,0 +1,138 @@
+// Independent reviewer probes (Antigravity, 2026-12-13). Overlay-only; not candidate source.
+package storage
+
+import (
+	"bytes"
+	"database/sql"
+	"os"
+	"errors"
+	"testing"
+	"time"
+)
+
+func probeWorkerIntent(s *Store, q TaskRecord, id string, start *StartAttemptSpec, attemptID string) (TaskRecord, error) {
+	return s.CommitIntent(focusCtx, IntentRequest{TaskID: q.TaskID, ContractRevision: q.CurrentRevision, ExpectedState: q.State,
+		ExpectedStateVersion: q.StateVersion, NextState: TaskStateRunning, OperationID: id, OperationType: "worker_step",
+		PayloadDigest: "sha256:p", PolicyRevision: "pol-1", ToolRef: "worker", StartAttempt: start, AttemptID: attemptID,
+		Reservations: []ReservationRequest{{ReservationID: "r-" + id, ResourceKind: ResourceToolCalls, Purpose: PurposeWorker, Amount: 1}},
+		EventID: "i-" + id, Actor: "probe"})
+}
+
+func probeFinish(t *testing.T, s *Store, q TaskRecord, id string, final string) TaskRecord {
+	t.Helper()
+	r, e := s.CommitCompletion(focusCtx, CompletionRequest{TaskID: q.TaskID, ContractRevision: q.CurrentRevision, OperationID: id,
+		ExpectedState: q.State, ExpectedStateVersion: q.StateVersion, NextState: TaskStateQueued, OutcomeClass: "TRANSIENT_FAILURE",
+		ResultDigest: "sha256:r-" + id, AttemptFinalState: final,
+		Settlements: []UsageSettlement{{ResourceKind: ResourceToolCalls, Known: true, ActualAmount: 1, Provenance: "probe"}},
+		EventID: "c-" + id, Actor: "probe"})
+	focusMust(t, e)
+	return r.Task
+}
+
+// PROBE-1: after the authorized attempt limit is exhausted, can resource-consuming
+// RUNNING execution still be committed (a) without starting an attempt or (b) by
+// reusing a terminated attempt id?
+func TestProbeAttemptLimitBypassWithoutStartAttempt(t *testing.T) {
+	for _, mode := range []string{"no_attempt", "reuse_terminated_attempt"} {
+		t.Run(mode, func(t *testing.T) {
+			s, _, q := focusSetup(t)
+			for _, n := range []string{"1", "2"} {
+				r, e := probeWorkerIntent(s, q, "op"+n, &StartAttemptSpec{AttemptID: "a" + n, WorkerID: "synthetic", LeaseID: "l" + n}, "")
+				focusMust(t, e)
+				q = probeFinish(t, s, r, "op"+n, AttemptStateFailed)
+			}
+			_, e := probeWorkerIntent(s, q, "op3", &StartAttemptSpec{AttemptID: "a3", WorkerID: "synthetic", LeaseID: "l3"}, "")
+			if !errors.Is(e, ErrBudgetExceeded) {
+				t.Fatalf("control: third started attempt not rejected: %v", e)
+			}
+			attemptRef := ""
+			if mode == "reuse_terminated_attempt" {
+				attemptRef = "a2"
+			}
+			r, e := probeWorkerIntent(s, q, "op4", nil, attemptRef)
+			atts, _ := s.ListAttempts(focusCtx, q.TaskID)
+			acct, _ := s.GetBudgetAccount(focusCtx, q.TaskID, ResourceToolCalls)
+			t.Logf("intent err=%v state=%s attempts=%d tool_calls worker_consumed=%d", e, r.State, len(atts), acct.WorkerConsumed)
+			if e == nil {
+				c, ce := s.CommitCompletion(focusCtx, CompletionRequest{TaskID: q.TaskID, ContractRevision: q.CurrentRevision, OperationID: "op4",
+					ExpectedState: r.State, ExpectedStateVersion: r.StateVersion, NextState: TaskStateQueued, OutcomeClass: "TRANSIENT_FAILURE",
+					ResultDigest: "sha256:r4", Settlements: []UsageSettlement{{ResourceKind: ResourceToolCalls, Known: true, ActualAmount: 1, Provenance: "probe"}},
+					EventID: "c-op4", Actor: "probe"})
+				acct, _ = s.GetBudgetAccount(focusCtx, q.TaskID, ResourceToolCalls)
+				t.Logf("completion err=%v state=%s tool_calls worker_consumed=%d", ce, c.Task.State, acct.WorkerConsumed)
+				t.Errorf("DD-E09 attempt limit: resource-consuming RUNNING intent committed after limit exhausted (%s)", mode)
+			}
+		})
+	}
+}
+
+// PROBE-2: can a read-only review_evidence operation, with no inspection
+// operation ever executed, self-attest passing checks and reach AWAITING_REVIEW?
+func TestProbeReviewEvidenceSelfAttestation(t *testing.T) {
+	s, _, q := focusSetup(t)
+	const digest = "sha256:candidate"
+	focusMust(t, s.RecordArtifactRef(focusCtx, ArtifactRefRecord{ArtifactID: "patch", TaskID: q.TaskID, ContractRevision: 1, Kind: "patch", Digest: digest, VerificationStatus: ArtifactVerified, SizeBytes: 1}))
+	rev, e := s.GetContractRevision(focusCtx, q.TaskID, 1)
+	focusMust(t, e)
+	a, e := s.CommitIntent(focusCtx, IntentRequest{TaskID: q.TaskID, ContractRevision: 1, ExpectedState: q.State, ExpectedStateVersion: q.StateVersion,
+		NextState: TaskStateInspecting, OperationID: "rev", OperationType: "review_evidence", CandidateDigest: digest, PayloadDigest: "sha256:p",
+		PolicyRevision: "pol-1", ToolRef: "none", EventID: "i-rev", Actor: "probe"})
+	focusMust(t, e)
+	r, e := s.CommitCompletion(focusCtx, CompletionRequest{TaskID: q.TaskID, ContractRevision: 1, OperationID: "rev", ExpectedState: a.State,
+		ExpectedStateVersion: a.StateVersion, NextState: TaskStateAwaitingReview, OutcomeClass: OutcomeSucceeded, ResultDigest: "sha256:r",
+		Inspection: &InspectionEvidence{OperationID: "rev", TaskID: q.TaskID, ContractRevision: 1, CandidateArtifactID: "patch", CandidateDigest: digest,
+			VerificationProfileDigest: rev.VerificationProfileDigest, AllChecksPassed: true, ScopePolicyPassed: true},
+		EventID: "c-rev", Actor: "probe"})
+	evs, _ := s.ListEvents(focusCtx, q.TaskID)
+	t.Logf("err=%v state=%s events=%d", e, r.Task.State, len(evs))
+	if e == nil && r.Task.State == TaskStateAwaitingReview {
+		t.Logf("OBSERVED: AWAITING_REVIEW reached via review_evidence with no inspection-typed operation in history")
+	}
+}
+
+// PROBE-3: late known settlement of a reservation previously held by
+// ReconcileInterrupted, then ReconcileBudgetReservation: charged once?
+func TestProbeLateThenReconcileChargedOnce(t *testing.T) {
+	s, p, q := focusSetup(t)
+	r, e := probeWorkerIntent(s, q, "op1", &StartAttemptSpec{AttemptID: "a1", WorkerID: "synthetic", LeaseID: "l1"}, "")
+	focusMust(t, e)
+	_ = r
+	focusMust(t, s.Close())
+	s2, e := Open(focusCtx, p)
+	focusMust(t, e)
+	defer s2.Close()
+	lease, e := AcquireControllerOwnership(p, "probe")
+	focusMust(t, e)
+	defer lease.Release()
+	_, e = s2.ReconcileInterrupted(focusCtx, lease, time.Now())
+	focusMust(t, e)
+	_, e = s2.RecordLateCompletion(focusCtx, CompletionRequest{TaskID: q.TaskID, ContractRevision: 1, OperationID: "op1", OutcomeClass: "TRANSIENT_FAILURE", ResultDigest: "sha256:x",
+		Settlements: []UsageSettlement{{ResourceKind: ResourceToolCalls, Known: true, ActualAmount: 1, Provenance: "late"}}, EventID: "late", Actor: "probe"})
+	focusMust(t, e)
+	_, e = s2.ReconcileBudgetReservation(focusCtx, ReconcileBudgetRequest{TaskID: q.TaskID, ReservationID: "r-op1", ActualAmount: 1, Provenance: "recon", Actor: "probe", EventID: "recon", Now: time.Now()})
+	acct, _ := s2.GetBudgetAccount(focusCtx, q.TaskID, ResourceToolCalls)
+	t.Logf("reconcile-after-late err=%v worker_consumed=%d", e, acct.WorkerConsumed)
+	if e == nil || acct.WorkerConsumed != 1 {
+		t.Errorf("double charge or reconcile accepted after late settlement: consumed=%d err=%v", acct.WorkerConsumed, e)
+	}
+}
+
+// PROBE-4: a synthetic disposable v1-labelled database is rejected and its main file bytes are unchanged.
+func TestProbeSchemaV1Rejected(t *testing.T) {
+	p := t.TempDir() + "/v1.db"
+	db, e := sql.Open("sqlite", p)
+	focusMust(t, e)
+	_, e = db.Exec(`CREATE TABLE schema_migrations (version INTEGER PRIMARY KEY, applied_at TEXT NOT NULL); INSERT INTO schema_migrations VALUES (1, 'x');`)
+	focusMust(t, e)
+	focusMust(t, db.Close())
+	before, _ := os.ReadFile(p)
+	s, e := Open(focusCtx, p)
+	if e == nil {
+		s.Close()
+		t.Fatal("v1 database opened")
+	}
+	after, _ := os.ReadFile(p)
+	entries, _ := os.ReadDir(t.TempDir())
+	_ = entries
+	t.Logf("open err=%v main_file_unchanged=%v", e, bytes.Equal(before, after))
+}

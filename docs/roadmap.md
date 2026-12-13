@@ -1,6 +1,6 @@
 # Commercial milestone and implementation increments
 
-Revision 2026-12-08. Authority: [December amendment](requirements-2026-12-08.md),
+Requirements sequence: 2026-12-08; status reconciled 2026-12-13. Authority: [December amendment](requirements-2026-12-08.md),
 [PRD](DryDock_PRD_v0.1.1.docx) and [decisions](decisions.md).
 This replaces November's sequencing recommendation, not its historical evidence.
 GitHub Issues remain the actionable backlog; no issues or remote states were
@@ -9,34 +9,41 @@ changed or freshly verified. The previous review recorded #1/#2 closed and
 
 ## Current boundary
 
-M0 runtime UNQUALIFIED; M1 NOT STARTED. Source at baseline `3b11ac0` provides
-prerequisite reporting and experimental probes, no task loop or SQLite dependency.
+M0 runtime UNQUALIFIED; the isolated I2 remediation candidate is implemented but
+UNACCEPTED, awaiting independent verification. Contract/controller/SQLite APIs and
+synthetic tests exist; the CLI still reports prerequisites and no task dispatch
+or independent check executor exists. [HANDOFF](HANDOFF.md) identifies the exact
+uncommitted candidate and current scope.
 CM1 means one bounded serial task accepted, delegated, persisted, independently
 verified and presented for human approval. Fake-worker proof precedes one qualified
 live-worker reference demonstration. Neither is full v0.1 release proof.
 
-Documentation baseline closeout and a local commit are authorized; no push. Each implementation,
-qualification campaign and live integration requires its own scoped authorization.
+The current phase is documentation reconciliation and independent review
+preparation only. The earlier local-commit grant was session-specific; no current
+commit/push/merge/tag is authorized. Each implementation, qualification campaign
+and live integration requires its own scoped authorization.
 No automatic transition between increments grants execution or publication rights.
 
 ## Narrow increments and acceptance
 
 | ID | Scope and dependencies | Observable acceptance criteria | Relative complexity |
 | --- | --- | --- | --- |
-| I0 requirements and fixture contract | Current documentation; preserve timeout-parser target and add reference target now | DD-E01–08 traced; conflicts explicit; CR-A01–08 and missing admission fields documented; owner reviews concrete fixture/schema choices | Small documentation task; executable fixture still missing |
+| I0 requirements and fixture contract | Current documentation; preserve timeout-parser target and add reference target now | DD-E01–09 traced; conflicts explicit; CR-A01–08 and missing admission fields documented; owner reviews concrete fixture/schema choices | Small documentation task; executable fixture still missing |
 | I1 runtime qualification | Next executable work is a separately authorized new M0 campaign; first select exact Linux host/image/profile and finite limits | All required boundaries in runtime-qualification pass for the identified configuration; stop on FAIL/INCONCLUSIVE, collect cleanup and manifest; no task dispatch on incomplete proof | Medium–high environmental uncertainty |
-| I2 persistent contract/ledger | Isolated development may precede I1 after explicit I2/M1 authorization; database/sql + modernc.org/sqlite; no workers/providers | Reject invalid contracts; freeze hashes; atomically persist state, intent, completion, budgets and verification reserve; fault injection proves committed IDs never replay, unknown outcomes block, restart preserves completed decisions and unresolved findings | Medium–high |
+| I2 persistent contract/ledger | Candidate and bounded remediation exist, unaccepted; independent review pending. Isolated development may precede I1 under scoped authorization; no workers/providers | Reject invalid contracts; freeze hashes; atomically persist state, intent, completion, budgets and verification reserve; fault injection proves committed IDs never replay, unknown outcomes block, restart preserves completed decisions and unresolved findings | Medium–high |
 | I3 bounded fake-worker execution | I1 qualification + I2; one active task, protected baseline and qualified sandbox, argv broker | Protocol/lease validation; authorized tool/path/network limits; deterministic known candidates; client disconnect survives; cancellation barrier and entire tree stop within ten seconds; late events ignored; cleanup precedes explicit resume | High |
 | I4 independent verification/capsules | I3; protected external Python timeout-parser profile is sufficient; reference profile separate | Fresh exact-candidate timeout-parser inspection; bad/scope-changing candidates denied; timeout/missing evidence inconclusive; change each validity input to invalidate dependent evidence; capsules retain unresolved gates; reference CR-A01–08/scratch rollback apply when the separate reference target runs | High |
 | I5 CLI human review | I4 timeout-parser fake proof is sufficient; bring minimal acceptance recording forward from M4 | Packet shows provenance, inclusion/exclusion and ambiguity; explicit actor-bound decision references contract/candidate/manifest; stale or duplicate acceptance rejected; acceptance performs no external effects | Medium |
 | I6 one live worker/reference proof | I5 plus explicit live integration authorization; resolve deferred M0 provider prerequisites; Ollama on Reactor remains first choice | Same frozen contract and protected tests pass with real delegated work; record failures and usage provenance; bounded unavailable/malformed/cancel cases; applicable provider cooldown/backoff and negative-cache behavior; raw commercial metrics plus equivalent manual-baseline protocol | Medium–high, adapter suitability unknown |
 | I7 resource-aware selection/additional adapters | Proven need for another worker, explicit provider/data/spend authorization | Deterministic scripts/local/frontier eligibility; durable cooldown/backoff, request and spend reservations, typed outcomes, negative-cache expiry/invalidation; worker changes cannot reset limits or weaken checks | Scope depends on observed need |
 
-I1 and I2 are independently authorizable work packages; neither is authorized now.
-[I1](work-package-i1.md) proposes the bounded synthetic qualification campaign.
-[I2](work-package-i2.md) proposes isolated control-plane implementation and tests,
-which can run before I1 completes after explicit I2/M1 authorization. I2 tests do
-not qualify a runtime or launch engineering workers. I3 requires both results.
+I1 and I2 are independently authorizable work packages.
+[I1](work-package-i1.md) remains a proposed, separately authorized qualification
+campaign. [I2](work-package-i2.md) has an unaccepted implementation/remediation
+candidate with local test observations. The current phase prepares independent
+review, not more implementation. Isolated I2 tests do not qualify a runtime or
+launch engineering workers. I3 requires both qualified I1 execution and accepted
+I2 control-plane proof, plus its own scoped execution authorization.
 Prepare protected fixtures during separately authorized development. Python
 timeout-parser alone is sufficient for I4/I5 fake proof; ClassicalRemediate's
 schema/bytes/checks remain separately reviewed reference work.

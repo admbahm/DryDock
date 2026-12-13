@@ -376,7 +376,7 @@ func TestB4BudgetsMultiResourceReserveUnknownAndOverrun(t *testing.T) {
 	}
 	if _, err := s.CommitIntent(ctx, IntentRequest{
 		TaskID: "task-b4", ContractRevision: 1, ExpectedState: TaskStateQueued, ExpectedStateVersion: 1,
-		NextState: TaskStateRunning, OperationID: "op-ovf", OperationType: "worker_step",
+		NextState: TaskStateRunning, StartAttempt: testAttempt("overflow"), OperationID: "op-ovf", OperationType: "worker_step",
 		PayloadDigest: "sha256:1", PolicyRevision: "pol-1", ToolRef: "t1",
 		Reservations: []ReservationRequest{
 			{ReservationID: "r-ovf", ResourceKind: ResourceTaskWallSeconds, Purpose: PurposeWorker, Amount: math.MaxInt64},
@@ -390,7 +390,7 @@ func TestB4BudgetsMultiResourceReserveUnknownAndOverrun(t *testing.T) {
 	// Must NOT be double-counted against the worker's 70s allocation!
 	t1, err := s.CommitIntent(ctx, IntentRequest{
 		TaskID: "task-b4", ContractRevision: 1, ExpectedState: TaskStateQueued, ExpectedStateVersion: 1,
-		NextState: TaskStateInspecting, OperationID: "op-verif-1", OperationType: "baseline_check",
+		NextState: TaskStateInspecting, StartAttempt: testAttempt("baseline"), OperationID: "op-verif-1", OperationType: "baseline_check",
 		PayloadDigest: "sha256:v1", PolicyRevision: "pol-1", ToolRef: "inspector",
 		Reservations: []ReservationRequest{
 			{ReservationID: "rv-wall-1", ResourceKind: ResourceTaskWallSeconds, Purpose: PurposeVerification, Amount: 20},
@@ -404,7 +404,7 @@ func TestB4BudgetsMultiResourceReserveUnknownAndOverrun(t *testing.T) {
 	c1, err := s.CommitCompletion(ctx, CompletionRequest{
 		TaskID: "task-b4", ContractRevision: 1, OperationID: "op-verif-1",
 		ExpectedState: TaskStateInspecting, ExpectedStateVersion: t1.StateVersion,
-		NextState: TaskStateQueued, OutcomeClass: OutcomeSucceeded, ResultDigest: "sha256:vr1",
+		NextState: TaskStateQueued, OutcomeClass: OutcomeSucceeded, AttemptFinalState: AttemptStateCompleted, ResultDigest: "sha256:vr1",
 		UsageJSON: `{"task_wall_seconds":20,"output_bytes":200}`,
 		Settlements: []UsageSettlement{
 			{ResourceKind: ResourceTaskWallSeconds, Known: true, ActualAmount: 20, Provenance: "observed_inspector"},
@@ -838,7 +838,7 @@ func TestRegressionAllReviewFindings(t *testing.T) {
 		}
 		insp, err := s.CommitIntent(ctx, IntentRequest{
 			TaskID: "task-revgate", ContractRevision: 1, ExpectedState: TaskStateQueued, ExpectedStateVersion: 1,
-			NextState: TaskStateInspecting, OperationID: "op-i1", OperationType: "inspection",
+			NextState: TaskStateInspecting, StartAttempt: testAttempt("op-i1"), OperationID: "op-i1", OperationType: "inspection",
 			PayloadDigest: "sha256:i1", PolicyRevision: "pol-1", ToolRef: "inspector",
 			EventID: "evt-i1", Actor: "ctrl", Now: now,
 		})

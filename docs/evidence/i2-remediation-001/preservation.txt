@@ -1,0 +1,28 @@
+84 protected historical/PRD/pre-existing test files match pre-edit SHA-256 hashes.
+Four pre-existing untracked files match their earlier SHA-256 hashes.
+Original preserved independent and focused review manifests verified.
+No commits or staging operations were performed.
+git diff --check
+git status --short
+ M docs/HANDOFF.md
+ M docs/requirements-2026-12-08.md
+ M internal/controller/controller.go
+ M internal/storage/open.go
+ M internal/storage/schema.go
+ M internal/storage/store.go
+?? docs/evidence/i2-remediation-001/
+?? docs/i2-correctness-remediation.md
+?? docs/investigations/issue-1/independent-local-pipe.json
+?? docs/investigations/issue-1/local-pipe.json
+?? docs/investigations/issue-1/local-pipe.py
+?? internal/controller/correctness_test.go
+?? internal/storage/correctness_test.go
+?? tools/m0probe/reproduce_backpressure.py
+git diff --stat
+ docs/HANDOFF.md                   |  44 +++++++-
+ docs/requirements-2026-12-08.md   |  44 +++++++-
+ internal/controller/controller.go |  69 ++----------
+ internal/storage/open.go          |  26 ++---
+ internal/storage/schema.go        |  15 +--
+ internal/storage/store.go         | 216 +++++++++++++++++++++++++++++++-------
+ 6 files changed, 295 insertions(+), 119 deletions(-)

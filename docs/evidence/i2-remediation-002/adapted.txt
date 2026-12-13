@@ -1,0 +1,68 @@
+["go", "test", "-count=1", "-v", "-overlay", "/private/tmp/i2-002-xft5edqj/adapted.json", "-run", "^TestIndependent", "./internal/contract", "./internal/storage", "./internal/controller"]
+=== RUN   TestIndependentStrictJSON
+=== RUN   TestIndependentStrictJSON/invalid_utf8
+=== RUN   TestIndependentStrictJSON/unpaired_surrogate
+=== RUN   TestIndependentStrictJSON/duplicate_nested
+=== RUN   TestIndependentStrictJSON/case_variant
+=== RUN   TestIndependentStrictJSON/missing_status
+=== RUN   TestIndependentStrictJSON/null_status
+--- PASS: TestIndependentStrictJSON (0.00s)
+    --- PASS: TestIndependentStrictJSON/invalid_utf8 (0.00s)
+    --- PASS: TestIndependentStrictJSON/unpaired_surrogate (0.00s)
+    --- PASS: TestIndependentStrictJSON/duplicate_nested (0.00s)
+    --- PASS: TestIndependentStrictJSON/case_variant (0.00s)
+    --- PASS: TestIndependentStrictJSON/missing_status (0.00s)
+    --- PASS: TestIndependentStrictJSON/null_status (0.00s)
+PASS
+ok  	drydock/internal/contract	0.074s
+=== RUN   TestIndependentOwnership
+=== RUN   TestIndependentOwnership/symlink
+=== RUN   TestIndependentOwnership/hardlink
+=== RUN   TestIndependentOwnership/deleted_lock
+=== RUN   TestIndependentOwnership/lock_symlink_truncates
+--- PASS: TestIndependentOwnership (0.00s)
+    --- PASS: TestIndependentOwnership/symlink (0.00s)
+    --- PASS: TestIndependentOwnership/hardlink (0.00s)
+    --- PASS: TestIndependentOwnership/deleted_lock (0.00s)
+    --- PASS: TestIndependentOwnership/lock_symlink_truncates (0.00s)
+=== RUN   TestIndependentDigestBinding
+--- PASS: TestIndependentDigestBinding (0.00s)
+=== RUN   TestIndependentAccounting
+--- PASS: TestIndependentAccounting (0.00s)
+=== RUN   TestIndependentResumeAmbiguity
+--- PASS: TestIndependentResumeAmbiguity (0.00s)
+=== RUN   TestIndependentReplaceImmutableIntent
+    adversarial_review_test.go:59: replacement rejected: constraint failed: NOT NULL constraint failed: operation_intents.state_version (1299)
+--- PASS: TestIndependentReplaceImmutableIntent (0.00s)
+=== RUN   TestIndependentAttemptsAndReserve
+--- PASS: TestIndependentAttemptsAndReserve (0.00s)
+=== RUN   TestIndependentWorkerReservePurpose
+--- PASS: TestIndependentWorkerReservePurpose (0.00s)
+=== RUN   TestIndependentLateCompletionAfterRecovery
+--- PASS: TestIndependentLateCompletionAfterRecovery (0.00s)
+=== RUN   TestIndependentUnexpectedSchema
+--- PASS: TestIndependentUnexpectedSchema (0.00s)
+=== RUN   TestIndependentObserverMutation
+--- PASS: TestIndependentObserverMutation (0.00s)
+=== RUN   TestIndependentCrossAttemptEvent
+--- PASS: TestIndependentCrossAttemptEvent (0.00s)
+=== RUN   TestIndependentOwnershipPositiveControls
+--- PASS: TestIndependentOwnershipPositiveControls (0.00s)
+=== RUN   TestIndependentConnectionPragmas
+--- PASS: TestIndependentConnectionPragmas (0.00s)
+=== RUN   TestIndependentAtomicMultiResource
+--- PASS: TestIndependentAtomicMultiResource (0.00s)
+=== RUN   TestIndependentOldRevisionCompletion
+--- PASS: TestIndependentOldRevisionCompletion (0.00s)
+=== RUN   TestIndependentConcurrentHandles
+--- PASS: TestIndependentConcurrentHandles (0.01s)
+PASS
+ok  	drydock/internal/storage	0.148s
+=== RUN   TestIndependentReviewGateOnIntent
+--- PASS: TestIndependentReviewGateOnIntent (0.00s)
+=== RUN   TestIndependentLiveOwnerRecovery
+--- PASS: TestIndependentLiveOwnerRecovery (0.00s)
+PASS
+ok  	drydock/internal/controller	0.090s
+
+exit: 0

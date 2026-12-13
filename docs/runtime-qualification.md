@@ -3,7 +3,9 @@
 Status: campaign m0-004 installed/configured the approved rootless user service
 and ran synthetic probes. It stopped as INCONCLUSIVE on an output-flood stop
 command timeout. No runtime/profile is qualified. Cleanup found no remaining
-campaign containers or Docker job cgroups; the approved daemon remains running.
+campaign containers or Docker job cgroups; the approved daemon was retained at
+that recorded cleanup. No current daemon/host state was queried during I2
+housekeeping.
 See [the specimen and evidence limits](evidence/m0-004/README.md).
 Earlier campaigns remain unchanged.
 
@@ -43,9 +45,11 @@ Under the [review remediation amendment](requirements-2026-12-08.md), isolated I
 control-plane development/tests may be authorized before qualification completes.
 That changes no worker execution gate: no engineering worker, including a bounded
 fake, may execute in an unqualified runtime. Live-provider contact and production
-effects require separate grants. M0 remains UNQUALIFIED and M1 NOT STARTED until
-explicit authorization. The closeout task authorizes documentation and a local
-commit only; no campaign or implementation.
+effects require separate grants. M0 remains UNQUALIFIED. Isolated I2 remediation
+now exists but is UNACCEPTED; its macOS unit-test results do not qualify the Linux
+runtime. [HANDOFF](HANDOFF.md) records current authorization; older closeout/commit
+permissions are not standing authority. This documentation phase runs no campaign,
+worker, migration or implementation iteration.
 
 The [I1 campaign proposal](work-package-i1.md) specifies proposed limits and proof
 thresholds with unresolved prelaunch pins; the [I2 proposal](work-package-i2.md)

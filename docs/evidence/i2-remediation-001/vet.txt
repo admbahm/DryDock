@@ -1,0 +1,5 @@
+cwd: /Users/adam/dev/cross/DryDock
+argv: ["go", "vet", "./internal/contract", "./internal/storage", "./internal/controller"]
+environment: GOTOOLCHAIN=local GOPROXY=off GOSUMDB=off
+
+exit: 0

@@ -1,0 +1,133 @@
+package storage
+
+import (
+ "context"
+ "database/sql"
+ "errors"
+ "fmt"
+ "os"
+ "path/filepath"
+ "sync"
+ "testing"
+ "time"
+
+ "drydock/internal/contract"
+)
+
+func TestIndependentOwnership(t *testing.T) {
+ for _, kind := range []string{"symlink", "hardlink", "deleted_lock"} { t.Run(kind, func(t *testing.T) {
+  dir := t.TempDir(); db := filepath.Join(dir,"a.db"); if err:=os.WriteFile(db,[]byte("fixture"),0600); err!=nil {t.Fatal(err)}
+  one, err:=AcquireControllerOwnership(db,"one"); if err!=nil {t.Fatal(err)}; defer one.Release()
+  alias:=filepath.Join(dir,"b.db")
+  if kind=="symlink" {err=os.Symlink(db,alias)} else if kind=="hardlink" {err=os.Link(db,alias)} else {err=os.Remove(db+".owner.lock"); alias=db}; if err!=nil {t.Fatal(err)}
+  two,err:=AcquireControllerOwnership(alias,"two"); if err==nil {defer two.Release(); t.Errorf("second ownership acquired via %s; first remains active=%v",kind,one.Active(db))} else if !errors.Is(err,ErrControllerOwned) {t.Fatalf("unexpected error: %v",err)}
+ }) }
+ t.Run("lock_symlink_truncates",func(t *testing.T){
+  dir:=t.TempDir(); db:=filepath.Join(dir,"a.db"); original:=[]byte("important database bytes"); if err:=os.WriteFile(db,original,0600); err!=nil {t.Fatal(err)}; if err:=os.Symlink(db,db+".owner.lock"); err!=nil {t.Fatal(err)}
+  l,err:=AcquireControllerOwnership(db,"owner"); if err==nil {defer l.Release()}; after,err:=os.ReadFile(db); if err!=nil {t.Fatal(err)}; if string(after)!=string(original) {t.Errorf("database overwritten via lock symlink: %q",after)}
+ })
+}
+
+func independentSetup(t *testing.T) (*Store, string, time.Time, TaskRecord) {
+ t.Helper(); s,db:=openTempStore(t); now:=time.Now().UTC(); p:=makeParsedContract(t,"task-adversarial",1,nil); a,err:=s.AdmitContract(context.Background(),p,"admit",now); if err!=nil {t.Fatal(err)}; return s,db,now,a.Task
+}
+
+func TestIndependentDigestBinding(t *testing.T) {
+ s,_:=openTempStore(t); p:=makeParsedContract(t,"task-digest",1,nil); p.RawBytes[0]='x'; _,err:=s.AdmitContract(context.Background(),p,"admit",time.Now()); if err==nil {t.Errorf("admitted bytes with incorrect digest %s, actual %s",p.Digest,contract.DigestBytes(p.RawBytes))}
+}
+
+func TestIndependentAccounting(t *testing.T) {
+ ctx:=context.Background(); s,_,now,task:=independentSetup(t)
+ running,err:=s.CommitIntent(ctx,IntentRequest{StartAttempt:testAttempt("fixture"),TaskID:task.TaskID,ContractRevision:1,ExpectedState:TaskStateQueued,ExpectedStateVersion:task.StateVersion,NextState:TaskStateRunning,OperationID:"op",OperationType:"worker_step",PayloadDigest:"sha256:p",PolicyRevision:"pol-1",ToolRef:"worker",Reservations:[]ReservationRequest{{ReservationID:"r",ResourceKind:ResourceTaskWallSeconds,Purpose:PurposeWorker,Amount:10}},EventID:"intent",Actor:"ctrl",Now:now}); if err!=nil {t.Fatal(err)}
+ req:=CompletionRequest{TaskID:task.TaskID,ContractRevision:1,OperationID:"op",ExpectedState:TaskStateRunning,ExpectedStateVersion:running.StateVersion,NextState:TaskStateQueued,OutcomeClass:OutcomeSucceeded,ResultDigest:"sha256:r",UsageJSON:`{}`,Settlements:[]UsageSettlement{{ResourceKind:ResourceTaskWallSeconds,Known:true,ActualAmount:5,Provenance:"observed"},{ResourceKind:ResourceToolCalls,Known:true,ActualAmount:100,Provenance:"observed"}},EventID:"complete",Actor:"ctrl",Now:now}
+ result,err:=s.CommitCompletion(ctx,req); if err==nil {a,e:=s.GetBudgetAccount(ctx,task.TaskID,ResourceToolCalls); if e!=nil {t.Fatal(e)}; if a.WorkerConsumed!=100 {t.Errorf("unreserved 100 tool calls ignored: charged %d, state %s",a.WorkerConsumed,result.Task.State)}} else {t.Logf("unreserved usage rejected: %v",err); return}
+ req.EventID="replay"; req.Settlements[0].ActualAmount=9; result,err=s.CommitCompletion(ctx,req); if err==nil {t.Errorf("conflicting usage replay accepted: already=%v",result.AlreadyCompleted)}
+}
+
+func TestIndependentResumeAmbiguity(t *testing.T) {
+ ctx:=context.Background(); s,db,now,task:=independentSetup(t); lease,err:=AcquireControllerOwnership(db,"owner"); if err!=nil {t.Fatal(err)}; defer lease.Release()
+ _,err=s.CommitIntent(ctx,IntentRequest{StartAttempt:testAttempt("fixture"),TaskID:task.TaskID,ContractRevision:1,ExpectedState:TaskStateQueued,ExpectedStateVersion:task.StateVersion,NextState:TaskStateRunning,OperationID:"op",OperationType:"worker_step",PayloadDigest:"sha256:p",PolicyRevision:"pol-1",ToolRef:"worker",Reservations:[]ReservationRequest{{ReservationID:"r",ResourceKind:ResourceTaskWallSeconds,Purpose:PurposeWorker,Amount:10}},EventID:"intent",Actor:"ctrl",Now:now}); if err!=nil {t.Fatal(err)}
+ if _,err=s.ReconcileInterrupted(ctx,lease,now); err!=nil {t.Fatal(err)}
+ clean,err:=s.RecordCleanupReconciliation(ctx,CleanupReconciliationRequest{TaskID:task.TaskID,ContractRevision:1,EvidenceRef:"synthetic-cleanup",Actor:"ctrl",EventID:"clean",Now:now}); if err!=nil {t.Fatal(err)}
+ resumed,err:=s.ExplicitResume(ctx,ResumeRequest{TaskID:task.TaskID,ContractRevision:1,ExpectedStateVersion:clean.StateVersion,Actor:"ctrl",EventID:"resume",Now:now}); if err==nil {rs,_:=s.ListReservations(ctx,task.TaskID); t.Errorf("resumed unresolved operation into %s; reservations=%+v",resumed.State,rs)}
+}
+
+func TestIndependentReplaceImmutableIntent(t *testing.T) {
+ ctx:=context.Background(); s,_,now,task:=independentSetup(t)
+ _,err:=s.CommitIntent(ctx,IntentRequest{StartAttempt:testAttempt("fixture"),TaskID:task.TaskID,ContractRevision:1,ExpectedState:TaskStateQueued,ExpectedStateVersion:task.StateVersion,NextState:TaskStateRunning,OperationID:"op",OperationType:"worker_step",PayloadDigest:"sha256:p",PolicyRevision:"pol-1",ToolRef:"worker",EventID:"intent",Actor:"ctrl",Now:now}); if err!=nil {t.Fatal(err)}
+ _,err=s.db.ExecContext(ctx,`INSERT OR REPLACE INTO operation_intents (operation_id,task_id,contract_revision,attempt_id,operation_type,payload_digest,policy_revision,tool_ref,created_at) SELECT operation_id,task_id,contract_revision,attempt_id,operation_type,'changed',policy_revision,tool_ref,created_at FROM operation_intents WHERE operation_id='op'`)
+ if err==nil {var payload string; if err=s.db.QueryRowContext(ctx,`SELECT payload_digest FROM operation_intents WHERE operation_id='op'`).Scan(&payload); err!=nil {t.Fatal(err)}; t.Errorf("INSERT OR REPLACE changed immutable intent payload to %s",payload)} else {t.Logf("replacement rejected: %v",err)}
+}
+
+func TestIndependentAttemptsAndReserve(t *testing.T) {
+ ctx:=context.Background(); s,_,now,task:=independentSetup(t)
+ for n:=1;n<=3;n++ { id:=fmt.Sprint(n); next,err:=s.CommitIntent(ctx,IntentRequest{TaskID:task.TaskID,ContractRevision:1,ExpectedState:TaskStateQueued,ExpectedStateVersion:task.StateVersion,NextState:TaskStateRunning,OperationID:"op"+id,OperationType:"worker_step",PayloadDigest:"sha256:p",PolicyRevision:"pol-1",ToolRef:"worker",StartAttempt:&StartAttemptSpec{AttemptID:"a"+id,WorkerID:"w",LeaseID:"l"+id},EventID:"i"+id,Actor:"ctrl",Now:now}); if err!=nil {if n==3 {return}; t.Fatal(err)}
+  if n==3 {a,_:=s.GetBudgetAccount(ctx,task.TaskID,ResourceLocalAttempts); t.Errorf("third attempt accepted with limit=2 and charged=%d",a.WorkerConsumed)}
+  result,err:=s.CommitCompletion(ctx,CompletionRequest{TaskID:task.TaskID,ContractRevision:1,OperationID:"op"+id,ExpectedState:TaskStateRunning,ExpectedStateVersion:next.StateVersion,NextState:TaskStateQueued,OutcomeClass:OutcomeSucceeded,AttemptFinalState:AttemptStateCompleted,EventID:"c"+id,Actor:"ctrl",Now:now}); if err!=nil {t.Fatal(err)}; task=result.Task
+ }
+}
+
+func TestIndependentWorkerReservePurpose(t *testing.T) {
+ ctx:=context.Background(); s,_,now,task:=independentSetup(t)
+ _,err:=s.CommitIntent(ctx,IntentRequest{TaskID:task.TaskID,ContractRevision:1,ExpectedState:TaskStateQueued,ExpectedStateVersion:task.StateVersion,NextState:TaskStateRunning,OperationID:"op",OperationType:"worker_step",PayloadDigest:"sha256:p",PolicyRevision:"pol-1",ToolRef:"worker",Reservations:[]ReservationRequest{{ReservationID:"r",ResourceKind:ResourceTaskWallSeconds,Purpose:PurposeVerification,Amount:100}},EventID:"intent",Actor:"ctrl",Now:now}); if err==nil {t.Errorf("worker operation reserved entire 100 wall budget despite 30 verification reserve")}
+}
+
+func TestIndependentLateCompletionAfterRecovery(t *testing.T) {
+ ctx:=context.Background(); s,db,now,task:=independentSetup(t); lease,err:=AcquireControllerOwnership(db,"owner"); if err!=nil {t.Fatal(err)}; defer lease.Release()
+ _,err=s.CommitIntent(ctx,IntentRequest{StartAttempt:testAttempt("fixture"),TaskID:task.TaskID,ContractRevision:1,ExpectedState:TaskStateQueued,ExpectedStateVersion:task.StateVersion,NextState:TaskStateRunning,OperationID:"op",OperationType:"worker_step",PayloadDigest:"sha256:p",PolicyRevision:"pol-1",ToolRef:"worker",Reservations:[]ReservationRequest{{ReservationID:"r",ResourceKind:ResourceTaskWallSeconds,Purpose:PurposeWorker,Amount:10}},EventID:"intent",Actor:"ctrl",Now:now}); if err!=nil {t.Fatal(err)}
+ if _,err=s.ReconcileInterrupted(ctx,lease,now); err!=nil {t.Fatal(err)}
+ r,err:=s.CommitCompletion(ctx,CompletionRequest{TaskID:task.TaskID,ContractRevision:1,OperationID:"op",NextState:TaskStateQueued,OutcomeClass:OutcomeSucceeded,Settlements:[]UsageSettlement{{ResourceKind:ResourceTaskWallSeconds,Known:true,ActualAmount:7,Provenance:"late"}},EventID:"complete",Actor:"ctrl",Now:now}); if err==nil {a,_:=s.GetBudgetAccount(ctx,task.TaskID,ResourceTaskWallSeconds); t.Errorf("late completion changed state to %s and charged %d for known usage 7, UnknownHeld=%v",r.Task.State,a.WorkerConsumed,r.UnknownHeld)}
+}
+
+func TestIndependentUnexpectedSchema(t *testing.T) {
+ ctx:=context.Background(); path:=filepath.Join(t.TempDir(),"db"); raw,err:=sql.Open("sqlite",buildDSN(path)); if err!=nil {t.Fatal(err)}
+ if _,err=raw.ExecContext(ctx,`CREATE TABLE schema_migrations (version INTEGER); INSERT INTO schema_migrations VALUES (1)`); err!=nil {t.Fatal(err)}; if err=raw.Close(); err!=nil {t.Fatal(err)}
+ s,err:=Open(ctx,path); if err==nil {defer s.Close(); t.Errorf("Open accepted schema claiming v1 but containing no ledger tables or triggers")}
+}
+
+func TestIndependentObserverMutation(t *testing.T) {
+ ctx:=context.Background(); s,db,now,task:=independentSetup(t); lease,err:=AcquireControllerOwnership(db,"owner"); if err!=nil {t.Fatal(err)}; defer lease.Release()
+ observer,err:=Open(ctx,db); if err!=nil {t.Fatal(err)}; defer observer.Close()
+ updated,err:=observer.CommitIntent(ctx,IntentRequest{TaskID:task.TaskID,ContractRevision:1,ExpectedState:TaskStateQueued,ExpectedStateVersion:task.StateVersion,NextState:TaskStateRunning,OperationID:"op",OperationType:"worker_step",PayloadDigest:"sha256:p",PolicyRevision:"pol-1",ToolRef:"worker",EventID:"intent",Actor:"observer",Now:now}); if err==nil {live,e:=s.GetTask(ctx,task.TaskID); if e!=nil {t.Fatal(e)}; t.Errorf("unleased observer changed live task to %s (owner sees %s)",updated.State,live.State)}
+}
+
+func TestIndependentCrossAttemptEvent(t *testing.T) {
+ ctx:=context.Background(); s,_,now,a:=independentSetup(t); p:=makeParsedContract(t,"task-b",1,nil); b,err:=s.AdmitContract(ctx,p,"admit-b",now); if err!=nil {t.Fatal(err)}
+ _,err=s.CommitIntent(ctx,IntentRequest{TaskID:a.TaskID,ContractRevision:1,ExpectedState:TaskStateQueued,ExpectedStateVersion:a.StateVersion,NextState:TaskStateRunning,OperationID:"op-a",OperationType:"worker_step",PayloadDigest:"sha256:p",PolicyRevision:"pol-1",ToolRef:"worker",StartAttempt:&StartAttemptSpec{AttemptID:"attempt-a",WorkerID:"w",LeaseID:"l"},EventID:"intent-a",Actor:"ctrl",Now:now}); if err!=nil {t.Fatal(err)}
+ prior,e:=s.GetTask(ctx,a.TaskID);if e!=nil{t.Fatal(e)}; closeA:=focusCompletion(prior,"op-a",TaskStateQueued);closeA.AttemptFinalState=AttemptStateCompleted;if _,e=s.CommitCompletion(ctx,closeA);e!=nil{t.Fatal(e)}
+ bRunning,err:=s.CommitIntent(ctx,IntentRequest{StartAttempt:testAttempt("b"),TaskID:b.Task.TaskID,ContractRevision:1,ExpectedState:TaskStateQueued,ExpectedStateVersion:b.Task.StateVersion,NextState:TaskStateRunning,OperationID:"op-b",OperationType:"worker_step",PayloadDigest:"sha256:p",PolicyRevision:"pol-1",ToolRef:"worker",EventID:"intent-b",Actor:"ctrl",Now:now}); if err!=nil {t.Fatal(err)}
+ _,err=s.CommitCompletion(ctx,CompletionRequest{TaskID:b.Task.TaskID,ContractRevision:1,OperationID:"op-b",AttemptID:"attempt-a",ExpectedState:TaskStateRunning,ExpectedStateVersion:bRunning.StateVersion,NextState:TaskStateQueued,OutcomeClass:OutcomeSucceeded,AttemptFinalState:AttemptStateCompleted,EventID:"complete-b",Actor:"ctrl",Now:now}); if err==nil {events,e:=s.ListEvents(ctx,b.Task.TaskID); if e!=nil {t.Fatal(e)}; t.Errorf("completion accepted cross-task attempt id; events=%+v",events)}
+}
+
+func TestIndependentOwnershipPositiveControls(t *testing.T) {
+ path:=filepath.Join(t.TempDir(),"db"); l,err:=AcquireControllerOwnership(path,"one"); if err!=nil {t.Fatal(err)}
+ if _,err=AcquireControllerOwnership(path,"two"); !errors.Is(err,ErrControllerOwned) {t.Fatalf("same path not fenced: %v",err)}
+ cwd,err:=os.Getwd(); if err!=nil {t.Fatal(err)}; relative,err:=filepath.Rel(cwd,path); if err!=nil {t.Fatal(err)}; if _,err=AcquireControllerOwnership(relative,"relative"); !errors.Is(err,ErrControllerOwned) {t.Fatalf("relative alias not fenced: %v",err)}
+ if err=l.Release(); err!=nil {t.Fatal(err)}; if l.Active(path) {t.Fatal("lease remains active after release")}; two,err:=AcquireControllerOwnership(path,"two"); if err!=nil {t.Fatal(err)}; defer two.Release()
+}
+
+func TestIndependentConnectionPragmas(t *testing.T) {
+ _,path:=openTempStore(t); ctx:=context.Background(); db,err:=sql.Open("sqlite",buildDSN(path)); if err!=nil {t.Fatal(err)}; defer db.Close()
+ c1,err:=db.Conn(ctx); if err!=nil {t.Fatal(err)}; defer c1.Close(); c2,err:=db.Conn(ctx); if err!=nil {t.Fatal(err)}; defer c2.Close()
+ for _,c:=range []*sql.Conn{c1,c2} {var fk, sync, busy int; if err=c.QueryRowContext(ctx,"PRAGMA foreign_keys").Scan(&fk); err!=nil {t.Fatal(err)}; if err=c.QueryRowContext(ctx,"PRAGMA synchronous").Scan(&sync); err!=nil {t.Fatal(err)}; if err=c.QueryRowContext(ctx,"PRAGMA busy_timeout").Scan(&busy); err!=nil {t.Fatal(err)}; if fk!=1||sync!=2||busy!=1000 {t.Errorf("fk=%d synchronous=%d busy=%d",fk,sync,busy)} }
+}
+
+func TestIndependentAtomicMultiResource(t *testing.T) {
+ ctx:=context.Background(); s,_,now,task:=independentSetup(t)
+ _,err:=s.CommitIntent(ctx,IntentRequest{TaskID:task.TaskID,ContractRevision:1,ExpectedState:TaskStateQueued,ExpectedStateVersion:task.StateVersion,NextState:TaskStateRunning,OperationID:"op",OperationType:"worker_step",PayloadDigest:"sha256:p",PolicyRevision:"pol-1",ToolRef:"worker",StartAttempt:&StartAttemptSpec{AttemptID:"a",WorkerID:"w",LeaseID:"l"},Reservations:[]ReservationRequest{{ReservationID:"r1",ResourceKind:ResourceTaskWallSeconds,Purpose:PurposeWorker,Amount:50},{ReservationID:"r2",ResourceKind:ResourceOutputBytes,Purpose:PurposeWorker,Amount:701}},EventID:"intent",Actor:"ctrl",Now:now}); if err==nil {t.Fatal("over-budget intent succeeded")}
+ after,e:=s.GetTask(ctx,task.TaskID); if e!=nil {t.Fatal(e)}; rs,e:=s.ListReservations(ctx,task.TaskID); if e!=nil {t.Fatal(e)}; events,e:=s.ListEvents(ctx,task.TaskID); if e!=nil {t.Fatal(e)}; if after.State!=task.State||after.StateVersion!=task.StateVersion||len(rs)!=0||len(events)!=1 {t.Errorf("partial rollback: task=%+v reservations=%+v events=%d",after,rs,len(events))}
+}
+
+func TestIndependentOldRevisionCompletion(t *testing.T) {
+ ctx:=context.Background(); s,db,now,task:=independentSetup(t); lease,err:=AcquireControllerOwnership(db,"owner"); if err!=nil {t.Fatal(err)}; defer lease.Release()
+ _,err=s.CommitIntent(ctx,IntentRequest{StartAttempt:testAttempt("fixture"),TaskID:task.TaskID,ContractRevision:1,ExpectedState:TaskStateQueued,ExpectedStateVersion:task.StateVersion,NextState:TaskStateRunning,OperationID:"op",OperationType:"worker_step",PayloadDigest:"sha256:p",PolicyRevision:"pol-1",ToolRef:"worker",EventID:"intent",Actor:"ctrl",Now:now}); if err!=nil {t.Fatal(err)}
+ if _,err=s.ReconcileInterrupted(ctx,lease,now); err!=nil {t.Fatal(err)}
+ rev,err:=s.AdmitContract(ctx,makeParsedContract(t,task.TaskID,2,nil),"rev2",now); if err!=nil {t.Fatal(err)}
+ r,err:=s.CommitCompletion(ctx,CompletionRequest{TaskID:task.TaskID,ContractRevision:1,OperationID:"op",NextState:TaskStateQueued,OutcomeClass:OutcomeSucceeded,EventID:"complete",Actor:"ctrl",Now:now}); if err==nil {t.Errorf("revision 1 completion changed revision %d task state %s -> %s",rev.Task.CurrentRevision,rev.Task.State,r.Task.State)}
+}
+
+func TestIndependentConcurrentHandles(t *testing.T) {
+ ctx:=context.Background(); s,db,now,task:=independentSetup(t); other,err:=Open(ctx,db); if err!=nil {t.Fatal(err)}; defer other.Close()
+ var wg sync.WaitGroup; start:=make(chan struct{}); results:=make(chan error,2)
+ for n,store:=range []*Store{s,other} {wg.Add(1); go func(n int,store *Store){defer wg.Done(); <-start; id:=fmt.Sprint(n); _,e:=store.CommitIntent(ctx,IntentRequest{StartAttempt:testAttempt("fixture"),TaskID:task.TaskID,ContractRevision:1,ExpectedState:TaskStateQueued,ExpectedStateVersion:task.StateVersion,NextState:TaskStateRunning,OperationID:"op"+id,OperationType:"worker_step",PayloadDigest:"sha256:p",PolicyRevision:"pol-1",ToolRef:"worker",Reservations:[]ReservationRequest{{ReservationID:"r"+id,ResourceKind:ResourceTaskWallSeconds,Purpose:PurposeWorker,Amount:60}},EventID:"intent"+id,Actor:"ctrl",Now:now}); results<-e}(n,store)}; close(start); wg.Wait(); close(results); successes:=0; for err:=range results {if err==nil {successes++} else if !errors.Is(err,ErrStaleState) {t.Fatalf("unexpected result %v",err)}}; rs,err:=s.ListReservations(ctx,task.TaskID); if err!=nil {t.Fatal(err)}; if len(rs)!=2 {t.Fatalf("expected one attempt and one wall reservation: %+v",rs)};var wall []BudgetReservation;for _,r:=range rs{if r.ResourceKind==ResourceTaskWallSeconds{wall=append(wall,r)}else if r.ResourceKind!=ResourceLocalAttempts{t.Fatal(r)}};rs=wall;if successes!=1||len(rs)!=1 {t.Errorf("successes=%d reservations=%+v",successes,rs)}
+}

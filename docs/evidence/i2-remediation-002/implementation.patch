@@ -1,0 +1,1070 @@
+--- a/internal/controller/controller.go
++++ b/internal/controller/controller.go
+@@ -140,6 +140,19 @@
+ 	status := GateStatus{Dispatchable: false}
+ 	status.BlockingReasons = append(status.BlockingReasons, ErrDispatchUnavailable.Error())
+ 
++	attempts, err := c.store.ListAttempts(ctx, taskID)
++	if err != nil {
++		return GateStatus{}, err
++	}
++	active := false
++	for _, a := range attempts {
++		if a.ContractRevision == task.CurrentRevision && a.State == storage.AttemptStateActive {
++			active = true
++		}
++	}
++	if !active {
++		status.BlockingReasons = append(status.BlockingReasons, "no_active_attempt")
++	}
+ 	if task.ExecutionGate != "" {
+ 		status.BlockingReasons = append(status.BlockingReasons, "execution_gate:"+task.ExecutionGate)
+ 	}
+--- a/internal/controller/correctness_test.go
++++ b/internal/controller/correctness_test.go
+@@ -5,16 +5,18 @@
+ 	"errors"
+ 	"path/filepath"
+ 	"testing"
++	"time"
+ 
+ 	"drydock/internal/storage"
+ )
+ 
+ func TestBoundReviewWithUnknownUsageThroughController(t *testing.T) {
+ 	ctx := context.Background()
+-	c, e := Open(ctx, filepath.Join(t.TempDir(), "db"), "review-owner", testResolver{})
++	store, record, e := storage.OpenWithInspectionRecorder(ctx, filepath.Join(t.TempDir(), "db"), "review-owner")
+ 	if e != nil {
+ 		t.Fatal(e)
+ 	}
++	c := &Controller{store: store, lease: store.Lease(), resolver: testResolver{}, now: time.Now}
+ 	defer c.Close()
+ 	a, e := c.AdmitContractJSON(ctx, sampleContractJSON(t, "review", 1, nil), "admit")
+ 	if e != nil {
+@@ -24,7 +26,7 @@
+ 	if e != nil {
+ 		t.Fatal(e)
+ 	}
+-	intent, e := c.CommitSeededIntent(ctx, storage.IntentRequest{TaskID: "review", ContractRevision: 1, ExpectedState: a.Task.State, ExpectedStateVersion: a.Task.StateVersion, NextState: storage.TaskStateInspecting, OperationID: "inspection", OperationType: "inspection", CandidateDigest: "sha256:candidate", PayloadDigest: "sha256:p", PolicyRevision: "pol-1", ToolRef: "inspector", Reservations: []storage.ReservationRequest{{ReservationID: "wall", ResourceKind: storage.ResourceTaskWallSeconds, Purpose: storage.PurposeVerification, Amount: 1}}, EventID: "intent", Actor: "review"})
++	intent, e := c.CommitSeededIntent(ctx, storage.IntentRequest{TaskID: "review", ContractRevision: 1, ExpectedState: a.Task.State, ExpectedStateVersion: a.Task.StateVersion, NextState: storage.TaskStateInspecting, OperationID: "inspection", StartAttempt: &storage.StartAttemptSpec{AttemptID: "a", WorkerID: "fake-local-v1", LeaseID: "l"}, OperationType: "inspection", CandidateDigest: "sha256:candidate", PayloadDigest: "sha256:p", PolicyRevision: "pol-1", ToolRef: "inspector", Reservations: []storage.ReservationRequest{{ReservationID: "wall", ResourceKind: storage.ResourceTaskWallSeconds, Purpose: storage.PurposeVerification, Amount: 1}}, EventID: "intent", Actor: "review"})
+ 	if e != nil {
+ 		t.Fatal(e)
+ 	}
+@@ -32,6 +34,11 @@
+ 		t.Fatal(e)
+ 	}
+ 	req := storage.CompletionRequest{TaskID: "review", ContractRevision: 1, OperationID: "inspection", ExpectedState: intent.State, ExpectedStateVersion: intent.StateVersion, NextState: storage.TaskStateAwaitingReview, OutcomeClass: storage.OutcomeSucceeded, ResultDigest: "sha256:inspection-report", Inspection: &storage.InspectionEvidence{OperationID: "wrong", TaskID: "review", ContractRevision: 1, CandidateArtifactID: "patch", CandidateDigest: "sha256:candidate", VerificationProfileDigest: rev.VerificationProfileDigest, AllChecksPassed: true, ScopePolicyPassed: true}, Settlements: []storage.UsageSettlement{{ResourceKind: storage.ResourceTaskWallSeconds, Known: false, Provenance: "missing-clock"}}, EventID: "complete", Actor: "review"}
++	zero := 0
++	req.ResultDigest, e = record(ctx, storage.InspectionRecord{OperationID: "inspection", TaskID: "review", ContractRevision: 1, CandidateArtifactID: "patch", CandidateDigest: "sha256:candidate", VerificationProfileDigest: rev.VerificationProfileDigest, ScopePassed: true, ScopeReportDigest: "scope", Checks: map[string]storage.CheckObservation{"chk-1": {ExitCode: &zero, OutputDigest: "output"}}})
++	if e != nil {
++		t.Fatal(e)
++	}
+ 	if _, e = c.CommitSeededCompletion(ctx, req); !errors.Is(e, ErrUnverifiedCandidate) {
+ 		t.Fatalf("mismatched inspection allowed: %v", e)
+ 	}
+@@ -55,3 +62,24 @@
+ 		t.Fatalf("final acceptance permitted: %v", e)
+ 	}
+ }
++
++func Test002ControllerNoAttempt(t *testing.T) {
++	ctx := context.Background()
++	c, err := Open(ctx, filepath.Join(t.TempDir(), "db"), "owner", testResolver{})
++	if err != nil {
++		t.Fatal(err)
++	}
++	defer c.Close()
++	a, err := c.AdmitContractJSON(ctx, sampleContractJSON(t, "no-attempt", 1, nil), "admit")
++	if err != nil {
++		t.Fatal(err)
++	}
++	_, err = c.CommitSeededIntent(ctx, storage.IntentRequest{TaskID: a.Task.TaskID, ContractRevision: 1, ExpectedState: a.Task.State, ExpectedStateVersion: a.Task.StateVersion, NextState: storage.TaskStateRunning, OperationType: "worker_step", OperationID: "run", EventID: "run", PolicyRevision: "pol-1"})
++	if !errors.Is(err, storage.ErrAttemptRequired) {
++		t.Fatal(err)
++	}
++	gate, err := c.EvaluateDispatchGate(ctx, a.Task.TaskID)
++	if err != nil || gate.Dispatchable {
++		t.Fatal(gate, err)
++	}
++}
+--- a/internal/storage/correctness_test.go
++++ b/internal/storage/correctness_test.go
+@@ -22,7 +22,22 @@
+ 	return s, p, a.Task
+ }
+ func focusIntent(s *Store, q TaskRecord, id, next string, rs ...ReservationRequest) (TaskRecord, error) {
+-	return s.CommitIntent(focusCtx, IntentRequest{TaskID: q.TaskID, ContractRevision: q.CurrentRevision, ExpectedState: q.State, ExpectedStateVersion: q.StateVersion, NextState: next, OperationID: id, OperationType: "inspection", PayloadDigest: "sha256:payload", PolicyRevision: "pol-1", ToolRef: "inspector", Reservations: rs, CheckpointJSON: fmt.Sprintf(`{"decision":%q}`, id), EventID: "i-" + id, Actor: "review"})
++	var start *StartAttemptSpec
++	var attemptID string
++	if q.State == TaskStateQueued {
++		start = testAttempt(id)
++	} else if q.State == TaskStateRunning || q.State == TaskStateInspecting {
++		attempts, err := s.ListAttempts(focusCtx, q.TaskID)
++		if err != nil {
++			return TaskRecord{}, err
++		}
++		for _, a := range attempts {
++			if a.State == AttemptStateActive {
++				attemptID = a.AttemptID
++			}
++		}
++	}
++	return s.CommitIntent(focusCtx, IntentRequest{StartAttempt: start, AttemptID: attemptID, TaskID: q.TaskID, ContractRevision: q.CurrentRevision, ExpectedState: q.State, ExpectedStateVersion: q.StateVersion, NextState: next, OperationID: id, OperationType: "inspection", PayloadDigest: "sha256:payload", PolicyRevision: "pol-1", ToolRef: "inspector", Reservations: rs, CheckpointJSON: fmt.Sprintf(`{"decision":%q}`, id), EventID: "i-" + id, Actor: "review"})
+ }
+ func focusCompletion(q TaskRecord, id, next string) CompletionRequest {
+ 	return CompletionRequest{TaskID: q.TaskID, ContractRevision: q.CurrentRevision, OperationID: id, ExpectedState: q.State, ExpectedStateVersion: q.StateVersion, NextState: next, OutcomeClass: OutcomeSucceeded, ResultDigest: "sha256:result-current", CheckpointJSON: `{"decision":"old-completion"}`, EventID: "c-" + id, Actor: "review"}
+@@ -103,7 +118,7 @@
+ func focusRecovered(t *testing.T) (*Store, TaskRecord) {
+ 	t.Helper()
+ 	s, path, q := focusSetup(t)
+-	_, e := focusIntent(s, q, "op", TaskStateInspecting, ReservationRequest{ReservationID: "wall", ResourceKind: ResourceTaskWallSeconds, Purpose: PurposeVerification, Amount: 10})
++	_, e := s.CommitIntent(focusCtx, IntentRequest{TaskID: q.TaskID, ContractRevision: 1, ExpectedState: q.State, ExpectedStateVersion: q.StateVersion, OperationID: "op", OperationType: "inspection", NextState: TaskStateInspecting, StartAttempt: testAttempt("op"), PolicyRevision: "pol-1", Actor: "review", EventID: "i-op", Reservations: []ReservationRequest{{ReservationID: "wall", ResourceKind: ResourceTaskWallSeconds, Purpose: PurposeVerification, Amount: 10}}})
+ 	focusMust(t, e)
+ 	lease, e := AcquireControllerOwnership(path, "synthetic-recovery")
+ 	focusMust(t, e)
+@@ -208,7 +223,7 @@
+ func TestFocusedReviewOperationIdentity(t *testing.T) {
+ 	s, _, q := focusSetup(t)
+ 	// Synthetic worker intent remains unfinished when a newer inspection intent is recorded.
+-	worker, e := s.CommitIntent(focusCtx, IntentRequest{TaskID: q.TaskID, ContractRevision: 1, ExpectedState: q.State, ExpectedStateVersion: q.StateVersion, NextState: TaskStateRunning, OperationID: "worker", OperationType: "worker_step", PayloadDigest: "sha256:worker", PolicyRevision: "pol-1", ToolRef: "worker", EventID: "i-worker", Actor: "review"})
++	worker, e := s.CommitIntent(focusCtx, IntentRequest{TaskID: q.TaskID, ContractRevision: 1, ExpectedState: q.State, ExpectedStateVersion: q.StateVersion, NextState: TaskStateRunning, StartAttempt: testAttempt("worker"), OperationID: "worker", OperationType: "worker_step", PayloadDigest: "sha256:worker", PolicyRevision: "pol-1", ToolRef: "worker", EventID: "i-worker", Actor: "review"})
+ 	focusMust(t, e)
+ 	inspection, e := focusIntent(s, worker, "inspection", TaskStateInspecting)
+ 	focusMust(t, e)
+@@ -234,12 +249,16 @@
+ // binding tests therefore reach the specific identity check under test.
+ func reviewFixture(t *testing.T, s *Store, q TaskRecord, id string, reservations ...ReservationRequest) (TaskRecord, CompletionRequest) {
+ 	t.Helper()
+-	intent := IntentRequest{TaskID: q.TaskID, ContractRevision: q.CurrentRevision, ExpectedState: q.State, ExpectedStateVersion: q.StateVersion, NextState: TaskStateInspecting, OperationID: id, OperationType: "inspection", CandidateDigest: "sha256:candidate", PayloadDigest: "sha256:payload", PolicyRevision: "pol-1", ToolRef: "inspector", Reservations: reservations, EventID: "i-" + id, Actor: "review"}
++	intent := IntentRequest{StartAttempt: testAttempt(id), TaskID: q.TaskID, ContractRevision: q.CurrentRevision, ExpectedState: q.State, ExpectedStateVersion: q.StateVersion, NextState: TaskStateInspecting, OperationID: id, OperationType: "inspection", CandidateDigest: "sha256:candidate", PayloadDigest: "sha256:payload", PolicyRevision: "pol-1", ToolRef: "inspector", Reservations: reservations, EventID: "i-" + id, Actor: "review"}
+ 	a, e := s.CommitIntent(focusCtx, intent)
+ 	focusMust(t, e)
+ 	focusMust(t, s.RecordArtifactRef(focusCtx, ArtifactRefRecord{ArtifactID: "patch-" + id, TaskID: q.TaskID, ContractRevision: q.CurrentRevision, Kind: "patch", Digest: intent.CandidateDigest, VerificationStatus: ArtifactVerified, SizeBytes: 1}))
+ 	c := focusCompletion(a, id, TaskStateAwaitingReview)
+ 	c.Inspection = &InspectionEvidence{OperationID: id, TaskID: q.TaskID, ContractRevision: q.CurrentRevision, CandidateArtifactID: "patch-" + id, CandidateDigest: intent.CandidateDigest, VerificationProfileDigest: "sha256:1111111111111111111111111111111111111111111111111111111111111111", AllChecksPassed: true, ScopePolicyPassed: true}
++	zero := 0
++	c.ResultDigest, e = s.recordInspection(focusCtx, InspectionRecord{OperationID: id, TaskID: q.TaskID, ContractRevision: q.CurrentRevision, CandidateArtifactID: "patch-" + id, CandidateDigest: intent.CandidateDigest, VerificationProfileDigest: c.Inspection.VerificationProfileDigest, ScopePassed: true, ScopeReportDigest: "scope", Checks: map[string]CheckObservation{"chk-1": {ExitCode: &zero, OutputDigest: "output"}}})
++	focusMust(t, e)
++	c.AttemptFinalState = AttemptStateCompleted
+ 	return a, c
+ }
+ 
+@@ -341,6 +360,10 @@
+ 			focusMust(t, e)
+ 			rs, e := s.ListReservations(focusCtx, q.TaskID)
+ 			focusMust(t, e)
++			if len(rs) != 2 || rs[0].ResourceKind != ResourceLocalAttempts || rs[0].Status != ReservationSettled {
++				t.Fatalf("missing attempt charge: %+v", rs)
++			}
++			rs = rs[1:]
+ 			if acct.VerificationConsumed != 0 || len(rs) != 1 || rs[0].Status != ReservationHeldAmbiguous || rs[0].SettledAmount != nil {
+ 				t.Fatalf("unknown treated as settled zero: %+v %+v", acct, rs)
+ 			}
+@@ -371,7 +394,7 @@
+ 			focusMust(t, e)
+ 			review := focusCompletion(a, "read", TaskStateAwaitingReview)
+ 			evidence := *c.Inspection
+-			evidence.OperationID = "read"
++			review.ResultDigest = c.ResultDigest
+ 			review.Inspection = &evidence
+ 			done, e := s.CommitCompletion(focusCtx, review)
+ 			focusMust(t, e)
+@@ -441,7 +464,7 @@
+ 
+ func TestCurrentNonInspectionCannotEstablishReview(t *testing.T) {
+ 	s, _, q := focusSetup(t)
+-	a, e := s.CommitIntent(focusCtx, IntentRequest{TaskID: q.TaskID, ContractRevision: 1, ExpectedState: q.State, ExpectedStateVersion: q.StateVersion, NextState: TaskStateInspecting, OperationID: "worker", OperationType: "worker_step", CandidateDigest: "sha256:candidate", PayloadDigest: "sha256:p", PolicyRevision: "pol-1", ToolRef: "worker", EventID: "i-worker", Actor: "review"})
++	a, e := s.CommitIntent(focusCtx, IntentRequest{TaskID: q.TaskID, ContractRevision: 1, ExpectedState: q.State, ExpectedStateVersion: q.StateVersion, NextState: TaskStateInspecting, StartAttempt: testAttempt("worker"), OperationID: "worker", OperationType: "worker_step", CandidateDigest: "sha256:candidate", PayloadDigest: "sha256:p", PolicyRevision: "pol-1", ToolRef: "worker", EventID: "i-worker", Actor: "review"})
+ 	focusMust(t, e)
+ 	focusMust(t, s.RecordArtifactRef(focusCtx, ArtifactRefRecord{ArtifactID: "patch", TaskID: q.TaskID, ContractRevision: 1, Kind: "patch", Digest: "sha256:candidate", VerificationStatus: ArtifactVerified}))
+ 	c := focusCompletion(a, "worker", TaskStateAwaitingReview)
+@@ -525,3 +548,7 @@
+ 		t.Fatal("intent binding changed")
+ 	}
+ }
++
++func testAttempt(id string) *StartAttemptSpec {
++	return &StartAttemptSpec{AttemptID: "a-" + id, WorkerID: "fake-local-v1", LeaseID: "lease-" + id}
++}
+--- /dev/null
++++ b/internal/storage/inspection.go
+@@ -0,0 +1,126 @@
++package storage
++
++import (
++	"context"
++	"database/sql"
++	"encoding/json"
++	"errors"
++	"time"
++
++	"drydock/internal/contract"
++)
++
++// InspectionRecord is supplied by the trusted inspection boundary, separately
++// from completion. I2 tests seed observations without executing any checks.
++type InspectionRecord struct {
++	OperationID, TaskID                                             string
++	ContractRevision                                                int64
++	CandidateArtifactID, CandidateDigest, VerificationProfileDigest string
++	ScopeReportDigest                                               string
++	ScopePassed                                                     bool
++	Checks                                                          map[string]CheckObservation
++}
++
++type CheckObservation struct {
++	ExitCode     *int
++	OutputDigest string
++}
++
++// OpenWithInspectionRecorder gives the owner a separate write capability to
++// retain at the trusted inspector boundary. Neither Store nor the completion
++// request exposes this capability.
++func OpenWithInspectionRecorder(ctx context.Context, path, owner string) (*Store, func(context.Context, InspectionRecord) (string, error), error) {
++	s, err := OpenOwned(ctx, path, owner)
++	if err != nil {
++		return nil, nil, err
++	}
++	return s, s.recordInspection, nil
++}
++
++// recordInspection freezes the first observation, including incomplete/failed
++// results. Retrying checks requires a new inspection operation.
++func (s *Store) recordInspection(ctx context.Context, r InspectionRecord) (string, error) {
++	raw, err := json.Marshal(r)
++	if err != nil {
++		return "", err
++	}
++	err = s.withImmediateTx(ctx, func(conn *sql.Conn) error {
++		var attempt string
++		err := conn.QueryRowContext(ctx, `SELECT COALESCE(i.attempt_id,'') FROM operation_intents i
++ JOIN tasks t ON t.task_id=i.task_id AND t.current_revision=i.contract_revision AND t.state_version=i.state_version
++ WHERE i.operation_id=? AND i.task_id=? AND i.contract_revision=? AND i.candidate_digest=?
++ AND i.operation_type IN ('inspect','inspection') AND t.state='INSPECTING'
++ AND NOT EXISTS(SELECT 1 FROM operation_completions WHERE operation_id=i.operation_id)`,
++			r.OperationID, r.TaskID, r.ContractRevision, r.CandidateDigest).Scan(&attempt)
++		if errors.Is(err, sql.ErrNoRows) {
++			return ErrGateBlocked
++		}
++		if err != nil {
++			return err
++		}
++		if attempt == "" {
++			return ErrAttemptRequired
++		}
++		task, err := getTaskConn(ctx, conn, r.TaskID)
++		if err != nil {
++			return err
++		}
++		if err = s.activeAttempt(ctx, conn, task, attempt); err != nil {
++			return err
++		}
++		return insertEventConn(ctx, conn, EventRecord{EventID: "inspection:" + r.OperationID, TaskID: r.TaskID, ContractRevision: r.ContractRevision, AttemptID: attempt, OperationID: r.OperationID, EventType: "INSPECTION_RECORDED", Actor: "inspector", PayloadJSON: string(raw), CreatedAt: formatTime(time.Now())})
++	})
++	if err != nil {
++		return "", err
++	}
++	return contract.DigestBytes(raw), nil
++}
++
++func verifyInspectionRecord(ctx context.Context, conn *sql.Conn, req CompletionRequest, kind string) error {
++	e := req.Inspection
++	var raw, contractBytes []byte
++	err := conn.QueryRowContext(ctx, `SELECT ev.payload_json,c.raw_bytes FROM events ev
++ JOIN contract_revisions c ON c.task_id=ev.task_id AND c.revision=ev.contract_revision
++ WHERE ev.event_type='INSPECTION_RECORDED' AND ev.operation_id=? AND ev.task_id=? AND ev.contract_revision=?`,
++		e.OperationID, req.TaskID, req.ContractRevision).Scan(&raw, &contractBytes)
++	if errors.Is(err, sql.ErrNoRows) {
++		return ErrGateBlocked
++	}
++	if err != nil {
++		return err
++	}
++	var r InspectionRecord
++	var frozen contract.Contract
++	if contract.DigestBytes(raw) != req.ResultDigest || json.Unmarshal(raw, &r) != nil || json.Unmarshal(contractBytes, &frozen) != nil ||
++		r.OperationID != e.OperationID || r.TaskID != e.TaskID || r.ContractRevision != e.ContractRevision ||
++		r.CandidateArtifactID != e.CandidateArtifactID || r.CandidateDigest != e.CandidateDigest ||
++		r.VerificationProfileDigest != e.VerificationProfileDigest || !r.ScopePassed || r.ScopeReportDigest == "" ||
++		len(frozen.Acceptance.Checks) == 0 || len(r.Checks) != len(frozen.Acceptance.Checks) {
++		return ErrGateBlocked
++	}
++	for _, check := range frozen.Acceptance.Checks {
++		observed := r.Checks[check.ID]
++		if observed.ExitCode == nil || *observed.ExitCode != check.ExpectedExitCode || observed.OutputDigest == "" {
++			return ErrGateBlocked
++		}
++	}
++	if kind == "review_evidence" {
++		// Reuse only the latest, normally completed inspection on this revision.
++		var prior string
++		err := conn.QueryRowContext(ctx, `SELECT c.inspection_json FROM operation_completions c
++ JOIN events e ON e.operation_id=c.operation_id AND e.event_type='OPERATION_COMPLETION_COMMITTED'
++ WHERE c.operation_id=? AND c.task_id=? AND c.contract_revision=? AND c.outcome_class='SUCCEEDED' AND c.result_digest=?
++ AND c.operation_id=(SELECT operation_id FROM operation_intents WHERE task_id=c.task_id AND contract_revision=c.contract_revision AND operation_type IN ('inspect','inspection') ORDER BY state_version DESC LIMIT 1)`, e.OperationID, req.TaskID, req.ContractRevision, req.ResultDigest).Scan(&prior)
++		if errors.Is(err, sql.ErrNoRows) {
++			return ErrGateBlocked
++		}
++		if err != nil {
++			return err
++		}
++		encoded, _ := json.Marshal(e)
++		if prior != string(encoded) {
++			return ErrGateBlocked
++		}
++	}
++	return nil
++}
+--- a/internal/storage/open.go
++++ b/internal/storage/open.go
+@@ -5,7 +5,9 @@
+ 	"database/sql"
+ 	"errors"
+ 	"fmt"
++	"io"
+ 	"net/url"
++	"os"
+ 	"path/filepath"
+ 	"strings"
+ 	"sync"
+@@ -44,6 +46,7 @@
+ 	readOnly  bool
+ 	lease     *OwnershipLease
+ 	ownsLease bool
++	sessionID string
+ 
+ 	faultMu   sync.RWMutex
+ 	faultHook FaultHook
+@@ -55,6 +58,9 @@
+ func OpenOwned(ctx context.Context, dbPath, ownerID string) (*Store, error) {
+ 	if strings.TrimSpace(dbPath) == "" || dbPath == ":memory:" || strings.HasPrefix(dbPath, "file::memory:") {
+ 		return nil, errors.New("storage requires a local filesystem path (in-memory databases cannot verify WAL durability)")
++	}
++	if err := preflightSchema(ctx, dbPath); err != nil {
++		return nil, err
+ 	}
+ 	lease, err := AcquireControllerOwnership(dbPath, ownerID)
+ 	if err != nil {
+@@ -103,6 +109,11 @@
+ 		return nil, fmt.Errorf("resolve db path: %w", err)
+ 	}
+ 
++	if !ownsLease {
++		if err := preflightSchema(ctx, absPath); err != nil {
++			return nil, err
++		}
++	}
+ 	dsn := buildDSN(absPath)
+ 	db, err := sql.Open("sqlite", dsn)
+ 	if err != nil {
+@@ -117,7 +128,12 @@
+ 		return nil, err
+ 	}
+ 
+-	s := &Store{
++	session, err := newSessionID("store")
++	if err != nil {
++		db.Close()
++		return nil, err
++	}
++	s := &Store{sessionID: session,
+ 		db:        db,
+ 		dbPath:    absPath,
+ 		info:      info,
+@@ -142,7 +158,7 @@
+ 	q.Add("_pragma", "recursive_triggers(ON)")
+ 	q.Add("_pragma", "journal_mode(WAL)")
+ 	q.Add("_pragma", "synchronous(FULL)")
+-	return "file:" + absPath + "?" + q.Encode()
++	return (&url.URL{Scheme: "file", Path: absPath, RawQuery: q.Encode()}).String()
+ }
+ 
+ func configureAndVerifyConnection(ctx context.Context, db *sql.DB, readOnly bool) (DBInfo, error) {
+@@ -320,6 +336,16 @@
+ 			return 0, fmt.Errorf("incomplete schema v2: missing required immutability trigger %q", trg)
+ 		}
+ 	}
++	// A version label alone cannot establish compatibility with the v2 bindings.
++	for _, query := range []string{"SELECT state_version,candidate_digest FROM operation_intents LIMIT 0", "SELECT inspection_json FROM operation_completions LIMIT 0"} {
++		rows, err := conn.QueryContext(ctx, query)
++		if err != nil {
++			return 0, err
++		}
++		if err = rows.Close(); err != nil {
++			return 0, err
++		}
++	}
+ 	return CurrentSchemaVersion, nil
+ }
+ 
+@@ -391,7 +417,7 @@
+ 	if s.lease != nil {
+ 		return s.lease.SessionID()
+ 	}
+-	return ""
++	return s.sessionID
+ }
+ 
+ // withImmediateTx runs fn inside an explicit BEGIN IMMEDIATE transaction on a
+@@ -451,3 +477,81 @@
+ 	}
+ 	return rows.Err()
+ }
++
++// Validate on a private disposable copy before any SQLite connection, WAL
++// configuration or ownership diagnostic can write to an unsupported ledger.
++// Include pending WAL frames. This is a rejection check, never a backup.
++func preflightSchema(ctx context.Context, path string) error {
++	// Resolve the same file SQLite uses for locating WAL sidecars.
++	path, err := filepath.Abs(path)
++	if err != nil {
++		return err
++	}
++	info, err := os.Stat(path)
++	if err != nil && !os.IsNotExist(err) {
++		return err
++	}
++	if info != nil && !info.Mode().IsRegular() {
++		return errors.New("expected regular SQLite file")
++	}
++	if info != nil {
++		path, err = filepath.EvalSymlinks(path)
++		if err != nil {
++			return err
++		}
++	} else if _, err = os.Lstat(path); !os.IsNotExist(err) {
++		return errors.New("cannot establish database target")
++	}
++	empty := info == nil || info.Size() == 0
++	if _, err := os.Lstat(path + "-journal"); !os.IsNotExist(err) {
++		return errors.New("rollback journal present: cannot establish schema safely")
++	}
++	if empty {
++		for _, suffix := range []string{"-wal", "-shm"} {
++			if _, err := os.Lstat(path + suffix); !os.IsNotExist(err) {
++				return errors.New("orphan SQLite sidecar")
++			}
++		}
++		return nil
++	}
++	dir, err := os.MkdirTemp("", "drydock-schema-")
++	if err != nil {
++		return err
++	}
++	defer os.RemoveAll(dir)
++	tmp := filepath.Join(dir, "check.db")
++	for _, suffix := range []string{"", "-wal"} {
++		src, err := os.Open(path + suffix)
++		if suffix != "" && os.IsNotExist(err) {
++			continue
++		}
++		if err != nil {
++			return err
++		}
++		defer src.Close()
++		dst, err := os.OpenFile(tmp+suffix, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0600)
++		if err != nil {
++			return err
++		}
++		_, err = io.Copy(dst, src)
++		closeErr := dst.Close()
++		if err != nil {
++			return err
++		}
++		if closeErr != nil {
++			return closeErr
++		}
++	}
++	db, err := sql.Open("sqlite", tmp)
++	if err != nil {
++		return err
++	}
++	defer db.Close()
++	conn, err := db.Conn(ctx)
++	if err != nil {
++		return err
++	}
++	defer conn.Close()
++	_, err = verifyExistingSchemaV2(ctx, conn)
++	return err
++}
+--- /dev/null
++++ b/internal/storage/review002_test.go
+@@ -0,0 +1,304 @@
++// Independent reviewer probes (Antigravity, 2026-12-13). Promoted with required rejection assertions.
++package storage
++
++import (
++	"bytes"
++	"database/sql"
++	"errors"
++	"os"
++	"path/filepath"
++	"reflect"
++	"testing"
++	"time"
++)
++
++func probeWorkerIntent(s *Store, q TaskRecord, id string, start *StartAttemptSpec, attemptID string) (TaskRecord, error) {
++	return s.CommitIntent(focusCtx, IntentRequest{TaskID: q.TaskID, ContractRevision: q.CurrentRevision, ExpectedState: q.State,
++		ExpectedStateVersion: q.StateVersion, NextState: TaskStateRunning, OperationID: id, OperationType: "worker_step",
++		PayloadDigest: "sha256:p", PolicyRevision: "pol-1", ToolRef: "worker", StartAttempt: start, AttemptID: attemptID,
++		Reservations: []ReservationRequest{{ReservationID: "r-" + id, ResourceKind: ResourceToolCalls, Purpose: PurposeWorker, Amount: 1}},
++		EventID:      "i-" + id, Actor: "probe"})
++}
++
++func probeFinish(t *testing.T, s *Store, q TaskRecord, id string, final string) TaskRecord {
++	t.Helper()
++	r, e := s.CommitCompletion(focusCtx, CompletionRequest{TaskID: q.TaskID, ContractRevision: q.CurrentRevision, OperationID: id,
++		ExpectedState: q.State, ExpectedStateVersion: q.StateVersion, NextState: TaskStateQueued, OutcomeClass: "TRANSIENT_FAILURE",
++		ResultDigest: "sha256:r-" + id, AttemptFinalState: final,
++		Settlements: []UsageSettlement{{ResourceKind: ResourceToolCalls, Known: true, ActualAmount: 1, Provenance: "probe"}},
++		EventID:     "c-" + id, Actor: "probe"})
++	focusMust(t, e)
++	return r.Task
++}
++
++// PROBE-1: after the authorized attempt limit is exhausted, can resource-consuming
++// RUNNING execution still be committed (a) without starting an attempt or (b) by
++// reusing a terminated attempt id?
++func Test002ProbeAttemptLimitBypassWithoutStartAttempt(t *testing.T) {
++	for _, mode := range []string{"no_attempt", "reuse_terminated_attempt"} {
++		t.Run(mode, func(t *testing.T) {
++			s, _, q := focusSetup(t)
++			for _, n := range []string{"1", "2"} {
++				r, e := probeWorkerIntent(s, q, "op"+n, &StartAttemptSpec{AttemptID: "a" + n, WorkerID: "synthetic", LeaseID: "l" + n}, "")
++				focusMust(t, e)
++				q = probeFinish(t, s, r, "op"+n, AttemptStateFailed)
++			}
++			_, e := probeWorkerIntent(s, q, "op3", &StartAttemptSpec{AttemptID: "a3", WorkerID: "synthetic", LeaseID: "l3"}, "")
++			if !errors.Is(e, ErrBudgetExceeded) {
++				t.Fatalf("control: third started attempt not rejected: %v", e)
++			}
++			attemptRef := ""
++			if mode == "reuse_terminated_attempt" {
++				attemptRef = "a2"
++			}
++			r, e := probeWorkerIntent(s, q, "op4", nil, attemptRef)
++			atts, err := s.ListAttempts(focusCtx, q.TaskID)
++			focusMust(t, err)
++			acct, err := s.GetBudgetAccount(focusCtx, q.TaskID, ResourceToolCalls)
++			focusMust(t, err)
++			if len(atts) != 2 || acct.WorkerConsumed != 2 || !errors.Is(e, ErrAttemptRequired) {
++				t.Errorf("unexpected attempt denial or accounting: %v %+v %+v", e, atts, acct)
++			}
++			t.Logf("intent err=%v state=%s attempts=%d tool_calls worker_consumed=%d", e, r.State, len(atts), acct.WorkerConsumed)
++			if e == nil {
++				c, ce := s.CommitCompletion(focusCtx, CompletionRequest{TaskID: q.TaskID, ContractRevision: q.CurrentRevision, OperationID: "op4",
++					ExpectedState: r.State, ExpectedStateVersion: r.StateVersion, NextState: TaskStateQueued, OutcomeClass: "TRANSIENT_FAILURE",
++					ResultDigest: "sha256:r4", Settlements: []UsageSettlement{{ResourceKind: ResourceToolCalls, Known: true, ActualAmount: 1, Provenance: "probe"}},
++					EventID: "c-op4", Actor: "probe"})
++				acct, _ = s.GetBudgetAccount(focusCtx, q.TaskID, ResourceToolCalls)
++				t.Logf("completion err=%v state=%s tool_calls worker_consumed=%d", ce, c.Task.State, acct.WorkerConsumed)
++				t.Errorf("DD-E09 attempt limit: resource-consuming RUNNING intent committed after limit exhausted (%s)", mode)
++			}
++		})
++	}
++}
++
++// PROBE-2: can a read-only review_evidence operation, with no inspection
++// operation ever executed, self-attest passing checks and reach AWAITING_REVIEW?
++func Test002ProbeReviewEvidenceSelfAttestation(t *testing.T) {
++	s, _, q := focusSetup(t)
++	const digest = "sha256:candidate"
++	focusMust(t, s.RecordArtifactRef(focusCtx, ArtifactRefRecord{ArtifactID: "patch", TaskID: q.TaskID, ContractRevision: 1, Kind: "patch", Digest: digest, VerificationStatus: ArtifactVerified, SizeBytes: 1}))
++	rev, e := s.GetContractRevision(focusCtx, q.TaskID, 1)
++	focusMust(t, e)
++	a, e := s.CommitIntent(focusCtx, IntentRequest{TaskID: q.TaskID, ContractRevision: 1, ExpectedState: q.State, ExpectedStateVersion: q.StateVersion,
++		NextState: TaskStateInspecting, OperationID: "rev", OperationType: "review_evidence", CandidateDigest: digest, PayloadDigest: "sha256:p",
++		PolicyRevision: "pol-1", ToolRef: "none", EventID: "i-rev", Actor: "probe"})
++	focusMust(t, e)
++	r, e := s.CommitCompletion(focusCtx, CompletionRequest{TaskID: q.TaskID, ContractRevision: 1, OperationID: "rev", ExpectedState: a.State,
++		ExpectedStateVersion: a.StateVersion, NextState: TaskStateAwaitingReview, OutcomeClass: OutcomeSucceeded, ResultDigest: "sha256:r",
++		Inspection: &InspectionEvidence{OperationID: "rev", TaskID: q.TaskID, ContractRevision: 1, CandidateArtifactID: "patch", CandidateDigest: digest,
++			VerificationProfileDigest: rev.VerificationProfileDigest, AllChecksPassed: true, ScopePolicyPassed: true},
++		EventID: "c-rev", Actor: "probe"})
++	if !errors.Is(e, ErrGateBlocked) {
++		t.Errorf("self-attestation must fail closed: %v", e)
++	}
++	evs, err := s.ListEvents(focusCtx, q.TaskID)
++	focusMust(t, err)
++	t.Logf("err=%v state=%s events=%d", e, r.Task.State, len(evs))
++	if e == nil && r.Task.State == TaskStateAwaitingReview {
++		t.Errorf("OBSERVED: AWAITING_REVIEW reached via review_evidence with no inspection-typed operation in history")
++	}
++}
++
++// PROBE-3: late known settlement of a reservation previously held by
++// ReconcileInterrupted, then ReconcileBudgetReservation: charged once?
++func Test002ProbeLateThenReconcileChargedOnce(t *testing.T) {
++	s, p, q := focusSetup(t)
++	r, e := probeWorkerIntent(s, q, "op1", &StartAttemptSpec{AttemptID: "a1", WorkerID: "synthetic", LeaseID: "l1"}, "")
++	focusMust(t, e)
++	_ = r
++	focusMust(t, s.Close())
++	s2, e := Open(focusCtx, p)
++	focusMust(t, e)
++	defer s2.Close()
++	lease, e := AcquireControllerOwnership(p, "probe")
++	focusMust(t, e)
++	defer lease.Release()
++	_, e = s2.ReconcileInterrupted(focusCtx, lease, time.Now())
++	focusMust(t, e)
++	_, e = s2.RecordLateCompletion(focusCtx, CompletionRequest{TaskID: q.TaskID, ContractRevision: 1, OperationID: "op1", OutcomeClass: "TRANSIENT_FAILURE", ResultDigest: "sha256:x",
++		Settlements: []UsageSettlement{{ResourceKind: ResourceToolCalls, Known: true, ActualAmount: 1, Provenance: "late"}}, EventID: "late", Actor: "probe"})
++	focusMust(t, e)
++	_, e = s2.ReconcileBudgetReservation(focusCtx, ReconcileBudgetRequest{TaskID: q.TaskID, ReservationID: "r-op1", ActualAmount: 1, Provenance: "recon", Actor: "probe", EventID: "recon", Now: time.Now()})
++	acct, _ := s2.GetBudgetAccount(focusCtx, q.TaskID, ResourceToolCalls)
++	t.Logf("reconcile-after-late err=%v worker_consumed=%d", e, acct.WorkerConsumed)
++	if e == nil || acct.WorkerConsumed != 1 {
++		t.Errorf("double charge or reconcile accepted after late settlement: consumed=%d err=%v", acct.WorkerConsumed, e)
++	}
++}
++
++// PROBE-4: a synthetic disposable v1-labelled database is rejected and its main file bytes are unchanged.
++func Test002ProbeSchemaV1Rejected(t *testing.T) {
++	p := t.TempDir() + "/v1.db"
++	db, e := sql.Open("sqlite", p)
++	focusMust(t, e)
++	_, e = db.Exec(`CREATE TABLE schema_migrations (version INTEGER PRIMARY KEY, applied_at TEXT NOT NULL); INSERT INTO schema_migrations VALUES (1, 'x');`)
++	focusMust(t, e)
++	focusMust(t, db.Close())
++	before, err := os.ReadFile(p)
++	focusMust(t, err)
++	s, e := Open(focusCtx, p)
++	if e == nil {
++		s.Close()
++		t.Fatal("v1 database opened")
++	}
++	after, err := os.ReadFile(p)
++	focusMust(t, err)
++	if !bytes.Equal(before, after) {
++		t.Fatal("rejection modified v1")
++	}
++	t.Logf("open err=%v main_file_unchanged=%v", e, bytes.Equal(before, after))
++}
++
++func Test002Lifecycle(t *testing.T) {
++	s, path, q := focusSetup(t)
++	for _, kind := range []string{"inspection", "worker_step", "unknown"} {
++		_, err := s.CommitIntent(focusCtx, IntentRequest{TaskID: q.TaskID, ContractRevision: 1, OperationID: "bad", EventID: "bad", ExpectedState: q.State, ExpectedStateVersion: q.StateVersion, NextState: TaskStateInspecting, OperationType: kind, Reservations: []ReservationRequest{{ReservationID: "bad", ResourceKind: ResourceToolCalls, Purpose: deriveOperationPurpose(kind, TaskStateInspecting), Amount: 1}}})
++		if !errors.Is(err, ErrAttemptRequired) {
++			t.Fatalf("%s: %v", kind, err)
++		}
++	}
++	r, err := probeWorkerIntent(s, q, "first", testAttempt("first"), "")
++	focusMust(t, err)
++	for _, id := range []string{"", "missing"} {
++		if _, err = probeWorkerIntent(s, r, "invalid", nil, id); err == nil {
++			t.Fatal("active task state substituted for valid attempt")
++		}
++	}
++	c := focusCompletion(r, "first", TaskStateRunning)
++	c.Settlements = []UsageSettlement{{ResourceKind: ResourceToolCalls, Known: true, ActualAmount: 1, Provenance: "observed"}}
++	c.AttemptID = "wrong"
++	if _, err = s.CommitCompletion(focusCtx, c); !errors.Is(err, ErrIdentityMismatch) {
++		t.Fatal(err)
++	}
++	c.AttemptID = ""
++	c.AttemptFinalState = AttemptStateCompleted
++	if _, err = s.CommitCompletion(focusCtx, c); !errors.Is(err, ErrAttemptRequired) {
++		t.Fatal(err)
++	}
++	if _, err = s.RecordLateCompletion(focusCtx, c); !errors.Is(err, ErrInvalidTransition) {
++		t.Fatal(err)
++	}
++	c.AttemptFinalState = ""
++	done, err := s.CommitCompletion(focusCtx, c)
++	focusMust(t, err)
++	r, err = probeWorkerIntent(s, done.Task, "second", nil, "a-first")
++	focusMust(t, err)
++	other, err := Open(focusCtx, path)
++	focusMust(t, err)
++	defer other.Close()
++	if _, err = probeWorkerIntent(other, r, "foreign", nil, "a-first"); !errors.Is(err, ErrAttemptRequired) {
++		t.Fatal(err)
++	}
++	q = probeFinish(t, s, r, "second", AttemptStateCancelled)
++	if _, err = probeWorkerIntent(s, q, "after", nil, "a-first"); !errors.Is(err, ErrAttemptRequired) {
++		t.Fatal(err)
++	}
++	rs, err := s.ListReservations(focusCtx, q.TaskID)
++	focusMust(t, err)
++	if len(rs) != 3 {
++		t.Fatalf("unexpected reservation: %+v", rs)
++	}
++}
++
++func Test002IndependentObservations(t *testing.T) {
++	for _, mode := range []string{"absent", "missing", "failure", "scope", "digest"} {
++		t.Run(mode, func(t *testing.T) {
++			s, _, q := focusSetup(t)
++			a, err := s.CommitIntent(focusCtx, IntentRequest{TaskID: q.TaskID, ContractRevision: 1, ExpectedState: q.State, ExpectedStateVersion: q.StateVersion, OperationID: "inspect", OperationType: "inspection", CandidateDigest: "candidate", StartAttempt: testAttempt("inspect"), NextState: TaskStateInspecting, EventID: "intent", PolicyRevision: "pol-1"})
++			focusMust(t, err)
++			focusMust(t, s.RecordArtifactRef(focusCtx, ArtifactRefRecord{ArtifactID: "patch", TaskID: q.TaskID, ContractRevision: 1, Kind: "patch", Digest: "candidate", VerificationStatus: ArtifactVerified}))
++			rev, err := s.GetContractRevision(focusCtx, q.TaskID, 1)
++			focusMust(t, err)
++			c := focusCompletion(a, "inspect", TaskStateAwaitingReview)
++			c.Inspection = &InspectionEvidence{OperationID: "inspect", TaskID: q.TaskID, ContractRevision: 1, CandidateArtifactID: "patch", CandidateDigest: "candidate", VerificationProfileDigest: rev.VerificationProfileDigest, AllChecksPassed: true, ScopePolicyPassed: true}
++			exit := 0
++			if mode == "failure" {
++				exit = 1
++			}
++			record := InspectionRecord{OperationID: "inspect", TaskID: q.TaskID, ContractRevision: 1, CandidateArtifactID: "patch", CandidateDigest: "candidate", VerificationProfileDigest: rev.VerificationProfileDigest, ScopeReportDigest: "scope", ScopePassed: mode != "scope", Checks: map[string]CheckObservation{"chk-1": {ExitCode: &exit, OutputDigest: "output"}}}
++			if mode == "missing" {
++				record.Checks = nil
++			}
++			if mode != "absent" {
++				c.ResultDigest, err = s.recordInspection(focusCtx, record)
++				focusMust(t, err)
++				if _, err = s.recordInspection(focusCtx, record); err == nil {
++					t.Fatal("duplicate inspection record")
++				}
++			}
++			if mode == "digest" {
++				c.ResultDigest = "wrong"
++			}
++			if _, err = s.CommitCompletion(focusCtx, c); !errors.Is(err, ErrGateBlocked) {
++				t.Fatalf("unexpected review result %v", err)
++			}
++			after, err := s.GetTask(focusCtx, q.TaskID)
++			focusMust(t, err)
++			if after.State != TaskStateInspecting || after.StateVersion != a.StateVersion {
++				t.Fatal(after)
++			}
++		})
++	}
++}
++
++func Test002UnsupportedEvidence(t *testing.T) {
++	for _, mode := range []string{"v1", "future-wal", "unknown", "hot-journal"} {
++		t.Run(mode, func(t *testing.T) {
++			dir := t.TempDir()
++			path := filepath.Join(dir, "legacy.db")
++			db, err := sql.Open("sqlite", path)
++			focusMust(t, err)
++			if mode == "future-wal" {
++				// Main alone is supported. Only the uncheckpointed WAL rejects it.
++				seed, err := Open(focusCtx, path)
++				focusMust(t, err)
++				focusMust(t, seed.Close())
++				_, err = db.Exec("INSERT INTO schema_migrations VALUES (99,'test')")
++				focusMust(t, err)
++				defer db.Close()
++			} else {
++				_, err = db.Exec("CREATE TABLE schema_migrations(version INTEGER); INSERT INTO schema_migrations VALUES (1)")
++				focusMust(t, err)
++				focusMust(t, db.Close())
++			}
++			if mode == "unknown" {
++				focusMust(t, os.WriteFile(path, []byte("opaque"), 0600))
++			}
++			if mode == "hot-journal" {
++				focusMust(t, os.WriteFile(path+"-journal", []byte("preserve"), 0600))
++			}
++			focusMust(t, os.WriteFile(path+".owner.lock", []byte("prior owner"), 0600))
++			snapshot := func() map[string]string {
++				files, err := os.ReadDir(dir)
++				focusMust(t, err)
++				result := map[string]string{}
++				for _, f := range files {
++					b, err := os.ReadFile(filepath.Join(dir, f.Name()))
++					focusMust(t, err)
++					result[f.Name()] = string(b)
++				}
++				return result
++			}
++			before := snapshot()
++			if mode == "future-wal" && len(before["legacy.db-wal"]) == 0 {
++				t.Fatal("missing WAL fixture")
++			}
++			for _, open := range []func() (*Store, error){
++				func() (*Store, error) { return Open(focusCtx, path) },
++				func() (*Store, error) { return OpenReadOnly(focusCtx, path) },
++				func() (*Store, error) { return OpenOwned(focusCtx, path, "owner") },
++			} {
++				store, err := open()
++				if err == nil {
++					store.Close()
++					t.Fatal("opened unsupported schema")
++				}
++				if !reflect.DeepEqual(before, snapshot()) {
++					t.Fatal("database or sidecar changed")
++				}
++			}
++		})
++	}
++}
+--- a/internal/storage/store.go
++++ b/internal/storage/store.go
+@@ -100,6 +100,7 @@
+ 
+ // Sentinel errors.
+ var (
++	ErrAttemptRequired     = errors.New("active authorized attempt required")
+ 	ErrNotFound            = errors.New("record not found")
+ 	ErrContractConflict    = errors.New("contract revision exists with different bytes/digest")
+ 	ErrStaleRevision       = errors.New("stale contract revision")
+@@ -254,9 +255,8 @@
+ 	Amount        int64
+ }
+ 
+-// InspectionEvidence is a trusted inspector attestation, not worker testimony.
+-// I2 persists synthetic attestations; it does not run or implement an inspector.
+-// The completion envelope supplies the operation, task and revision identity.
++// InspectionEvidence identifies a separately recorded inspection. Completion
++// flags alone cannot establish that checks ran. I2 has no live inspector.
+ type InspectionEvidence struct {
+ 	OperationID               string
+ 	TaskID                    string
+@@ -662,6 +662,41 @@
+ 			return fmt.Errorf("%w: gate=%s cleanup_required=%v", ErrGateBlocked, task.ExecutionGate, task.CleanupRequired)
+ 		}
+ 
++		if task.State == TaskStateBlocked && !readOnlyReview {
++			return ErrGateBlocked
++		}
++		if task.State == TaskStateCancelled || task.State == TaskStateFailed || task.State == TaskStateRejected || task.State == TaskStateAwaitingReview {
++			return ErrInvalidTransition
++		}
++		if !readOnlyReview && req.StartAttempt == nil && req.AttemptID == "" {
++			return ErrAttemptRequired
++		}
++		if req.StartAttempt != nil && req.AttemptID != "" && req.StartAttempt.AttemptID != req.AttemptID {
++			return ErrIdentityMismatch
++		}
++		if readOnlyReview {
++			var active bool
++			if err := conn.QueryRowContext(ctx, "SELECT EXISTS(SELECT 1 FROM attempts WHERE task_id=? AND state=?)", req.TaskID, AttemptStateActive).Scan(&active); err != nil {
++				return err
++			}
++			if active {
++				return ErrGateBlocked
++			}
++		} else {
++			if task.State != TaskStateQueued && task.State != TaskStateRunning && task.State != TaskStateInspecting {
++				return ErrInvalidTransition
++			}
++			if req.NextState != TaskStateRunning && req.NextState != TaskStateInspecting {
++				return ErrInvalidTransition
++			}
++			var policy string
++			if err := conn.QueryRowContext(ctx, `SELECT policy_revision FROM contract_revisions WHERE task_id=? AND revision=?`, req.TaskID, req.ContractRevision).Scan(&policy); err != nil {
++				return err
++			}
++			if req.PolicyRevision != policy {
++				return ErrGateBlocked
++			}
++		}
+ 		attemptID := req.AttemptID
+ 		if req.StartAttempt != nil {
+ 			// Attempt eligibility derives from durable attempts, never resource prices.
+@@ -677,7 +712,7 @@
+ 				return ErrBudgetExceeded
+ 			}
+ 			sa := req.StartAttempt
+-			if sa.AttemptID == "" || sa.WorkerID == "" || sa.LeaseID == "" {
++			if strings.TrimSpace(sa.AttemptID) == "" || strings.TrimSpace(sa.WorkerID) == "" || strings.TrimSpace(sa.LeaseID) == "" {
+ 				return errors.New("start_attempt requires attempt_id, worker_id and lease_id")
+ 			}
+ 			attemptID = sa.AttemptID
+@@ -715,20 +750,11 @@
+ 				return err
+ 			}
+ 		} else if attemptID != "" {
+-			// Verify existing attempt belongs to this exact (task_id, contract_revision).
+-			var aTask string
+-			var aRev int64
+-			if err := conn.QueryRowContext(ctx,
+-				`SELECT task_id, contract_revision FROM attempts WHERE attempt_id = ?`, attemptID,
+-			).Scan(&aTask, &aRev); err != nil {
+-				if errors.Is(err, sql.ErrNoRows) {
+-					return fmt.Errorf("%w: attempt %q not found", ErrIdentityMismatch, attemptID)
+-				}
+-				return err
+-			}
+-			if aTask != req.TaskID || aRev != req.ContractRevision {
+-				return fmt.Errorf("%w: attempt %q belongs to (%s, rev %d), not (%s, rev %d)",
+-					ErrIdentityMismatch, attemptID, aTask, aRev, req.TaskID, req.ContractRevision)
++			if task.State != TaskStateRunning && task.State != TaskStateInspecting {
++				return ErrAttemptRequired
++			}
++			if err := s.activeAttempt(ctx, conn, task, attemptID); err != nil {
++				return err
+ 			}
+ 		}
+ 
+@@ -939,25 +965,46 @@
+ 		if task.StateVersion != intentVersion {
+ 			return fmt.Errorf("%w: intent version %d != task version %d (use RecordLateCompletion)", ErrStaleState, intentVersion, task.StateVersion)
+ 		}
++		if !intentAttempt.Valid && intentOpType != "review_evidence" {
++			return ErrAttemptRequired
++		}
+ 		if intentOpType == "review_evidence" && (len(req.Settlements) != 0 || req.NextState == TaskStateRunning) {
+ 			return fmt.Errorf("%w: evidence review is read-only", ErrInvalidTransition)
+ 		}
+ 		if intentAttempt.Valid {
+-			var attState string
+-			if err := conn.QueryRowContext(ctx, `SELECT state FROM attempts WHERE attempt_id = ?`, intentAttempt.String).Scan(&attState); err != nil {
+-				return err
+-			}
+-			if attState != AttemptStateActive {
+-				return fmt.Errorf("%w: attempt %q is %s, not ACTIVE (use RecordLateCompletion for late evidence)",
+-					ErrStaleState, intentAttempt.String, attState)
++			if err := s.activeAttempt(ctx, conn, task, intentAttempt.String); err != nil {
++				return err
++			}
++		}
++		if req.NextState == TaskStateRunning && (!intentAttempt.Valid || req.AttemptFinalState != "" || req.OutcomeClass != OutcomeSucceeded) {
++			return ErrAttemptRequired
++		}
++		if req.AttemptFinalState == AttemptStateActive || (!intentAttempt.Valid && req.AttemptFinalState != "") {
++			return ErrInvalidTransition
++		}
++		if intentAttempt.Valid && req.AttemptFinalState == "" && req.NextState != TaskStateRunning && (req.NextState != TaskStateInspecting || req.OutcomeClass != OutcomeSucceeded) {
++			req.AttemptFinalState = AttemptStateInconclusive
++			if req.OutcomeClass == OutcomeSucceeded {
++				req.AttemptFinalState = AttemptStateCompleted
+ 			}
+ 		}
+ 		if req.NextState == TaskStateAwaitingReview {
++			if intentAttempt.Valid && req.AttemptFinalState != AttemptStateCompleted {
++				return ErrGateBlocked
++			}
+ 			if err := verifyCandidateGateConn(ctx, conn, req, intentOpType, candidateDigest); err != nil {
+ 				return err
+ 			}
+ 		}
+ 
++		if req.Inspection != nil && req.NextState != TaskStateAwaitingReview {
++			if intentOpType == "review_evidence" {
++				return ErrGateBlocked
++			}
++			if err := verifyCandidateGateConn(ctx, conn, req, intentOpType, candidateDigest); err != nil {
++				return err
++			}
++		}
+ 		// 3. Insert immutable operation_completion.
+ 		if _, err := conn.ExecContext(ctx, `
+ 			INSERT INTO operation_completions (
+@@ -1032,6 +1079,11 @@
+ 			}
+ 		}
+ 
++		if targetAttempt != "" && nextState == TaskStateBlocked && req.AttemptFinalState == "" {
++			if _, err := conn.ExecContext(ctx, `UPDATE attempts SET state=?, ended_at=? WHERE attempt_id=? AND state=?`, AttemptStateInconclusive, ts, targetAttempt, AttemptStateActive); err != nil {
++				return err
++			}
++		}
+ 		if _, err := conn.ExecContext(ctx, `
+ 			UPDATE tasks
+ 			SET state = ?, state_version = state_version + 1, execution_gate = ?,
+@@ -1163,6 +1215,14 @@
+ 			}
+ 		}
+ 
++		// A current operation must close through the normal transaction.
++		var current bool
++		if err := conn.QueryRowContext(ctx, `SELECT i.state_version=t.state_version AND i.contract_revision=t.current_revision FROM operation_intents i JOIN tasks t USING(task_id) WHERE operation_id=?`, req.OperationID).Scan(&current); err != nil {
++			return err
++		}
++		if current || (!intentAttempt.Valid && intentOpType == "review_evidence" && len(req.Settlements) > 0) {
++			return ErrInvalidTransition
++		}
+ 		if _, err := conn.ExecContext(ctx, `
+ 			INSERT INTO operation_completions (
+ 				operation_id, task_id, contract_revision, outcome_class, result_digest, usage_json, settlements_digest, inspection_json, completed_at
+@@ -1329,6 +1389,9 @@
+ 		}
+ 		var unfinished []unfinIntent
+ 		affectedTasks := make(map[string]int64)
++		for _, a := range activeAttempts {
++			affectedTasks[a.taskID] = a.rev
++		}
+ 		for intentRows.Next() {
+ 			var u unfinIntent
+ 			if err := intentRows.Scan(&u.opID, &u.taskID, &u.rev, &u.attemptID); err != nil {
+@@ -2391,8 +2454,11 @@
+ 		return fmt.Errorf("%w: review requires a successful inspection operation", ErrGateBlocked)
+ 	}
+ 	evidence := req.Inspection
+-	if evidence == nil || evidence.OperationID != req.OperationID || evidence.TaskID != req.TaskID || evidence.ContractRevision != req.ContractRevision || candidateDigest == "" || evidence.CandidateDigest != candidateDigest || !evidence.AllChecksPassed || !evidence.ScopePolicyPassed || req.ResultDigest == "" {
++	if evidence == nil || (operationType != "review_evidence" && evidence.OperationID != req.OperationID) || evidence.TaskID != req.TaskID || evidence.ContractRevision != req.ContractRevision || candidateDigest == "" || evidence.CandidateDigest != candidateDigest || !evidence.AllChecksPassed || !evidence.ScopePolicyPassed || req.ResultDigest == "" {
+ 		return fmt.Errorf("%w: missing or mismatched candidate inspection evidence", ErrGateBlocked)
++	}
++	if err := verifyInspectionRecord(ctx, conn, req, operationType); err != nil {
++		return err
+ 	}
+ 	var profile string
+ 	if err := conn.QueryRowContext(ctx, `SELECT verification_profile_digest FROM contract_revisions WHERE task_id = ? AND revision = ?`, taskID, rev).Scan(&profile); err != nil {
+@@ -2519,3 +2585,30 @@
+ 		taskID, ReservationHeldAmbiguous, taskID, FindingUsageUnknown, FindingAmbiguity).Scan(&n)
+ 	return n > 0, err
+ }
++
++// An active lease must belong to this writer session and have a controller
++// attempt reservation. A reopened controller must recover prior work first.
++func (s *Store) activeAttempt(ctx context.Context, conn *sql.Conn, task TaskRecord, id string) error {
++	var tid, state, owner string
++	var rev int64
++	var authorized bool
++	err := conn.QueryRowContext(ctx, `SELECT a.task_id,a.contract_revision,a.state,a.owner_session_id,
++ a.ended_at IS NULL AND a.lease_id<>'' AND EXISTS(
++ SELECT 1 FROM operation_intents i JOIN budget_reservations r USING(operation_id)
++ WHERE i.attempt_id=a.attempt_id AND r.resource_kind='local_attempts' AND r.amount=1
++ AND r.status IN ('ACTIVE','SETTLED'))
++ FROM attempts a WHERE a.attempt_id=?`, id).Scan(&tid, &rev, &state, &owner, &authorized)
++	if errors.Is(err, sql.ErrNoRows) {
++		return ErrIdentityMismatch
++	}
++	if err != nil {
++		return err
++	}
++	if tid != task.TaskID || rev != task.CurrentRevision {
++		return ErrIdentityMismatch
++	}
++	if state != AttemptStateActive || owner != s.ownerSessionID() || !authorized {
++		return ErrAttemptRequired
++	}
++	return nil
++}
+--- a/internal/storage/store_test.go
++++ b/internal/storage/store_test.go
+@@ -376,7 +376,7 @@
+ 	}
+ 	if _, err := s.CommitIntent(ctx, IntentRequest{
+ 		TaskID: "task-b4", ContractRevision: 1, ExpectedState: TaskStateQueued, ExpectedStateVersion: 1,
+-		NextState: TaskStateRunning, OperationID: "op-ovf", OperationType: "worker_step",
++		NextState: TaskStateRunning, StartAttempt: testAttempt("overflow"), OperationID: "op-ovf", OperationType: "worker_step",
+ 		PayloadDigest: "sha256:1", PolicyRevision: "pol-1", ToolRef: "t1",
+ 		Reservations: []ReservationRequest{
+ 			{ReservationID: "r-ovf", ResourceKind: ResourceTaskWallSeconds, Purpose: PurposeWorker, Amount: math.MaxInt64},
+@@ -390,7 +390,7 @@
+ 	// Must NOT be double-counted against the worker's 70s allocation!
+ 	t1, err := s.CommitIntent(ctx, IntentRequest{
+ 		TaskID: "task-b4", ContractRevision: 1, ExpectedState: TaskStateQueued, ExpectedStateVersion: 1,
+-		NextState: TaskStateInspecting, OperationID: "op-verif-1", OperationType: "baseline_check",
++		NextState: TaskStateInspecting, StartAttempt: testAttempt("baseline"), OperationID: "op-verif-1", OperationType: "baseline_check",
+ 		PayloadDigest: "sha256:v1", PolicyRevision: "pol-1", ToolRef: "inspector",
+ 		Reservations: []ReservationRequest{
+ 			{ReservationID: "rv-wall-1", ResourceKind: ResourceTaskWallSeconds, Purpose: PurposeVerification, Amount: 20},
+@@ -404,7 +404,7 @@
+ 	c1, err := s.CommitCompletion(ctx, CompletionRequest{
+ 		TaskID: "task-b4", ContractRevision: 1, OperationID: "op-verif-1",
+ 		ExpectedState: TaskStateInspecting, ExpectedStateVersion: t1.StateVersion,
+-		NextState: TaskStateQueued, OutcomeClass: OutcomeSucceeded, ResultDigest: "sha256:vr1",
++		NextState: TaskStateQueued, OutcomeClass: OutcomeSucceeded, AttemptFinalState: AttemptStateCompleted, ResultDigest: "sha256:vr1",
+ 		UsageJSON: `{"task_wall_seconds":20,"output_bytes":200}`,
+ 		Settlements: []UsageSettlement{
+ 			{ResourceKind: ResourceTaskWallSeconds, Known: true, ActualAmount: 20, Provenance: "observed_inspector"},
+@@ -838,7 +838,7 @@
+ 		}
+ 		insp, err := s.CommitIntent(ctx, IntentRequest{
+ 			TaskID: "task-revgate", ContractRevision: 1, ExpectedState: TaskStateQueued, ExpectedStateVersion: 1,
+-			NextState: TaskStateInspecting, OperationID: "op-i1", OperationType: "inspection",
++			NextState: TaskStateInspecting, StartAttempt: testAttempt("op-i1"), OperationID: "op-i1", OperationType: "inspection",
+ 			PayloadDigest: "sha256:i1", PolicyRevision: "pol-1", ToolRef: "inspector",
+ 			EventID: "evt-i1", Actor: "ctrl", Now: now,
+ 		})

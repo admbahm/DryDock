@@ -1,4 +1,4 @@
-# Runtime evidence specimens
+# Evidence records and integrity
 
 Each `m0-NNN/` directory is a closed, immutable campaign specimen. Its README and
 result describe the final disposition; a SHA-256 manifest binds the listed files.
@@ -36,3 +36,19 @@ non-secret home/runtime paths and versions for reproducibility. Real credentials
 must never be collected. If sensitive material is discovered, stop publication
 and propose a remedy retaining private originals and explicit derivation/provenance;
 never silently sanitize or regenerate the historical manifest.
+
+## Isolated I2 records
+
+| Record | Scope and evidentiary limit |
+| --- | --- |
+| [i2-remediation-001](i2-remediation-001/README.md) | Closed local synthetic correctness verification on Go 1.24.5 darwin/arm64, with original focused failures and unchanged independent assertions. Tests passed on the remediation candidate; no acceptance or Linux runtime qualification. |
+| [i2-review-preparation-001](i2-review-preparation-001/README.md) | Historical 001 documentation and candidate hashes reviewed by Antigravity. |
+| [i2-remediation-002](i2-remediation-002/README.md) | Antigravity findings on 001, DD-E10 trace, local results including eight unchanged suite failures, and 002 candidate hashes. Independent review of 002 outstanding. |
+
+Closed I2 and investigation records receive the same preservation discipline as
+M0 specimens. Keep their manifests and findings unchanged. A new candidate with
+changed documentation gets a new record; do not regenerate the old source manifest
+to imply its tests ran on those later bytes. Read each manifest's stated root and
+filename mapping; the focused source copy has `.txt` appended to prevent Go test
+package discovery. Candidate hashes detect changes relative to the captured tree;
+they are not signatures or evidence that behavior is correct.

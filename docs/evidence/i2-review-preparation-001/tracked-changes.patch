@@ -1,0 +1,1756 @@
+diff --git a/AGENTS.md b/AGENTS.md
+index 238b08b..f04d594 100644
+--- a/AGENTS.md
++++ b/AGENTS.md
+@@ -1,10 +1,14 @@
+ # Agent guidance
+ 
+ DryDock’s long-term direction is a local-first, evidence-driven engineering
+-orchestration platform. Current implementation remains a qualification prototype.
++orchestration platform. Current branch status, active authorization and the next
++review gate live in `docs/HANDOFF.md`, not in standing agent permissions.
+ Read `docs/HANDOFF.md`, `README.md`, `docs/decisions.md`, and the authoritative
+ `docs/DryDock_PRD_v0.1.1.docx` before implementation decisions. Product requirements
+-live in the PRD plus docs/requirements-2026-12-08.md; use
++live in the unchanged PRD plus `docs/requirements-2026-12-08.md` (including DD-E09).
++Explicit approved amendments control their stated deltas; unchanged PRD gates
++remain. Decisions record approved choices, proposals do not override requirements,
++and implementation/test results do not rewrite either. Use
+ docs/requirement-traceability.md for requirement-to-proof mapping. Observed results
+ live in evidence. Surface conflicts explicitly.
+ 
+@@ -28,27 +32,30 @@ operator's working checkout during task execution. Keep credentials outside
+ worker and verification environments. Never request, handle or publish operator
+ passwords, private keys, tokens or secrets. Use synthetic qualification material.
+ 
+-## Current scope and gates
++## Scope and authorization gates
+ 
+-M0 runtime is UNQUALIFIED. M1 is NOT STARTED and requires explicit authorization;
+-finishing M0 is not implicit permission to begin M1. Go is the implementation
+-language; database/sql with modernc.org/sqlite is approved but not implemented.
+-No live model/provider integration or TUI during M1. Defer router until there is
++Isolated I2 control-plane development/testing may precede I1 qualification only
++under explicit scoped authorization. Completing one increment grants no permission
++for the next. Read `docs/HANDOFF.md` for the current candidate and its unaccepted
++review status; never treat old session permissions as standing authority. Go with
++database/sql and modernc.org/sqlite is the selected implementation stack.
++No live model/provider integration or TUI during M1. Defer routing until there is
+ more than one selectable worker. Keep the fake worker a bounded helper process.
+-The December 8 amendment authorizes multi-agent orchestration as product direction,
++The December amendment authorizes multi-agent orchestration as product direction,
+ not concurrent execution. Prioritize the serial persistent lifecycle and the
+-ClassicalRemediate reference acceptance target in docs/reference-workload.md.
++ClassicalRemediate reference acceptance target in `docs/reference-workload.md`.
+ The timeout-parser target is Python; its profile alone may satisfy I4/I5 fake proof.
+-No classical-music business logic belongs in DryDock. November's graph design remains proposed; distributed scheduling, plugin
+-systems, worker-to-worker orchestration and autonomous planning remain deferred.
+-The operator authorized documentation baseline closeout and a local commit only.
+-No runtime changes, campaigns, provider contact, dependency installation, production
+-access or push are authorized. Minimal CLI digest-bound review is planned before live CM1 proof; M4 retains
+-full release gates. Isolated I2 control-plane development/testing may precede I1
+-qualification after explicit I2/M1 authorization; none is granted this session.
+-Worker execution (including fake workers) still requires a qualified runtime and
+-execution authorization. Live-provider contact and production effects each require
+-separate authorization. Implementation and campaigns need scoped approval.
++No classical-music business logic belongs in DryDock. November's graph design,
++distributed scheduling, plugins, worker-to-worker orchestration and autonomous
++planning remain deferred. Minimal CLI digest-bound review precedes live CM1 proof;
++M4 retains the full release gates.
++
++Worker execution (including fake workers) requires qualified exact runtime/image/
++profile and explicit execution authorization. Trusted local unit-test transitions
++and test-binary crash helpers are not engineering workers. Live-provider contact,
++production effects, dependency installation and publication each require applicable
++separate authorization. A documentation or independent review task does not grant
++implementation, migration, database reset or campaign permission.
+ 
+ Linux is the supported execution platform. Rootless Docker is only a candidate.
+ Reactor is a future inference host, not an assumed controller/execution host.
+@@ -58,7 +65,8 @@ historical prototype tooling with such assumptions, not reusable runtime APIs.
+ 
+ Fail closed when required isolation, limits, authorization or evidence cannot be
+ established. Stop a qualification attempt on a required FAIL or INCONCLUSIVE,
+-clean up safely, and report evidence. Never silently weaken a requirement.
++clean up safely, and report evidence. Never silently weaken a requirement or
++regression assertion to obtain a passing result.
+ PASS means the specific tested requirement was demonstrated for the exact
+ observed runtime/profile/image/configuration. FAIL means evidence contradicts
+ it. INCONCLUSIVE means the evidence is insufficient; it is never PASS. Individual
+@@ -66,8 +74,10 @@ probe passes do not establish complete runtime qualification or a PRD gate.
+ 
+ ## Evidence and repository operations
+ 
+-`docs/evidence/m0-*` are immutable historical specimens, including code snapshots.
+-Never format, repair, sanitize in place, overwrite or regenerate their manifests.
++Closed evidence records, original defect reproductions and their manifests are
++immutable, including `docs/evidence/m0-*`, I2 verification bundles and archived
++investigation runs. Never format, repair, sanitize in place, overwrite or
++regenerate their manifests.
+ Verify hashes before and after changes. Corrections belong in new, attributed
+ records outside the original specimen. New campaigns get new identities.
+ If publication review finds sensitive evidence, stop and propose a provenance-
+@@ -94,3 +104,13 @@ Follow `docs/development.md` for local checks. Format only live source under
+ `cmd/`, `internal/`, and `tools/`, never evidence snapshots. Report what checks
+ actually demonstrate. Keep the tree buildable; do not claim acceptance gates
+ without the required observable evidence.
++
++For I2 review, preserve the original adversarial assertions and permanent
++regressions; follow the portable verification procedure in `docs/development.md`
++within the authorized scope. A reproduction is evidence about its exact candidate,
++not a verdict on later source. Separate implementation claims, observed local tests
++and independent verification. Passing tests never accepts I2. Independent review
++ends at a review gate; only the owner authorizes acceptance/integration. Report
++unresolved requirements and coverage gaps rather than weakening checks. The
++schema-compatibility owner decision is recorded in `docs/decisions.md`; never
++fabricate missing bindings or reset an existing database to make it open.
+diff --git a/README.md b/README.md
+index 3dd145b..0701c88 100644
+--- a/README.md
++++ b/README.md
+@@ -24,11 +24,19 @@ universal correctness. Passing inspection means `AWAITING_REVIEW`, not `ACCEPTED
+ 
+ ## Current state
+ 
+-Early-stage, under active development. **M0 runtime is UNQUALIFIED; M1 is NOT
+-STARTED.** The repository contains a Go CLI prerequisite check and experimental
+-qualification tooling. It does not yet execute task contracts. SQLite persistence,
+-worker orchestration, independent task inspection, Ollama/frontier integration,
+-escalation and a TUI are planned, not operational.
++**M0 runtime remains UNQUALIFIED; I2 remains UNACCEPTED.** The feature-branch
++candidate implements isolated Go contract, SQLite ledger and controller APIs with
++synthetic regression tests. Five reproduced correctness defects have remediation
++changes and passing local test records; independent verification of those changes
++is outstanding. See [current handoff](docs/HANDOFF.md) for the exact candidate,
++authorization and Antigravity review instructions.
++
++The CLI still reports prerequisites only. There is no task dispatch, engineering
++worker, independent check executor, provider integration, TUI or human acceptance
++path. I2 attestations exercise trusted internal binding/storage semantics, not
++actual candidate inspection. Schema v2 rejects v1 databases; no migration was
++implemented or performed. [Compatibility and the unresolved owner decision](docs/decisions.md#i2-schema-compatibility--owner-decision-pending)
++apply to existing databases.
+ 
+ All four qualification campaigns are INCONCLUSIVE. In m0-004, rootless Docker
+ operated and several bounded-resource/synthetic-isolation probes produced
+@@ -39,7 +47,11 @@ Cleanup found no campaign containers or job cgroups remaining.
+ 
+ ## Development
+ 
+-Requires Go 1.24+; Python 3 is used for experimental M0 tooling/tests.
++Requires Go 1.24+ and the dependencies pinned in `go.mod`/`go.sum`; the local I2
++record used Go 1.24.5 on darwin/arm64. Python 3 is used for experimental M0
++tooling/tests and the documented temporary-overlay setup. See
++[development guidance](docs/development.md#i2-independent-verification) for bounded
++I2 checks; no dependency download or test execution is implied by reading it.
+ 
+ ```sh
+ go test ./...
+@@ -64,6 +76,7 @@ qualification. No automatic push, merge, release or deployment is part of DryDoc
+ - [Original authoritative PRD](docs/DryDock_PRD_v0.1.1.docx)
+ - [Versioned December requirements amendment](docs/requirements-2026-12-08.md)
+ - [Requirement traceability](docs/requirement-traceability.md)
++- [I2 remediation and permanent regressions](docs/i2-correctness-remediation.md)
+ - [Reference workload contract](docs/reference-workload.md)
+ - [I1 qualification proposal](docs/work-package-i1.md)
+ - [I2 isolated control-plane proposal](docs/work-package-i2.md)
+diff --git a/docs/HANDOFF.md b/docs/HANDOFF.md
+index ab09935..305a3cf 100644
+--- a/docs/HANDOFF.md
++++ b/docs/HANDOFF.md
+@@ -1,4 +1,134 @@
+-# Current handoff
++# Current handoff — Antigravity independent verification preparation
++
++**I2 remains UNACCEPTED. M0/Linux runtime remains UNQUALIFIED.** This is an
++uncommitted remediation candidate prepared for independent review, not an accepted
++increment. The current phase is documentation reconciliation and evidence
++preservation only. No code/tests/assertions, persisted databases, worker runtime,
++provider integration or qualification behavior changed in this phase.
++
++## Exact candidate and authority
++
++- Branch: `feat/i2-persistent-control-plane`.
++- Base commit/unchanged HEAD: `e44f9bd17ffdc4761c0c7a0312a627b1418e8bb3`.
++- Review target: that base **plus the working-tree files**, identified by the
++  [new candidate record](evidence/i2-review-preparation-001/README.md), root-relative
++  [candidate hashes](evidence/i2-review-preparation-001/candidate.sha256), and
++  [file/status inventory](evidence/i2-review-preparation-001/candidate.json).
++  Checking out HEAD alone omits the remediation and reconciliation changes.
++- Requirements: unchanged [PRD](DryDock_PRD_v0.1.1.docx), SHA-256
++  `a80aba5eabc20f8a1f41c0b5d42cc0e62eabe95bf9989adc6d99b9c2c7c326e7`, plus
++  [amendment revision 3/DD-E09](requirements-2026-12-08.md). Explicit amendment
++  deltas control; proposals and test results cannot weaken unchanged requirements.
++- The operator authorized five-defect bounded remediation and permanent tests,
++  then this documentation-only review preparation. No commit, push, merge, tag,
++  worker/campaign, provider or production action is authorized. This packet is
++  not a grant to implement fixes or migrations during independent review.
++
++## Evidence and remediation status
++
++The [original focused report](evidence/i2-remediation-001/original-focused/report.md)
++records five confirmed trusted-internal-API defects on `e44f9bd`: older-intent
++state overwrite, zero-settlement attempt bypass, overrun/resume spending bypass,
++reconciliation/late-result double charging, and unrelated evidence/operation review
++readiness. These were synthetic transitions, not worker-facing exploits. Its
++cross-task/revision rejection controls passed. Its original unknown-settlement
++REQUIREMENT AMBIGUITY is preserved; DD-E09 subsequently resolves that requirement.
++
++The [remediation trace](i2-correctness-remediation.md#requirement-to-test-trace)
++identifies the implemented corrections, permanent reproductions and additional
++binding/unknown-settlement assertions. [Architecture](architecture.md#current-i2-candidate-semantics)
++describes the current boundaries. Unknown usage may permit read-only evidence
++inspection/human review, while barring new reservations, resource-consuming resume
++and final acceptance. Unknown inspection outcomes never count as passing checks.
++The implementation has no actual inspector/check executor or acceptance path.
++
++[Prior implementation-phase verification](evidence/i2-remediation-001/README.md)
++recorded PASS for current three-package suites, full preserved adversarial suite,
++race detection, 20 repeated concurrency runs, relevant vet and an additional v2
++immutability test, using Go 1.24.5 darwin/arm64. Those observations are preserved,
++not rerun here. Runtime source/tests still match that record's source hashes;
++documentation has been superseded by this new manifest. **Independent verification
++of the remediation is outstanding; passing local tests do not accept I2.**
++
++## Antigravity review procedure
++
++1. Obtain the complete working tree and new record, not only the base commit.
++   Verify `candidate.sha256` from repository root and the new record's own
++   `manifest.sha256` from its directory. Read the recorded manifest exclusions.
++   Verify prior evidence against its unchanged manifests, including the documented
++   `.go` to `.go.txt` mapping in the focused archive. Stop and report mismatches;
++   do not repair evidence or regenerate old manifests.
++2. Read DD-E09, [I2 B1–B9](work-package-i2.md), the
++   [central traceability map](requirement-traceability.md), and the five-defect
++   trace. Review the production diff and permanent tests independently. Distinguish
++   expected invariants from assertions that merely mirror implementation.
++3. For the owner-authorized local test phase, use the
++   [portable verification procedure](development.md#i2-independent-verification).
++   All preserved adversarial sources are in the repository; no private home or
++   old temporary directory is required. It reconstructs a temporary overlay and
++   uses disposable databases, without editing source/assertions. Record exact
++   environment, commands, exit codes, candidate hashes and new logs separately.
++4. Independently assess intent binding and late/replay paths, mandatory attempts
++   across zero settlement/recovery, task-wide overrun barriers, competing
++   reconciliation/completion, exact operation/candidate/task/revision/profile
++   evidence, and unknown-settlement restrictions. Include positive controls and
++   cross-task/revision rejection; test read-only and late-result paths as well as
++   ordinary completion. No workers, actual check campaigns or existing databases.
++5. Report each requirement with expected/actual behavior, source/evidence and
++   CONFIRMED, DISPROVEN, INCONCLUSIVE or REQUIREMENT AMBIGUITY as applicable. Keep
++   earlier findings and later remediation observations distinct. Do not silently
++   weaken requirements or remove assertions to obtain a pass.
++6. Stop at the review gate. Antigravity's independent report is not human acceptance.
++   The owner separately decides acceptance/integration and any follow-up scope.
++   Do not commit, push, merge, tag, reset data or remediate findings in this review.
++
++## Outstanding limits and owner decisions
++
++- [Schema compatibility](decisions.md#i2-schema-compatibility--owner-decision-pending):
++  v2 rejects v1; no migration was implemented/performed. Existing v1 ledgers remain
++  incompatible with this candidate. Requirements impose conditional backup/restore
++  safeguards but no explicit v1-to-v2 migration obligation was located. Owner must
++  decide whether new-database-only I2 is acceptable or a separately scoped
++  migration/export/retention design is required. Do not reset or relabel databases.
++- Earlier static ownership concerns were outside five-defect remediation: writable
++  handles opened before lease acquisition, TMPDIR/path lock identity, and a
++  diagnostic-sidecar hard-link truncation scenario. Direct storage admission of
++  caller-constructed ParsedContract values and capability/trusted-profile binding
++  also remain outside this disposition. These are prior suspicions, not newly
++  reproduced failures on this candidate.
++- The complete B1–B9 acceptance coverage is not established by suite names: effective
++  schema constraints, disk-full/commit faults, some recovery/provenance assertions
++  and other earlier review gaps require independent assessment. No power-loss
++  durability or full PRD release-gate proof is claimed.
++- Linux runtime qualification, actual independent candidate inspection, workers,
++  providers and human acceptance remain later gates. No live host/provider/GitHub
++  state was queried here. The original separate I2 authorization/numbered ownership
++  amendment remains unavailable; it was not reconstructed from source comments.
++- The historical Issue #1 transfer-overwrite uncertainty remains unresolved.
++
++## Working-tree and preservation boundary
++
++No new commit or staging operation occurred. The candidate includes prior
++uncommitted storage/controller remediation, two new permanent test files, reconciled
++documentation/agent guidance, the closed remediation record and the new preparation
++record. Exact modified/new paths and phase attribution are in `candidate.json` and
++`working-tree.txt`; tracked changes are also captured in `tracked-changes.patch`.
++Four pre-existing untracked investigation files are excluded from the review
++candidate, preserved unchanged, and hashed in `excluded-files.json`:
++
++- `docs/investigations/issue-1/independent-local-pipe.json`
++- `docs/investigations/issue-1/local-pipe.json`
++- `docs/investigations/issue-1/local-pipe.py`
++- `tools/m0probe/reproduce_backpressure.py`
++
++Only documentation/integrity checks ran in this phase. All historical manifests,
++original reproductions, source/tests, dependencies and PRD bytes were preserved.
++The dated handoff below is retained as history; its grants/status do not supersede
++this current entry. No voluntary usage/context stop is pending; this is the review gate.
++
++---
++
++# Historical handoff — December 8 baseline
+ 
+ ## State and authority — 2026-12-08 baseline closeout
+ 
+diff --git a/docs/architecture.md b/docs/architecture.md
+index cde48a7..ae6e4ac 100644
+--- a/docs/architecture.md
++++ b/docs/architecture.md
+@@ -7,7 +7,10 @@ The [post-v0.1 proposal](orchestration-proposal.md) specifies durable task graph
+ asynchronous workers, deterministic integration and aggregate regression inspection.
+ Its detailed graph design remains proposed. The December amendment authorizes
+ multi-agent product direction while prioritizing the serial CM1 lifecycle.
+-Implemented today: CLI prerequisite reporting and experimental M0 probe tooling.
++The current unaccepted I2 candidate adds isolated contract, controller and SQLite
++storage APIs to CLI prerequisite reporting and experimental M0 tooling. The
++following end-to-end flow remains the target; I2 does not dispatch a worker or
++run independent checks. [HANDOFF](HANDOFF.md) identifies the review candidate.
+ 
+ ```text
+ CLI (later TUI)
+@@ -42,10 +45,12 @@ Reactor is the future Ollama endpoint, not the assumed controller or execution
+ host. `drydock-exec` is the current Linux qualification host only. Runtime support
+ must be qualified independently for the actual image/profile/configuration.
+ 
+-Go and SQLite through database/sql are approved. CLI-first; no TUI yet. Stable
++Go and SQLite through database/sql are implemented in the isolated I2 candidate.
++CLI-first; no TUI yet. Stable
+ worker boundaries should support later providers without changing authorization
+ or inspection. Routing, retries, live models and escalation are not implemented.
+-See the PRD and decisions for milestone scope. M1 needs explicit authorization.
++See the PRD and decisions for milestone scope. I2 remains unaccepted; broader
++M1 work and all worker execution require their own authorization.
+ 
+ ## Evolution without premature implementation
+ 
+@@ -61,7 +66,8 @@ The ledger and controller-owned evidence capsules preserve committed operations,
+ remaining budgets and unresolved gates across handoffs. Unknown outcomes require
+ reconciliation; recovery never silently replays effects. Evidence reuse requires
+ valid digests, scope and assumptions, and does not bypass fresh inspection.
+-Execution authorization and final acceptance are separate immutable bindings.
++Execution authorization and final acceptance must be separate immutable bindings;
++the final human-acceptance path is not implemented in I2.
+ Reserve verification capacity before worker dispatch and retain usage provenance.
+ 
+ Domain-specific validation belongs to pinned external workload profiles; DryDock
+@@ -75,3 +81,32 @@ separate I2/M1 authorization. This permits no engineering worker execution, live
+ provider contact or production effects. I3 joins qualified I1 execution with I2
+ ledger proof; I4/I5 can use the Python timeout-parser profile alone. Domain checks
+ remain external. See the [I1](work-package-i1.md) and [I2](work-package-i2.md) proposals.
++
++## Current I2 candidate semantics
++
++These describe inspected implementation and the prior local test record, not an
++independently accepted architecture. The [remediation trace](i2-correctness-remediation.md)
++maps each claim to regression assertions; DD-E09 controls the normative rules.
++
++- Intents persist the task version they create and the candidate digest. Normal
++  completion checks that version; late evidence does not replace newer decisions.
++- Durable attempt rows determine attempt eligibility. The automatic attempt
++  reservation is held until settlement/reconciliation and then charged as one,
++  independent of caller-supplied zero resource cost.
++- Reconciliation and late completion use the same operation/resource reservation.
++  An already-settled matching amount is not charged again; a conflicting amount
++  is rejected. Persisted task-wide overruns block new reservations and resume.
++- The completion transaction validates and persists a trusted inspection
++  attestation for the operation/task/revision, exact patch artifact and candidate
++  digest, frozen profile, and required-check/scope-policy success. Controller
++  calls use this storage gate rather than a separate preflight verdict.
++- `USAGE_UNKNOWN` is distinct from an unknown inspection outcome. Unknown usage
++  keeps held capacity and a non-dispatchable ambiguity gate. Bound review may
++  proceed. The normal `review_evidence` intent/completion path rejects attempts,
++  reservations and resource settlements; it does not run checks. Independent
++  review must also assess late-result/replay paths against DD-E09. Final acceptance
++  is unavailable in I2.
++
++No actual inspector has verified the attestation's claims in these synthetic tests.
++Schema v2 is not backward compatible with v1; see the
++[compatibility decision](decisions.md#i2-schema-compatibility--owner-decision-pending).
+diff --git a/docs/decisions.md b/docs/decisions.md
+index b71b143..423ddf6 100644
+--- a/docs/decisions.md
++++ b/docs/decisions.md
+@@ -10,7 +10,8 @@ below and the explicit [December amendment](requirements-2026-12-08.md).
+   repository path is selected.
+ - SQLite through database/sql, using modernc.org/sqlite. Isolated I2 development
+   and dependency installation may precede qualification only after explicit I2/M1
+-  authorization; neither is authorized by this documentation session.
++  authorization. Current scope is recorded in `HANDOFF.md`; historical grants
++  below are not standing permissions.
+ - One headless service, one active task, durable local queue, CLI over a versioned
+   owner-restricted Unix socket. No TUI implementation yet.
+ - Linux execution host. Rootless Docker is a candidate requiring behavioral
+@@ -38,8 +39,58 @@ inspector, evidence and storage. Create each only when its responsibility is
+ implemented. Minimal CLI digest-bound human review now precedes the live CM1 proof
+ under the December amendment; full TUI/parity and release acceptance gates remain in M4.
+ 
+-Current gate: M0 runtime UNQUALIFIED; M1 NOT STARTED and requires renewed explicit
+-authorization. Public GitHub ownership/administration remains with admbahm.
++Current gate: M0 runtime UNQUALIFIED; isolated I2 remediation is implemented but
++UNACCEPTED, awaiting independent verification. This does not authorize general M1
++implementation, workers or campaigns. Public GitHub ownership/administration
++remains with admbahm. [HANDOFF](HANDOFF.md) is the current continuation record.
++
++## I2 schema compatibility — owner decision pending
++
++Observed in `internal/storage/schema.go` and `internal/storage/open.go`: schema v2
++is the only accepted version. A new empty database is initialized as v2; an
++existing v2 database must pass the opener's version/object checks. A v1 database
++is rejected, including through the read-only Store API. Other versions and
++unrecognized schemas are rejected. These are inspected implementation behaviors,
++not a new migration test or proof of every effective schema constraint.
++
++No v1-to-v2 migration was implemented or performed. Existing v1 ledgers cannot be
++opened as usable Stores by this candidate. Retain their original database/WAL
++state and provenance; do not alter `schema_migrations`, invent intent/candidate
++bindings, delete the ledger or silently start a replacement to bypass rejection.
++Use new disposable databases only for authorized verification. No persisted data
++was opened, migrated or reset during documentation reconciliation. Opening a file
++is not promised side-effect-free merely because its schema is later rejected;
++connection setup precedes schema validation.
++
++Requirement review: PRD §§1–4 require transactional durability and frozen history;
++DD-E05 requires backup/rollback where applicable. The I2 work package's
++[transactions and recovery semantics](work-package-i2.md#transactions-and-recovery-semantics)
++require a consistent SQLite backup and independently checked restore before any
++later destructive migration, and explicitly exclude destructive migration from I2.
++These are conditional safeguards. No explicit promise to migrate v1 to v2, nor
++explicit owner acceptance of dropping v1 compatibility, was found in those
++requirements or DD-E09.
++
++**Owner decision unresolved:** accept a new-database-only prototype boundary for
++this increment, or require a separately scoped migration/export/retention design
++before integration. Determine required handling of existing v1 ledgers and missing
++bindings; do not infer approval from schema versioning or passing new-database tests.
++This is a decision record, not authorization to implement migration.
++
++## I2 authorization and review status — 2026-12-13
++
++The operator explicitly authorized five-defect bounded remediation and permanent
++regressions, then documentation reconciliation and Antigravity review preparation.
++[DD-E09](requirements-2026-12-08.md#dd-e09--i2-correctness-and-unknown-resource-settlements)
++clarifies unknown-settlement gates. The remediation's local test observations are
++recorded in [its trace](i2-correctness-remediation.md); independent verification of
++the resulting candidate remains outstanding. No acceptance, worker dispatch,
++campaign, provider, production, commit, push, merge or tag authority follows.
++
++The dated entries below retain earlier decision/authorization context. Their
++M1-not-started and documentation-only statements describe those sessions, not the
++current implementation. The original I2 authorization/numbered ownership amendment
++mentioned by the earlier review was not recovered; this update does not invent it.
+ 
+ ## Historical scope interpretation (2026-11-08)
+ 
+@@ -68,7 +119,7 @@ this review creates no new runtime, provider, campaign or publication authority.
+ ## Commercial development authorization (2026-12-08)
+ 
+ The operator designated DryDock the primary commercial project and ClassicalRemediate
+-its separate reference workload. [Amendment, now revision 2](requirements-2026-12-08.md)
++its separate reference workload. [Amendment, then revision 2](requirements-2026-12-08.md)
+ records DD-E01–DD-E08 and resolves authority conflicts without editing the original
+ PRD. [Traceability](requirement-traceability.md) distinguishes requirements from proof.
+ The supplied session text is the addendum source; no separate log was retrieved.
+diff --git a/docs/development.md b/docs/development.md
+index d08557d..f519860 100644
+--- a/docs/development.md
++++ b/docs/development.md
+@@ -1,8 +1,11 @@
+ # Development and bootstrap
+ 
+-Go 1.24+ and Python 3 are sufficient for existing local checks. No dependency
+-installation, model account or Docker daemon is required for the unit suite on
+-macOS. A Linux preflight test may inspect Docker metadata but creates no jobs.
++Go 1.24+, Python 3 and cached dependencies pinned in `go.mod`/`go.sum` support
++the local checks. The I2 candidate uses `modernc.org/sqlite v1.38.2`; an offline
++run requires those modules already available. No model account or Docker daemon
++is required for the I2 unit suite. Missing dependencies are a reported blocker,
++not permission to install them. A Linux preflight test outside the bounded I2
++suite may inspect Docker metadata but creates no jobs.
+ 
+ ```sh
+ gofmt -w cmd/drydock/*.go internal/sandbox/*.go tools/m0probe/*.go
+@@ -20,8 +23,93 @@ approved writable directory. Build outputs in `bin/`, Python bytecode caches and
+ IDE files are ignored. Evidence archives are intentionally versioned, not caches.
+ 
+ The Go module remains `drydock`; changing its import path to the GitHub module
+-path is deferred rather than mixed into publication housekeeping. No SQLite
+-implementation/dependency is installed yet.
++path is deferred rather than mixed into publication housekeeping. Isolated I2
++contract/controller/storage APIs and SQLite persistence now exist. Current
++implementation and review status are in [HANDOFF](HANDOFF.md); the general checks
++above are not authorization to run campaigns or expand the active task.
++
++## I2 independent verification
++
++The current housekeeping phase runs documentation/hash checks only. For an
++owner-authorized independent local verification phase, first identify and verify
++the exact working-tree candidate using [HANDOFF](HANDOFF.md) and its new manifest.
++A checkout of the base commit alone omits the uncommitted remediation and docs.
++Do not repair findings while reviewing. Preserve all existing assertions and write
++new observations under a new record identity, never into a closed evidence bundle.
++
++The prior remediation record reports PASS for these checks on Go 1.24.5
++darwin/arm64: current contract/storage/controller suites, full preserved independent
++suite, race detection, 20 repeated concurrency runs, relevant vet, and the
++additional v2 immutability regression. Those are implementation-phase observations,
++not independent acceptance. macOS or a cross-build does not qualify Linux execution.
++
++The following procedure reconstructs the preserved overlay entirely from repository
++artifacts. It requires no `~/drydock-review` or prior `/private/tmp` directory.
++Run from the candidate repository root after authorization. Only trusted test
++binary crash helpers and disposable databases are involved; no engineering workers,
++remote hosts, providers or campaigns run. Logs and Go build cache go to a new
++temporary directory. On systems without race tooling, report that check as
++INCONCLUSIVE; do not silently drop `-race` or install prerequisites.
++
++```python
++from pathlib import Path
++import json
++import os
++import subprocess
++import tempfile
++
++repo = Path.cwd().resolve()
++assert (repo / "go.mod").is_file(), "Run from repository root"
++evidence = repo / "docs/evidence/i2-remediation-001"
++run = Path(tempfile.mkdtemp(prefix="drydock-i2-independent-"))
++replace = {}
++for package in ("contract", "storage", "controller"):
++    virtual = repo / "internal" / package / "adversarial_review_test.go"
++    assert not virtual.exists() and not virtual.is_symlink(), str(virtual)
++    source = evidence / (package + "_adversarial_test.go.txt")
++    assert source.is_file(), str(source)
++    replace[str(virtual)] = str(source)
++overlay = run / "overlay.json"
++overlay.write_text(json.dumps({"Replace": replace}) + "\n")
++env = os.environ.copy()
++env.update(GOTOOLCHAIN="local", GOPROXY="off", GOSUMDB="off",
++           GOCACHE=str(run / "go-cache"))
++packages = ["./internal/contract", "./internal/storage", "./internal/controller"]
++commands = {
++    "current": ["go", "test", "-count=1", "-v"] + packages,
++    "preserved": ["go", "test", "-count=1", "-v", "-overlay", str(overlay),
++                  "-run", "^TestIndependent"] + packages,
++    "race": ["go", "test", "-race", "-count=1"] + packages,
++    "concurrency": ["go", "test", "-race", "-count=20", "-overlay", str(overlay),
++                    "-run", "^(TestIndependentConcurrentHandles|"
++                    "TestReconciledUsageConflictAndConcurrentLateCompletion)$",
++                    "./internal/storage"],
++    "vet": ["go", "vet"] + packages,
++}
++results = {}
++for name, argv in commands.items():
++    result = subprocess.run(argv, cwd=repo, env=env, text=True,
++                            stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
++    (run / (name + ".txt")).write_text(result.stdout)
++    results[name] = {"argv": argv, "exit_code": result.returncode}
++(run / "results.json").write_text(json.dumps(results, indent=2) + "\n")
++print(run)
++print(json.dumps(results, indent=2))
++```
++
++Do not use the original independent runner unchanged: its candidate pin belongs
++to the earlier review and correctly rejects a changed source tree. Rebuilding a
++new overlay is not permission to edit its assertions. The preserved v1 SQL
++replacement assertion omits v2 columns; the permanent
++`TestV2IntentBindingCannotBeReplaced` supplies all columns and tests immutability
++without relying on a NOT NULL rejection. Inspect this distinction in review.
++
++Schema v2 initializes new disposable databases and rejects v1. No migration or
++reset was implemented or performed. Do not run this candidate against an existing
++ledger as a compatibility experiment; the
++[owner decision](decisions.md#i2-schema-compatibility--owner-decision-pending)
++remains unresolved. No source formatting, tests, builds or database opens were
++performed as part of the documentation-only reconciliation.
+ 
+ ## Known execution-host bootstrap
+ 
+diff --git a/docs/evidence/README.md b/docs/evidence/README.md
+index c689d63..72ecd56 100644
+--- a/docs/evidence/README.md
++++ b/docs/evidence/README.md
+@@ -1,4 +1,4 @@
+-# Runtime evidence specimens
++# Evidence records and integrity
+ 
+ Each `m0-NNN/` directory is a closed, immutable campaign specimen. Its README and
+ result describe the final disposition; a SHA-256 manifest binds the listed files.
+@@ -36,3 +36,18 @@ non-secret home/runtime paths and versions for reproducibility. Real credentials
+ must never be collected. If sensitive material is discovered, stop publication
+ and propose a remedy retaining private originals and explicit derivation/provenance;
+ never silently sanitize or regenerate the historical manifest.
++
++## Isolated I2 records
++
++| Record | Scope and evidentiary limit |
++| --- | --- |
++| [i2-remediation-001](i2-remediation-001/README.md) | Closed local synthetic correctness verification on Go 1.24.5 darwin/arm64, with original focused failures and unchanged independent assertions. Tests passed on the remediation candidate; no acceptance or Linux runtime qualification. |
++| [i2-review-preparation-001](i2-review-preparation-001/README.md) | New documentation reconciliation, historical integrity checks and current candidate hashes for Antigravity. No runtime tests were rerun; independent verification is pending. |
++
++Closed I2 and investigation records receive the same preservation discipline as
++M0 specimens. Keep their manifests and findings unchanged. A new candidate with
++changed documentation gets a new record; do not regenerate the old source manifest
++to imply its tests ran on those later bytes. Read each manifest's stated root and
++filename mapping; the focused source copy has `.txt` appended to prevent Go test
++package discovery. Candidate hashes detect changes relative to the captured tree;
++they are not signatures or evidence that behavior is correct.
+diff --git a/docs/orchestration-proposal.md b/docs/orchestration-proposal.md
+index 50f2c72..d125973 100644
+--- a/docs/orchestration-proposal.md
++++ b/docs/orchestration-proposal.md
+@@ -7,7 +7,9 @@ document's graph/schema/concurrency design; historical approval statements below
+ refer to those detailed changes. This records the requested
+ long-term product direction; it grants no implementation or execution authority.
+ The unchanged [PRD](DryDock_PRD_v0.1.1.docx), December amendment and [approved decisions](decisions.md)
+-govern current work. M0 runtime is UNQUALIFIED; M1 is NOT STARTED.
++govern current work. Current implementation/acceptance status is in
++[HANDOFF](HANDOFF.md): M0 remains UNQUALIFIED and isolated I2 remains UNACCEPTED.
++This proposed graph architecture is not the implemented I2 ledger.
+ 
+ ## Product and authority
+ 
+diff --git a/docs/progress.md b/docs/progress.md
+index 75cb0c0..5c98aee 100644
+--- a/docs/progress.md
++++ b/docs/progress.md
+@@ -1,5 +1,8 @@
+ # Implementation evidence
+ 
++Entries below are dated/historical observations, not current authority or fresh
++external-state checks. [HANDOFF](HANDOFF.md) is the current continuation record.
++
+ ## Increment 1: foundations and prerequisite reporting
+ 
+ Implemented: Go module, minimal CLI, bounded Docker metadata query, fail-closed
+@@ -266,3 +269,46 @@ SHA-256 inventory confirmed every historical specimen file unchanged. The PRD
+ remains at SHA-256 `a80aba5eabc20f8a1f41c0b5d42cc0e62eabe95bf9989adc6d99b9c2c7c326e7`.
+ These checks establish local build/test and document integrity only; no Docker
+ campaign, Linux runtime execution or proposed orchestration behavior was tested.
++
++## Isolated I2 candidate and correctness remediation — 2026-12-13
++
++The branch `feat/i2-persistent-control-plane` at base `e44f9bd` contains the isolated
++contract/SQLite/controller implementation. The original implementation's separate
++authorization/numbered ownership amendment was not retrieved; this record does not
++reconstruct it. Subsequent explicit authorization covered bounded remediation of
++five independently reproduced trusted-API defects, permanent tests and DD-E09.
++See [the remediation trace](i2-correctness-remediation.md) for the per-finding
++requirement, correction and observed result.
++
++Original focused reproductions on `e44f9bd` confirmed older-intent state overwrite,
++zero-settlement attempt bypass, post-overrun reservation bypass, reconciliation/late
++completion double charging, and unrelated evidence/operation review readiness.
++Cross-task/revision rejection passed in the tested paths. Unknown settlement at
++review was initially REQUIREMENT AMBIGUITY; DD-E09 subsequently permits read-only
++review but bars spending, resource-consuming resume and final acceptance. The
++[original report](evidence/i2-remediation-001/original-focused/report.md) retains
++its original dispositions and wording.
++
++Remediation implementation-phase observations on Go 1.24.5 darwin/arm64: the current
++three-package suites, full preserved independent suite, race checks, 20 repeated
++concurrency tests, relevant vet and added v2 immutability regression passed. Logs
++and assertions are closed in [i2-remediation-001](evidence/i2-remediation-001/README.md).
++These observations do not independently verify the remediation or establish B1–B9
++acceptance, Linux qualification, power-loss durability, actual check execution,
++worker dispatch or human acceptance. I2 remains UNACCEPTED; M0 remains UNQUALIFIED.
++No commit/push/merge/tag or workers/campaigns occurred in that remediation phase.
++
++## Documentation reconciliation and Antigravity preparation — 2026-12-13
++
++Authorized housekeeping only: reconcile current docs/agent guidance, review schema
++compatibility requirements, verify historical manifests and bind a new candidate.
++No code/test/assertion change, source formatting, tests, builds, database opens,
++reset/migration, worker/campaign or external contact occurred in this phase.
++
++[New preparation evidence](evidence/i2-review-preparation-001/README.md) records the
++inventory, before/after integrity results, branch/base, working-tree status and
++candidate hashes. Original findings, specimens and manifests remain unchanged.
++Schema v2 rejects v1 without migration; the compatibility/migration obligation
++remains an [owner decision](decisions.md#i2-schema-compatibility--owner-decision-pending).
++Independent verification by Antigravity is outstanding; this record is prepared
++for review, not an assertion that review or acceptance occurred.
+diff --git a/docs/requirement-traceability.md b/docs/requirement-traceability.md
+index 74e941d..ddaa50c 100644
+--- a/docs/requirement-traceability.md
++++ b/docs/requirement-traceability.md
+@@ -1,22 +1,26 @@
+-# Requirement traceability — 2026-12-08 revision 2
++# Requirement traceability — reconciled 2026-12-13
+ 
+ Authority: [PRD](DryDock_PRD_v0.1.1.docx), [decisions](decisions.md), and
+ [December amendment](requirements-2026-12-08.md). Increment IDs refer to the
+ [roadmap](roadmap.md); CR-A IDs refer to the [reference contract](reference-workload.md).
+-All new requirements are unimplemented/unverified. M0 remains UNQUALIFIED.
+-This is requirement-to-proof traceability, not a duplicate actionable issue list.
++Isolated I2 implementation and remediation exist with local synthetic test
++observations; independent verification of this candidate is outstanding. I2 is
++UNACCEPTED and M0 remains UNQUALIFIED. This is requirement-to-proof traceability,
++not a duplicate actionable issue list. Detailed test names and observations for
++the five defects/DD-E09 live in the [I2 trace](i2-correctness-remediation.md#requirement-to-test-trace).
+ 
+ | Requirement | Existing PRD anchors | Increment and planned acceptance evidence | Current evidence / limitation |
+ | --- | --- | --- | --- |
+ | CM1 serial bounded task | §§1–4; AC01, AC04–09, AC12 | I2–I6: submit, disconnect, delegate, persist, independently inspect and review exact candidate; fake and live results identified separately | `cmd/drydock/main.go:run` supports only preflight; no service/task loop |
+-| DD-E01 ledger/capsules | §§2–4; AC07, AC09 | I2/I4: fault at intent/completion boundaries; committed IDs never replay; unknown effects block; capsule retains findings, hashes and budgets | No storage/worker packages; `go.mod` has no SQLite dependency |
+-| DD-E02 resources | §§3,5; AC05, AC06, AC11 | I2/I3/I6/I7: preserve usage provenance, reserve inspection budget, deny unbounded cost, no quota bypass; compare eligible routes only | `tools/m0probe/behavior.py:evaluate` observes synthetic limits, not task/provider accounting |
++| DD-E01 ledger/capsules | §§2–4; AC07, AC09 | I2/I4: fault at intent/completion boundaries; committed IDs never replay; unknown effects block; capsule retains findings, hashes and budgets | I2 storage/controller and pinned SQLite driver exist; transaction/recovery unit tests recorded. No worker or evidence-capsule execution path; independent verification pending |
++| DD-E02 resources | §§3,5; AC05, AC06, AC11 | I2/I3/I6/I7: preserve usage provenance, reserve inspection budget, deny unbounded cost, no quota bypass; compare eligible routes only | I2 integer reservation/settlement/attempt regressions recorded, including zero settlements and task-wide overruns; no actual resource enforcement/provider proof |
+ | DD-E03 reuse | §4; AC04, AC09 | I4: change input/candidate/tool/policy/scope/invariant individually; invalidate affected evidence and acceptance, keep historical records; valid committed records retained | Historical manifests exist; no task evidence reuse/invalidation engine |
+-| DD-E04 authorization | §§2–4; AC05, AC08, AC12 | I2/I3/I5: stale precondition/hash, expanded effect, extra retry and late lease rejected; discovery/dry run never grants execution | Prerequisite checks fail closed; no approval manifests |
+-| DD-E05 transactions | §§3–4; AC07, AC09 | I2/I4: fault-injected ledger/artifact staging, unchanged protected state and explicit atomicity limits. Separate reference proof adds CR-A05 scratch rollback; not required for timeout-parser fake proof | Probe cleanup is not transactional task recovery |
+-| DD-E06 scheduling | §§3,5; AC06–08 | I2: generic immutable outcomes and attempt/request budgets only. I6/I7: applicable provider cooldown/backoff, bounded retry and negative-cache expiry/invalidation persist across restart/worker changes | No provider scheduler or negative cache |
+-| DD-E07 review | §§4–5; AC04, AC09, AC12 | I4/I5: Python timeout-parser alone supports fake proof, provenance/exclusions and stale/duplicate acceptance denial. Separate reference proof adds scratch-state checks and CR-A08 | No task inspector or human acceptance implementation |
++| DD-E04 authorization | §§2–4; AC05, AC08, AC12 | I2/I3/I5: stale precondition/hash, expanded effect, extra retry and late lease rejected; discovery/dry run never grants execution | I2 revision and review-binding tests recorded; no execution or acceptance authority/approval manifests supplied |
++| DD-E05 transactions | §§3–4; AC07, AC09 | I2/I4: fault-injected ledger/artifact staging, unchanged protected state and explicit atomicity limits. Separate reference proof adds CR-A05 scratch rollback; not required for timeout-parser fake proof | I2 intent/completion fault and process-crash tests recorded; no power-loss, full disk-full/commit-fault coverage or cross-system atomicity proof |
++| DD-E06 scheduling | §§3,5; AC06–08 | I2: generic immutable outcomes and attempt/request budgets only. I6/I7: applicable provider cooldown/backoff, bounded retry and negative-cache expiry/invalidation persist across restart/worker changes | Generic I2 accounting/outcomes implemented and tested locally; no provider scheduler or negative cache |
++| DD-E07 review | §§4–5; AC04, AC09, AC12 | I4/I5: Python timeout-parser alone supports fake proof, provenance/exclusions and stale/duplicate acceptance denial. Separate reference proof adds scratch-state checks and CR-A08 | Synthetic trusted inspection attestations and review gates tested; no actual check executor or human acceptance implementation |
+ | DD-E08 domain policy | §§2,4; AC04, AC11 | I0/I6 reference target (I4 verifier reused): external pinned profile owns CR-A01–08, identity and validation rules; no domain logic in DryDock | Reference contract defined; fixture/schema/checks unavailable |
++| DD-E09 bounded I2 correctness | §§3–4; AC06/07/09; B3–B7 | Preserve intent ordering, mandatory attempts, overrun barriers, exactly-once usage and bound inspection evidence; unknown usage permits read-only review but no spending/resume/acceptance | [Permanent regression trace](i2-correctness-remediation.md#requirement-to-test-trace); [local observations](evidence/i2-remediation-001/README.md); independent verification outstanding, no I2 acceptance |
+ | Commercial measurements | §5 metrics | I2 onward captures raw samples; I6 comparison protocol freezes equivalent manual baseline and reports failures/unknowns | No comparative measurements or savings evidence |
+ 
+ ## Existing release gates remain required
+@@ -50,10 +54,26 @@ Python timeout-parser may cover EF01, never EF02/EF03 by implication.
+ | Package / rule | Requirement and proof mapping |
+ | --- | --- |
+ | [I1 proposal](work-package-i1.md), #3 with #1/#2 history | AC05/06/08 runtime boundary evidence; contributes orphan cleanup evidence to AC07, not complete lifecycle proof |
+-| [I2 proposal](work-package-i2.md), part of #4 | DD-E01/02/04/05; DD-E06 generic outcome/budget substrate only; tests B1–B9. No provider scheduling implementation. |
++| [I2 work package](work-package-i2.md), part of #4 | DD-E01/02/04/05/09; DD-E06 generic outcome/budget substrate only; B1–B9 remain review criteria, not accepted gates. No provider scheduling implementation. |
+ | Separate authorization boundaries | DD-E04: isolated I2 development may precede I1 after authorization; worker execution requires I1; providers and production require separate grants |
+ | CR-A03/04 accepted semantics | DD-E05/08: separate duplicate occurrences, idempotent reimport, all-or-nothing invalid batch with all invalid ordinals in deterministic order; external schema/bytes/checks still pending |
+ | Unresolved transfer incident | #1 history, DD-E01/04/05; preserved uncertainty and unique destination/ownership checks in I1, not a new claim of resolution |
+ 
+ See [issue mappings](roadmap.md#existing-issue-mapping-and-unresolved-evidence).
+ Current issue status is unknown; historical observations are not refreshed here.
++
++## Candidate evidence boundary
++
++The remediation tests observed on Go 1.24.5 darwin/arm64 passed; the original
++focused reproductions demonstrate failures on `e44f9bd`, not failures on the
++remediated working tree. Antigravity must independently verify the current
++[candidate inventory/manifest](evidence/i2-review-preparation-001/README.md).
++This documentation reconciliation reruns no tests. The original test manifest and
++findings remain immutable even though documentation hashes have changed.
++
++The [schema compatibility decision](decisions.md#i2-schema-compatibility--owner-decision-pending)
++is unresolved: v2 rejects v1 without migration. No explicit v1-to-v2 migration
++obligation was located; conditional backup/restore requirements are retained.
++Other previously identified ownership/admission and acceptance-coverage gaps are
++not closed by this five-defect remediation. See [HANDOFF](HANDOFF.md) for review
++scope and the required disposition rather than inferring full B1–B9 acceptance.
+diff --git a/docs/requirements-2026-12-08.md b/docs/requirements-2026-12-08.md
+index 429021e..75ef3c9 100644
+--- a/docs/requirements-2026-12-08.md
++++ b/docs/requirements-2026-12-08.md
+@@ -1,11 +1,18 @@
+-# Commercial requirements amendment — revision 2
+-
+-Date: 2026-12-08. Source: the operator's “DryDock — Commercial Development
+-Authorization” instruction in this session, including the supplied DD-E01–DD-E08
+-addendum. The separate development log was not retrieved. This document records
+-authorized product requirements; the operator subsequently authorized verification
+-and local commit of this documentation baseline. It does not authorize implementation,
+-campaigns, provider calls or publication.
++# Commercial requirements amendment — revision 3
++
++Baseline date: 2026-12-08. Source: the operator's “DryDock — Commercial Development
++Authorization” instruction in the December 8 session, including the supplied
++DD-E01–DD-E08 addendum. The separate development log was not retrieved. The
++subsequent baseline closeout authorized documentation verification and one local
++commit only. This document records product requirements; execution permissions
++remain scoped to the operator's applicable instructions, not inferred from a
++requirement or historical grant.
++
++Revision 3 clarification (2026-12-13): the operator authorized bounded I2
++correctness remediation and local verification on the existing feature branch.
++No workers, campaigns, commit, push, merge or tag are authorized. Earlier
++session-specific authorization statements below describe the December 8 baseline.
++I2 remains unaccepted; the new normative clarification is DD-E09 below.
+ 
+ ## Authority and milestone
+ 
+@@ -31,13 +38,15 @@ remain outstanding until separately demonstrated.
+ 
+ ## Development dependency amendment — independent review remediation
+ 
+-Source: the operator's subsequent independent-review remediation instruction.
+-This revision supersedes the qualification-before-I2-development dependency only.
+-M0 remains UNQUALIFIED; M1 remains NOT STARTED until explicitly authorized.
++Historical source: the operator's December 8 independent-review remediation
++instruction. Revision 2 superseded the qualification-before-I2-development
++dependency only. At that baseline M1 had not started. Isolated I2 remediation was
++subsequently authorized as recorded above; current scope/status live in
++[HANDOFF](HANDOFF.md). M0 remains UNQUALIFIED and I2 remains UNACCEPTED.
+ 
+ | Authorization boundary | Rule |
+ | --- | --- |
+-| Develop/test isolated I2 control plane | May be authorized before I1 completes: contract admission, SQLite, transactions, immutable operation records, budgets and deterministic recovery tests on disposable local state. This session does not grant that execution authorization. |
++| Develop/test isolated I2 control plane | May be authorized before I1 completes: contract admission, SQLite, transactions, immutable operation records, budgets and deterministic recovery tests on disposable local state. The December 8 baseline did not grant development authorization; later bounded I2 authorization does not grant worker execution. |
+ | Execute engineering workers | Requires explicit task/execution authorization and a qualified exact runtime/image/profile; no worker, including the bounded fake, may run in an unqualified runtime. Trusted control-plane unit tests are not engineering workers. |
+ | Contact live providers | Separate adapter/data/budget authorization; no subscription implies automation access. Not part of I2 or M1. |
+ | Mutate production | Separate explicit effect authorization and applicable safety proof; excluded from CM1 and these packages. |
+@@ -152,6 +161,42 @@ conductor, recording and release identities. Missing identities are not inferred
+ recordings are not automatically split. DryDock contains no classical-music
+ business logic. Start with protected external checks, not a plugin framework.
+ 
++### DD-E09 — I2 correctness and unknown resource settlements
++
++Source: the operator's “I2 — Bounded Correctness Remediation” instruction,
++2026-12-13. This clarification resolves the independent review's settlement
++readiness ambiguity without changing the original PRD bytes.
++
++- A completion is bound to its intent's authoritative task version. An older
++  intent cannot overwrite newer task state or checkpoints, even when its caller
++  supplies the current version. Late evidence may be recorded without advancing
++  or replacing newer decisions.
++- Attempt consumption and eligibility are independent of caller-supplied resource
++  settlement amounts. A started attempt counts against the authorized attempt
++  limit, including zero-cost, interrupted and failed attempts; changing worker,
++  revision or reopening storage cannot reset the count.
++- A confirmed budget overrun prevents subsequent resource reservations and
++  resource-consuming execution across the whole task, including other resources.
++  Cleanup, reconciliation, late completion and explicit resume cannot erase it.
++- Reconciliation and completion refer to the same operation/resource consumption.
++  Record that consumption once; conflicting amounts must fail closed rather than
++  silently add another charge or overwrite the established observation.
++- Review readiness requires successful inspection evidence bound to the correct
++  operation, candidate, task and revision, with the frozen verification profile
++  and passing required checks plus scope/policy result. An unrelated completion
++  or verified artifact cannot stand in for this evidence.
++- Unknown resource settlements may permit read-only inspection of recorded
++  evidence and human review. They must prevent additional resource reservations,
++  resumption of resource-consuming execution, and final candidate acceptance.
++  Keep unknown amounts, held capacity, provenance and unresolved findings visible;
++  never reinterpret unknown as zero. Read-only review does not authorize running
++  new checks, workers or tools. Unknown inspection outcomes remain inconclusive
++  and cannot satisfy passing-check requirements.
++
++I2 has no final acceptance transition or worker dispatch path. Its trusted
++synthetic inspection attestations prove binding/storage behavior only; independent
++candidate materialization and check execution remain later inspector work.
++
+ ## Explicit reconciliation
+ 
+ | Existing requirement/decision | December resolution |
+diff --git a/docs/roadmap.md b/docs/roadmap.md
+index 5b77fb9..5303d76 100644
+--- a/docs/roadmap.md
++++ b/docs/roadmap.md
+@@ -1,6 +1,6 @@
+ # Commercial milestone and implementation increments
+ 
+-Revision 2026-12-08. Authority: [December amendment](requirements-2026-12-08.md),
++Requirements sequence: 2026-12-08; status reconciled 2026-12-13. Authority: [December amendment](requirements-2026-12-08.md),
+ [PRD](DryDock_PRD_v0.1.1.docx) and [decisions](decisions.md).
+ This replaces November's sequencing recommendation, not its historical evidence.
+ GitHub Issues remain the actionable backlog; no issues or remote states were
+@@ -9,34 +9,41 @@ changed or freshly verified. The previous review recorded #1/#2 closed and
+ 
+ ## Current boundary
+ 
+-M0 runtime UNQUALIFIED; M1 NOT STARTED. Source at baseline `3b11ac0` provides
+-prerequisite reporting and experimental probes, no task loop or SQLite dependency.
++M0 runtime UNQUALIFIED; the isolated I2 remediation candidate is implemented but
++UNACCEPTED, awaiting independent verification. Contract/controller/SQLite APIs and
++synthetic tests exist; the CLI still reports prerequisites and no task dispatch
++or independent check executor exists. [HANDOFF](HANDOFF.md) identifies the exact
++uncommitted candidate and current scope.
+ CM1 means one bounded serial task accepted, delegated, persisted, independently
+ verified and presented for human approval. Fake-worker proof precedes one qualified
+ live-worker reference demonstration. Neither is full v0.1 release proof.
+ 
+-Documentation baseline closeout and a local commit are authorized; no push. Each implementation,
+-qualification campaign and live integration requires its own scoped authorization.
++The current phase is documentation reconciliation and independent review
++preparation only. The earlier local-commit grant was session-specific; no current
++commit/push/merge/tag is authorized. Each implementation, qualification campaign
++and live integration requires its own scoped authorization.
+ No automatic transition between increments grants execution or publication rights.
+ 
+ ## Narrow increments and acceptance
+ 
+ | ID | Scope and dependencies | Observable acceptance criteria | Relative complexity |
+ | --- | --- | --- | --- |
+-| I0 requirements and fixture contract | Current documentation; preserve timeout-parser target and add reference target now | DD-E01–08 traced; conflicts explicit; CR-A01–08 and missing admission fields documented; owner reviews concrete fixture/schema choices | Small documentation task; executable fixture still missing |
++| I0 requirements and fixture contract | Current documentation; preserve timeout-parser target and add reference target now | DD-E01–09 traced; conflicts explicit; CR-A01–08 and missing admission fields documented; owner reviews concrete fixture/schema choices | Small documentation task; executable fixture still missing |
+ | I1 runtime qualification | Next executable work is a separately authorized new M0 campaign; first select exact Linux host/image/profile and finite limits | All required boundaries in runtime-qualification pass for the identified configuration; stop on FAIL/INCONCLUSIVE, collect cleanup and manifest; no task dispatch on incomplete proof | Medium–high environmental uncertainty |
+-| I2 persistent contract/ledger | Isolated development may precede I1 after explicit I2/M1 authorization; database/sql + modernc.org/sqlite; no workers/providers | Reject invalid contracts; freeze hashes; atomically persist state, intent, completion, budgets and verification reserve; fault injection proves committed IDs never replay, unknown outcomes block, restart preserves completed decisions and unresolved findings | Medium–high |
++| I2 persistent contract/ledger | Candidate and bounded remediation exist, unaccepted; independent review pending. Isolated development may precede I1 under scoped authorization; no workers/providers | Reject invalid contracts; freeze hashes; atomically persist state, intent, completion, budgets and verification reserve; fault injection proves committed IDs never replay, unknown outcomes block, restart preserves completed decisions and unresolved findings | Medium–high |
+ | I3 bounded fake-worker execution | I1 qualification + I2; one active task, protected baseline and qualified sandbox, argv broker | Protocol/lease validation; authorized tool/path/network limits; deterministic known candidates; client disconnect survives; cancellation barrier and entire tree stop within ten seconds; late events ignored; cleanup precedes explicit resume | High |
+ | I4 independent verification/capsules | I3; protected external Python timeout-parser profile is sufficient; reference profile separate | Fresh exact-candidate timeout-parser inspection; bad/scope-changing candidates denied; timeout/missing evidence inconclusive; change each validity input to invalidate dependent evidence; capsules retain unresolved gates; reference CR-A01–08/scratch rollback apply when the separate reference target runs | High |
+ | I5 CLI human review | I4 timeout-parser fake proof is sufficient; bring minimal acceptance recording forward from M4 | Packet shows provenance, inclusion/exclusion and ambiguity; explicit actor-bound decision references contract/candidate/manifest; stale or duplicate acceptance rejected; acceptance performs no external effects | Medium |
+ | I6 one live worker/reference proof | I5 plus explicit live integration authorization; resolve deferred M0 provider prerequisites; Ollama on Reactor remains first choice | Same frozen contract and protected tests pass with real delegated work; record failures and usage provenance; bounded unavailable/malformed/cancel cases; applicable provider cooldown/backoff and negative-cache behavior; raw commercial metrics plus equivalent manual-baseline protocol | Medium–high, adapter suitability unknown |
+ | I7 resource-aware selection/additional adapters | Proven need for another worker, explicit provider/data/spend authorization | Deterministic scripts/local/frontier eligibility; durable cooldown/backoff, request and spend reservations, typed outcomes, negative-cache expiry/invalidation; worker changes cannot reset limits or weaken checks | Scope depends on observed need |
+ 
+-I1 and I2 are independently authorizable work packages; neither is authorized now.
+-[I1](work-package-i1.md) proposes the bounded synthetic qualification campaign.
+-[I2](work-package-i2.md) proposes isolated control-plane implementation and tests,
+-which can run before I1 completes after explicit I2/M1 authorization. I2 tests do
+-not qualify a runtime or launch engineering workers. I3 requires both results.
++I1 and I2 are independently authorizable work packages.
++[I1](work-package-i1.md) remains a proposed, separately authorized qualification
++campaign. [I2](work-package-i2.md) has an unaccepted implementation/remediation
++candidate with local test observations. The current phase prepares independent
++review, not more implementation. Isolated I2 tests do not qualify a runtime or
++launch engineering workers. I3 requires both qualified I1 execution and accepted
++I2 control-plane proof, plus its own scoped execution authorization.
+ Prepare protected fixtures during separately authorized development. Python
+ timeout-parser alone is sufficient for I4/I5 fake proof; ClassicalRemediate's
+ schema/bytes/checks remain separately reviewed reference work.
+diff --git a/docs/runtime-qualification.md b/docs/runtime-qualification.md
+index b4eed73..17d7514 100644
+--- a/docs/runtime-qualification.md
++++ b/docs/runtime-qualification.md
+@@ -3,7 +3,9 @@
+ Status: campaign m0-004 installed/configured the approved rootless user service
+ and ran synthetic probes. It stopped as INCONCLUSIVE on an output-flood stop
+ command timeout. No runtime/profile is qualified. Cleanup found no remaining
+-campaign containers or Docker job cgroups; the approved daemon remains running.
++campaign containers or Docker job cgroups; the approved daemon was retained at
++that recorded cleanup. No current daemon/host state was queried during I2
++housekeeping.
+ See [the specimen and evidence limits](evidence/m0-004/README.md).
+ Earlier campaigns remain unchanged.
+ 
+@@ -43,9 +45,11 @@ Under the [review remediation amendment](requirements-2026-12-08.md), isolated I
+ control-plane development/tests may be authorized before qualification completes.
+ That changes no worker execution gate: no engineering worker, including a bounded
+ fake, may execute in an unqualified runtime. Live-provider contact and production
+-effects require separate grants. M0 remains UNQUALIFIED and M1 NOT STARTED until
+-explicit authorization. The closeout task authorizes documentation and a local
+-commit only; no campaign or implementation.
++effects require separate grants. M0 remains UNQUALIFIED. Isolated I2 remediation
++now exists but is UNACCEPTED; its macOS unit-test results do not qualify the Linux
++runtime. [HANDOFF](HANDOFF.md) records current authorization; older closeout/commit
++permissions are not standing authority. This documentation phase runs no campaign,
++worker, migration or implementation iteration.
+ 
+ The [I1 campaign proposal](work-package-i1.md) specifies proposed limits and proof
+ thresholds with unresolved prelaunch pins; the [I2 proposal](work-package-i2.md)
+diff --git a/docs/work-package-i2.md b/docs/work-package-i2.md
+index a8a5ec7..362c3ea 100644
+--- a/docs/work-package-i2.md
++++ b/docs/work-package-i2.md
+@@ -1,11 +1,18 @@
+ # Work package B — isolated I2 control plane proposal, revision 1
+ 
+-Status: planning only; explicit I2/M1 implementation authorization still required.
+-M0 UNQUALIFIED; M1 NOT STARTED. Unlike worker execution, isolated development and
+-trusted control-plane tests may be authorized before I1 completes. This package
+-has no dependency on a running Docker daemon, remote host, live provider, audio,
+-ClassicalRemediate schema or completed I1 campaign. It executes no engineering
+-worker, including fake workers; deterministic test doubles only return data.
++Status updated 2026-12-13: this work package retains the I2 scope and B1–B9
++review criteria. An isolated implementation and bounded correctness remediation
++now exist, but **I2 is UNACCEPTED** and independent verification is outstanding.
++[HANDOFF](HANDOFF.md) identifies the current candidate and authorization;
++[DD-E09](requirements-2026-12-08.md#dd-e09--i2-correctness-and-unknown-resource-settlements)
++clarifies the five correctness rules and unknown-settlement boundary. Broader M1
++work is not authorized by this document. M0 remains UNQUALIFIED.
++
++This package has no dependency on a running Docker daemon, remote host, live
++provider, audio, ClassicalRemediate schema or completed I1 campaign. It executes
++no engineering worker, including fake workers; deterministic test doubles only
++return data. Implementation descriptions below remain requirements where not
++supported by the [remediation trace](i2-correctness-remediation.md).
+ 
+ Authority: [development amendment](requirements-2026-12-08.md#development-dependency-amendment--independent-review-remediation).
+ Traceability: DD-E01/02/04/05; DD-E06 generic outcome/budget substrate only;
+@@ -13,12 +20,13 @@ PRD §§2–4 and eventual AC06/07/09. I2 alone satisfies no full runtime releas
+ 
+ ## Scope and dependencies
+ 
+-Proposed file ownership: `internal/contract/` validation/digest logic,
++Package boundaries: `internal/contract/` validation/digest logic,
+ `internal/storage/` SQLite schema/migrations/transactions, and
+ `internal/controller/` serial transition/recovery logic with associated tests.
+-Create only packages implementing exercised behavior. `go.mod`/new `go.sum` may
+-add one pinned compatible `modernc.org/sqlite` version and required transitive
+-modules after authorization/review. Version is not selected or installed now.
++Create only packages implementing exercised behavior. The candidate's `go.mod`
++pins `modernc.org/sqlite v1.38.2` with transitive versions in `go.mod`/`go.sum`.
++This records the existing dependency; no installation or dependency change is
++authorized by documentation reconciliation.
+ Use database/sql and Go 1.24-compatible APIs; no ORM, service bus or provider SDK.
+ 
+ Tests call internal APIs; leave `cmd/drydock`, `internal/sandbox`, `tools/m0probe`,
+@@ -75,9 +83,9 @@ not zero by default. Domain identity or catalog schema fields never enter this A
+ - Worker identity change cannot erase history, spent budgets or attempt counts.
+   No transition to ACCEPTED is supplied by I2; digest-bound review arrives in I5.
+ 
+-Proposed tables: contract_revisions, tasks, attempts, operation_intents,
++Implemented candidate tables: contract_revisions, tasks, attempts, operation_intents,
+ operation_completions, events, budget_accounts/reservations, findings and artifact_refs.
+-These are a reviewable logical model, not a frozen public schema. Store small
++These remain an unaccepted internal schema, not a frozen public API. Store small
+ bounded ledger records in SQLite; capsule formatting and general artifact storage
+ remain I4. References must carry digests/status; an unverified reference cannot
+ establish a candidate verdict.
+@@ -127,6 +135,9 @@ explicit and block progress. No unproven cross-system atomicity claims.
+ | B8 persistence failures | Locked DB returns within bounded timeout, transaction error/disk-full injection rolls back, unsupported schema/settings fail closed; integrity and foreign-key checks pass after recovery. Tests describe process-crash limits, not power-loss proof. |
+ | B9 neutrality/history | Python timeout-parser-shaped synthetic contract validates generically; arbitrary second domain profile works without domain fields; findings, decisions, checkpoints, usage provenance and lineage survive restart. |
+ 
++The table states criteria, not acceptance results. See the detailed
++[DD-E09 regression mapping](i2-correctness-remediation.md#requirement-to-test-trace)
++and [portable verification instructions](development.md#i2-independent-verification).
+ Run relevant Go tests/vet with disposable local state after authorization; no
+ qualification campaign, providers or dependency installation is performed now.
+ Tests must not infer qualified worker execution from passing database assertions.
+@@ -153,6 +164,12 @@ stop and review the scope overlap rather than duplicating schemas. Use separate
+ checkouts for future parallel work; this plan creates none. Reconcile exact image/
+ profile binding and cancellation timestamps at I3 before any execution.
+ 
+-Blockers: explicit I2/M1 authorization, dependency version/pin review, acceptance
+-of the proposed ledger schema/API boundaries and budget units. I1 completion,
+-provider credentials and ClassicalRemediate fixture bytes are not I2 blockers.
++Outstanding: independent verification of the remediated candidate, owner review
++of schema/API boundaries and budget semantics, the
++[v1 compatibility decision](decisions.md#i2-schema-compatibility--owner-decision-pending),
++and disposition of other review gaps. The current candidate uses v2 and rejects
++v1; no migration was implemented or performed. The conditional backup/restore
++requirements above do not themselves establish a v1-to-v2 migration obligation.
++I1 completion, provider credentials and ClassicalRemediate fixture bytes are not
++prerequisites for isolated I2 unit verification. Integration/acceptance and later
++worker execution remain separate gates.
+diff --git a/internal/controller/controller.go b/internal/controller/controller.go
+index 6a2823b..cd94c1a 100644
+--- a/internal/controller/controller.go
++++ b/internal/controller/controller.go
+@@ -96,8 +96,10 @@ func (c *Controller) AdmitContractJSON(ctx context.Context, rawJSON []byte, even
+ // CommitSeededIntent records a trusted control-plane intent, transition and
+ // atomic multi-resource budget reservation. It executes no engineering worker.
+ func (c *Controller) CommitSeededIntent(ctx context.Context, req storage.IntentRequest) (storage.TaskRecord, error) {
+-	if err := validateIntentTransition(req.ExpectedState, req.NextState); err != nil {
+-		return storage.TaskRecord{}, err
++	if !(req.OperationType == "review_evidence" && req.ExpectedState == storage.TaskStateBlocked && req.NextState == storage.TaskStateInspecting) {
++		if err := validateIntentTransition(req.ExpectedState, req.NextState); err != nil {
++			return storage.TaskRecord{}, err
++		}
+ 	}
+ 	if req.Now.IsZero() {
+ 		req.Now = c.now()
+@@ -117,16 +119,14 @@ func (c *Controller) CommitSeededCompletion(ctx context.Context, req storage.Com
+ 		}
+ 	}
+ 
+-	if req.NextState == storage.TaskStateAwaitingReview {
+-		if err := c.verifyCandidateGate(ctx, req.TaskID, req.ContractRevision, req.OutcomeClass); err != nil {
+-			return storage.CompletionResult{}, err
+-		}
+-	}
+-
+ 	if req.Now.IsZero() {
+ 		req.Now = c.now()
+ 	}
+-	return c.store.CommitCompletion(ctx, req)
++	result, err := c.store.CommitCompletion(ctx, req)
++	if req.NextState == storage.TaskStateAwaitingReview && err != nil {
++		return result, errors.Join(ErrUnverifiedCandidate, err)
++	}
++	return result, err
+ }
+ 
+ // EvaluateDispatchGate inspects all execution gates for taskID. In I2,
+@@ -153,7 +153,7 @@ func (c *Controller) EvaluateDispatchGate(ctx context.Context, taskID string) (G
+ 	for _, f := range findings {
+ 		if !f.Resolved && (f.Kind == storage.FindingCleanupObligation ||
+ 			f.Kind == storage.FindingBudgetOverrun ||
+-			f.Kind == storage.FindingAmbiguity ||
++			f.Kind == storage.FindingAmbiguity || f.Kind == storage.FindingUsageUnknown ||
+ 			f.Kind == storage.FindingUnresolvedGate) {
+ 			status.BlockingReasons = append(status.BlockingReasons, "unresolved_finding:"+f.Kind)
+ 		}
+@@ -170,55 +170,6 @@ func (c *Controller) EvaluateDispatchGate(ctx context.Context, taskID string) (G
+ 	return status, nil
+ }
+ 
+-func (c *Controller) verifyCandidateGate(ctx context.Context, taskID string, rev int64, outcomeClass string) error {
+-	if outcomeClass != storage.OutcomeSucceeded {
+-		return fmt.Errorf("%w: outcome_class=%s", ErrUnverifiedCandidate, outcomeClass)
+-	}
+-	task, err := c.store.GetTask(ctx, taskID)
+-	if err != nil {
+-		return err
+-	}
+-	if task.CurrentRevision != rev {
+-		return fmt.Errorf("%w: got rev %d want %d", storage.ErrStaleRevision, rev, task.CurrentRevision)
+-	}
+-	if task.CleanupRequired {
+-		return fmt.Errorf("%w: cleanup required", storage.ErrGateBlocked)
+-	}
+-
+-	findings, err := c.store.ListFindings(ctx, taskID)
+-	if err != nil {
+-		return err
+-	}
+-	for _, f := range findings {
+-		if !f.Resolved && (f.Kind == storage.FindingCleanupObligation ||
+-			f.Kind == storage.FindingBudgetOverrun ||
+-			f.Kind == storage.FindingUnresolvedGate) {
+-			return fmt.Errorf("%w: unresolved finding %s (%s)", storage.ErrGateBlocked, f.FindingID, f.Kind)
+-		}
+-	}
+-
+-	artifacts, err := c.store.ListArtifacts(ctx, taskID)
+-	if err != nil {
+-		return err
+-	}
+-	verifiedCount := 0
+-	for _, a := range artifacts {
+-		if a.ContractRevision != rev {
+-			continue
+-		}
+-		if a.VerificationStatus == storage.ArtifactInvalid || a.VerificationStatus == storage.ArtifactUnverified {
+-			return fmt.Errorf("%w: artifact %s has status %s", ErrUnverifiedCandidate, a.ArtifactID, a.VerificationStatus)
+-		}
+-		if a.VerificationStatus == storage.ArtifactVerified {
+-			verifiedCount++
+-		}
+-	}
+-	if verifiedCount == 0 {
+-		return fmt.Errorf("%w: no verified artifacts for revision %d", ErrUnverifiedCandidate, rev)
+-	}
+-	return nil
+-}
+-
+ func validateIntentTransition(from, to string) error {
+ 	if to == "ACCEPTED" {
+ 		return ErrAcceptanceUnavailable
+diff --git a/internal/storage/open.go b/internal/storage/open.go
+index a9ac11f..c67c419 100644
+--- a/internal/storage/open.go
++++ b/internal/storage/open.go
+@@ -220,7 +220,7 @@ func (s *Store) ensureSchema(ctx context.Context) (int, error) {
+ 			return 0, err
+ 		}
+ 		defer conn.Close()
+-		return verifyExistingSchemaV1(ctx, conn)
++		return verifyExistingSchemaV2(ctx, conn)
+ 	}
+ 
+ 	var version int
+@@ -242,20 +242,20 @@ func (s *Store) ensureSchema(ctx context.Context) (int, error) {
+ 			if tableCount > 0 {
+ 				return errors.New("unrecognized database schema without schema_migrations table")
+ 			}
+-			if _, err := conn.ExecContext(ctx, schemaV1SQL); err != nil {
+-				return fmt.Errorf("apply schema v1: %w", err)
++			if _, err := conn.ExecContext(ctx, schemaV2SQL); err != nil {
++				return fmt.Errorf("apply schema v2: %w", err)
+ 			}
+ 			if _, err := conn.ExecContext(ctx,
+ 				`INSERT INTO schema_migrations (version, applied_at) VALUES (?, ?)`,
+ 				CurrentSchemaVersion, time.Now().UTC().Format(time.RFC3339Nano),
+ 			); err != nil {
+-				return fmt.Errorf("record schema v1: %w", err)
++				return fmt.Errorf("record schema v2: %w", err)
+ 			}
+ 			version = CurrentSchemaVersion
+ 			return nil
+ 		}
+ 
+-		ver, err := verifyExistingSchemaV1(ctx, conn)
++		ver, err := verifyExistingSchemaV2(ctx, conn)
+ 		if err != nil {
+ 			return err
+ 		}
+@@ -265,10 +265,10 @@ func (s *Store) ensureSchema(ctx context.Context) (int, error) {
+ 	return version, err
+ }
+ 
+-// verifyExistingSchemaV1 verifies both the recorded schema_migrations version
++// verifyExistingSchemaV2 verifies both the recorded schema_migrations version
+ // AND the actual presence of all required tables, constraints/indexes, and
+ // immutability triggers. Fails closed on incomplete or tampered schemas.
+-func verifyExistingSchemaV1(ctx context.Context, conn *sql.Conn) (int, error) {
++func verifyExistingSchemaV2(ctx context.Context, conn *sql.Conn) (int, error) {
+ 	var hasMigrations int
+ 	if err := conn.QueryRowContext(ctx,
+ 		`SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = 'schema_migrations'`,
+@@ -287,7 +287,7 @@ func verifyExistingSchemaV1(ctx context.Context, conn *sql.Conn) (int, error) {
+ 		return 0, fmt.Errorf("unsupported schema version %v (supported: %d)", maxVer.Int64, CurrentSchemaVersion)
+ 	}
+ 
+-	for _, tbl := range requiredTablesV1 {
++	for _, tbl := range requiredTablesV2 {
+ 		var cnt int
+ 		if err := conn.QueryRowContext(ctx,
+ 			`SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = ?`, tbl,
+@@ -295,10 +295,10 @@ func verifyExistingSchemaV1(ctx context.Context, conn *sql.Conn) (int, error) {
+ 			return 0, fmt.Errorf("verify table %s: %w", tbl, err)
+ 		}
+ 		if cnt != 1 {
+-			return 0, fmt.Errorf("incomplete schema v1: missing required table %q", tbl)
++			return 0, fmt.Errorf("incomplete schema v2: missing required table %q", tbl)
+ 		}
+ 	}
+-	for _, idx := range requiredIndexesV1 {
++	for _, idx := range requiredIndexesV2 {
+ 		var cnt int
+ 		if err := conn.QueryRowContext(ctx,
+ 			`SELECT COUNT(*) FROM sqlite_master WHERE type = 'index' AND name = ?`, idx,
+@@ -306,10 +306,10 @@ func verifyExistingSchemaV1(ctx context.Context, conn *sql.Conn) (int, error) {
+ 			return 0, fmt.Errorf("verify index %s: %w", idx, err)
+ 		}
+ 		if cnt != 1 {
+-			return 0, fmt.Errorf("incomplete schema v1: missing required index %q", idx)
++			return 0, fmt.Errorf("incomplete schema v2: missing required index %q", idx)
+ 		}
+ 	}
+-	for _, trg := range requiredTriggersV1 {
++	for _, trg := range requiredTriggersV2 {
+ 		var cnt int
+ 		if err := conn.QueryRowContext(ctx,
+ 			`SELECT COUNT(*) FROM sqlite_master WHERE type = 'trigger' AND name = ?`, trg,
+@@ -317,7 +317,7 @@ func verifyExistingSchemaV1(ctx context.Context, conn *sql.Conn) (int, error) {
+ 			return 0, fmt.Errorf("verify trigger %s: %w", trg, err)
+ 		}
+ 		if cnt != 1 {
+-			return 0, fmt.Errorf("incomplete schema v1: missing required immutability trigger %q", trg)
++			return 0, fmt.Errorf("incomplete schema v2: missing required immutability trigger %q", trg)
+ 		}
+ 	}
+ 	return CurrentSchemaVersion, nil
+diff --git a/internal/storage/schema.go b/internal/storage/schema.go
+index e561d02..88b2f19 100644
+--- a/internal/storage/schema.go
++++ b/internal/storage/schema.go
+@@ -4,9 +4,9 @@
+ package storage
+ 
+ // CurrentSchemaVersion is the only supported schema version in I2.
+-const CurrentSchemaVersion = 1
++const CurrentSchemaVersion = 2
+ 
+-var requiredTablesV1 = []string{
++var requiredTablesV2 = []string{
+ 	"schema_migrations",
+ 	"contract_revisions",
+ 	"tasks",
+@@ -20,11 +20,11 @@ var requiredTablesV1 = []string{
+ 	"artifact_refs",
+ }
+ 
+-var requiredIndexesV1 = []string{
++var requiredIndexesV2 = []string{
+ 	"idx_attempts_one_active",
+ }
+ 
+-var requiredTriggersV1 = []string{
++var requiredTriggersV2 = []string{
+ 	"trg_contract_revisions_no_update",
+ 	"trg_contract_revisions_no_delete",
+ 	"trg_operation_intents_no_update",
+@@ -35,7 +35,7 @@ var requiredTriggersV1 = []string{
+ 	"trg_events_no_delete",
+ }
+ 
+-const schemaV1SQL = `
++const schemaV2SQL = `
+ CREATE TABLE schema_migrations (
+ 	version    INTEGER PRIMARY KEY,
+ 	applied_at TEXT NOT NULL
+@@ -124,6 +124,8 @@ CREATE TABLE operation_intents (
+ 	attempt_id        TEXT,
+ 	owner_session_id  TEXT    NOT NULL DEFAULT '',
+ 	operation_type    TEXT    NOT NULL,
++	state_version     INTEGER NOT NULL CHECK (state_version >= 2),
++	candidate_digest  TEXT NOT NULL DEFAULT '',
+ 	payload_digest    TEXT    NOT NULL,
+ 	policy_revision   TEXT    NOT NULL,
+ 	tool_ref          TEXT    NOT NULL,
+@@ -157,6 +159,7 @@ CREATE TABLE operation_completions (
+ 	result_digest      TEXT    NOT NULL,
+ 	usage_json         TEXT    NOT NULL,
+ 	settlements_digest TEXT    NOT NULL DEFAULT '',
++	inspection_json    TEXT    NOT NULL DEFAULT 'null',
+ 	completed_at       TEXT    NOT NULL,
+ 	FOREIGN KEY (operation_id, task_id, contract_revision)
+ 		REFERENCES operation_intents(operation_id, task_id, contract_revision)
+@@ -241,7 +244,7 @@ CREATE TABLE findings (
+ 	attempt_id        TEXT,
+ 	kind              TEXT    NOT NULL CHECK (kind IN (
+ 		'UNRESOLVED_GATE', 'DECISION', 'AMBIGUITY',
+-		'CLEANUP_OBLIGATION', 'BUDGET_OVERRUN', 'POLICY_DENIAL'
++		'CLEANUP_OBLIGATION', 'BUDGET_OVERRUN', 'POLICY_DENIAL', 'USAGE_UNKNOWN'
+ 	)),
+ 	resolved          INTEGER NOT NULL DEFAULT 0 CHECK (resolved IN (0, 1)),
+ 	detail_json       TEXT    NOT NULL,
+diff --git a/internal/storage/store.go b/internal/storage/store.go
+index b1e6e3f..6c3ceed 100644
+--- a/internal/storage/store.go
++++ b/internal/storage/store.go
+@@ -85,6 +85,7 @@ const (
+ 	FindingUnresolvedGate    = "UNRESOLVED_GATE"
+ 	FindingDecision          = "DECISION"
+ 	FindingAmbiguity         = "AMBIGUITY"
++	FindingUsageUnknown      = "USAGE_UNKNOWN"
+ 	FindingCleanupObligation = "CLEANUP_OBLIGATION"
+ 	FindingBudgetOverrun     = "BUDGET_OVERRUN"
+ 	FindingPolicyDenial      = "POLICY_DENIAL"
+@@ -224,6 +225,7 @@ type EventRecord struct {
+ }
+ 
+ type OperationCompletionRecord struct {
++	InspectionJSON   string
+ 	OperationID      string
+ 	TaskID           string
+ 	ContractRevision int64
+@@ -252,7 +254,22 @@ type ReservationRequest struct {
+ 	Amount        int64
+ }
+ 
++// InspectionEvidence is a trusted inspector attestation, not worker testimony.
++// I2 persists synthetic attestations; it does not run or implement an inspector.
++// The completion envelope supplies the operation, task and revision identity.
++type InspectionEvidence struct {
++	OperationID               string
++	TaskID                    string
++	ContractRevision          int64
++	CandidateArtifactID       string
++	CandidateDigest           string
++	VerificationProfileDigest string
++	AllChecksPassed           bool
++	ScopePolicyPassed         bool
++}
++
+ type IntentRequest struct {
++	CandidateDigest      string
+ 	TaskID               string
+ 	ContractRevision     int64
+ 	ExpectedState        string
+@@ -280,6 +297,7 @@ type UsageSettlement struct {
+ }
+ 
+ type CompletionRequest struct {
++	Inspection           *InspectionEvidence
+ 	TaskID               string
+ 	ContractRevision     int64
+ 	OperationID          string
+@@ -580,6 +598,9 @@ func (s *Store) CommitIntent(ctx context.Context, req IntentRequest) (TaskRecord
+ 	seenKinds := make(map[string]struct{}, len(req.Reservations)+1)
+ 	reservations := make([]ReservationRequest, 0, len(req.Reservations)+1)
+ 	for _, r := range req.Reservations {
++		if r.ResourceKind == ResourceLocalAttempts && (req.StartAttempt == nil || r.Amount != 1) {
++			return TaskRecord{}, fmt.Errorf("%w: attempt reservations require exactly one new attempt", ErrInvalidBudgetAmount)
++		}
+ 		if r.ReservationID == "" || r.ResourceKind == "" {
+ 			return TaskRecord{}, fmt.Errorf("%w: reservation_id and resource_kind required", ErrInvalidBudgetAmount)
+ 		}
+@@ -624,13 +645,37 @@ func (s *Store) CommitIntent(ctx context.Context, req IntentRequest) (TaskRecord
+ 			return fmt.Errorf("%w: got (%s, v%d) want (%s, v%d)",
+ 				ErrStaleState, task.State, task.StateVersion, req.ExpectedState, req.ExpectedStateVersion)
+ 		}
+-		if task.CleanupRequired || task.ExecutionGate == GateBlockedCleanup ||
+-			task.ExecutionGate == GateBlockedAmbiguous || task.ExecutionGate == GateBlockedBudgetOverrun {
++		readOnlyReview := req.OperationType == "review_evidence" && req.NextState == TaskStateInspecting && req.StartAttempt == nil && req.AttemptID == "" && len(reservations) == 0
++		if req.OperationType == "review_evidence" && !readOnlyReview {
++			return fmt.Errorf("%w: evidence review cannot reserve resources or start attempts", ErrInvalidTransition)
++		}
++		overrun, err := hasBudgetOverrunConn(ctx, conn, req.TaskID)
++		if err != nil {
++			return err
++		}
++		unknown, err := hasUnknownUsageConn(ctx, conn, req.TaskID)
++		if err != nil {
++			return err
++		}
++		if overrun || task.CleanupRequired || task.ExecutionGate == GateBlockedCleanup || task.ExecutionGate == GateBlockedBudgetOverrun ||
++			((unknown || task.ExecutionGate == GateBlockedAmbiguous) && !readOnlyReview) {
+ 			return fmt.Errorf("%w: gate=%s cleanup_required=%v", ErrGateBlocked, task.ExecutionGate, task.CleanupRequired)
+ 		}
+ 
+ 		attemptID := req.AttemptID
+ 		if req.StartAttempt != nil {
++			// Attempt eligibility derives from durable attempts, never resource prices.
++			var used int64
++			if err := conn.QueryRowContext(ctx, `SELECT COUNT(*) FROM attempts WHERE task_id = ?`, req.TaskID).Scan(&used); err != nil {
++				return err
++			}
++			acct, err := getBudgetAccountConn(ctx, conn, req.TaskID, ResourceLocalAttempts)
++			if err != nil {
++				return err
++			}
++			if used >= acct.HardLimit {
++				return ErrBudgetExceeded
++			}
+ 			sa := req.StartAttempt
+ 			if sa.AttemptID == "" || sa.WorkerID == "" || sa.LeaseID == "" {
+ 				return errors.New("start_attempt requires attempt_id, worker_id and lease_id")
+@@ -694,10 +739,10 @@ func (s *Store) CommitIntent(ctx context.Context, req IntentRequest) (TaskRecord
+ 		if _, err := conn.ExecContext(ctx, `
+ 			INSERT INTO operation_intents (
+ 				operation_id, task_id, contract_revision, attempt_id, owner_session_id,
+-				operation_type, payload_digest, policy_revision, tool_ref, created_at
+-			) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
++				operation_type, payload_digest, policy_revision, tool_ref, created_at, state_version, candidate_digest
++			) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+ 			req.OperationID, req.TaskID, req.ContractRevision, attemptVal, s.ownerSessionID(),
+-			req.OperationType, req.PayloadDigest, req.PolicyRevision, req.ToolRef, ts,
++			req.OperationType, req.PayloadDigest, req.PolicyRevision, req.ToolRef, ts, task.StateVersion+1, req.CandidateDigest,
+ 		); err != nil {
+ 			return fmt.Errorf("insert operation_intent: %w", err)
+ 		}
+@@ -806,6 +851,8 @@ func (s *Store) CommitCompletion(ctx context.Context, req CompletionRequest) (Co
+ 	}
+ 	ts := formatTime(req.Now)
+ 
++	inspectionBytes, _ := json.Marshal(req.Inspection)
++	inspectionJSON := string(inspectionBytes)
+ 	settlementByKind, settlementsDigest, err := validateAndDigestSettlements(req.Settlements)
+ 	if err != nil {
+ 		return CompletionResult{}, err
+@@ -817,17 +864,17 @@ func (s *Store) CommitCompletion(ctx context.Context, req CompletionRequest) (Co
+ 		var existing OperationCompletionRecord
+ 		var existingSettleDigest string
+ 		err := conn.QueryRowContext(ctx, `
+-			SELECT operation_id, task_id, contract_revision, outcome_class, result_digest, usage_json, settlements_digest, completed_at
++			SELECT operation_id, task_id, contract_revision, outcome_class, result_digest, usage_json, settlements_digest, inspection_json, completed_at
+ 			FROM operation_completions WHERE operation_id = ?`, req.OperationID,
+ 		).Scan(&existing.OperationID, &existing.TaskID, &existing.ContractRevision,
+-			&existing.OutcomeClass, &existing.ResultDigest, &existing.UsageJSON, &existingSettleDigest, &existing.CompletedAt)
++			&existing.OutcomeClass, &existing.ResultDigest, &existing.UsageJSON, &existingSettleDigest, &existing.InspectionJSON, &existing.CompletedAt)
+ 		if err == nil {
+ 			if existing.TaskID == req.TaskID &&
+ 				existing.ContractRevision == req.ContractRevision &&
+ 				existing.OutcomeClass == req.OutcomeClass &&
+ 				existing.ResultDigest == req.ResultDigest &&
+ 				existing.UsageJSON == req.UsageJSON &&
+-				existingSettleDigest == settlementsDigest {
++				existingSettleDigest == settlementsDigest && existing.InspectionJSON == inspectionJSON {
+ 				task, err := getTaskConn(ctx, conn, req.TaskID)
+ 				if err != nil {
+ 					return err
+@@ -847,12 +894,13 @@ func (s *Store) CommitCompletion(ctx context.Context, req CompletionRequest) (Co
+ 
+ 		// 2. Verify intent exists and matches exact (task_id, contract_revision).
+ 		var intentTask, intentOpType string
+-		var intentRev int64
++		var intentRev, intentVersion int64
++		var candidateDigest string
+ 		var intentAttempt sql.NullString
+ 		if err := conn.QueryRowContext(ctx, `
+-			SELECT task_id, contract_revision, attempt_id, operation_type
++			SELECT task_id, contract_revision, attempt_id, operation_type, state_version, candidate_digest
+ 			FROM operation_intents WHERE operation_id = ?`, req.OperationID,
+-		).Scan(&intentTask, &intentRev, &intentAttempt, &intentOpType); err != nil {
++		).Scan(&intentTask, &intentRev, &intentAttempt, &intentOpType, &intentVersion, &candidateDigest); err != nil {
+ 			if errors.Is(err, sql.ErrNoRows) {
+ 				return fmt.Errorf("%w: operation_intent %q not found", ErrNotFound, req.OperationID)
+ 			}
+@@ -888,6 +936,12 @@ func (s *Store) CommitCompletion(ctx context.Context, req CompletionRequest) (Co
+ 			return fmt.Errorf("%w: got (%s, v%d) want (%s, v%d)",
+ 				ErrStaleState, task.State, task.StateVersion, req.ExpectedState, req.ExpectedStateVersion)
+ 		}
++		if task.StateVersion != intentVersion {
++			return fmt.Errorf("%w: intent version %d != task version %d (use RecordLateCompletion)", ErrStaleState, intentVersion, task.StateVersion)
++		}
++		if intentOpType == "review_evidence" && (len(req.Settlements) != 0 || req.NextState == TaskStateRunning) {
++			return fmt.Errorf("%w: evidence review is read-only", ErrInvalidTransition)
++		}
+ 		if intentAttempt.Valid {
+ 			var attState string
+ 			if err := conn.QueryRowContext(ctx, `SELECT state FROM attempts WHERE attempt_id = ?`, intentAttempt.String).Scan(&attState); err != nil {
+@@ -899,7 +953,7 @@ func (s *Store) CommitCompletion(ctx context.Context, req CompletionRequest) (Co
+ 			}
+ 		}
+ 		if req.NextState == TaskStateAwaitingReview {
+-			if err := verifyCandidateGateConn(ctx, conn, req.TaskID, req.ContractRevision, req.OutcomeClass); err != nil {
++			if err := verifyCandidateGateConn(ctx, conn, req, intentOpType, candidateDigest); err != nil {
+ 				return err
+ 			}
+ 		}
+@@ -907,9 +961,9 @@ func (s *Store) CommitCompletion(ctx context.Context, req CompletionRequest) (Co
+ 		// 3. Insert immutable operation_completion.
+ 		if _, err := conn.ExecContext(ctx, `
+ 			INSERT INTO operation_completions (
+-				operation_id, task_id, contract_revision, outcome_class, result_digest, usage_json, settlements_digest, completed_at
+-			) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+-			req.OperationID, req.TaskID, req.ContractRevision, req.OutcomeClass, req.ResultDigest, req.UsageJSON, settlementsDigest, ts,
++				operation_id, task_id, contract_revision, outcome_class, result_digest, usage_json, settlements_digest, inspection_json, completed_at
++			) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
++			req.OperationID, req.TaskID, req.ContractRevision, req.OutcomeClass, req.ResultDigest, req.UsageJSON, settlementsDigest, inspectionJSON, ts,
+ 		); err != nil {
+ 			return fmt.Errorf("insert operation_completion: %w", err)
+ 		}
+@@ -958,13 +1012,24 @@ func (s *Store) CommitCompletion(ctx context.Context, req CompletionRequest) (Co
+ 
+ 		// 6. Compute resulting task state & gate. Overruns and unknown usage
+ 		// block further spending conservatively without discarding evidence.
++		persistedOverrun, err := hasBudgetOverrunConn(ctx, conn, req.TaskID)
++		if err != nil {
++			return err
++		}
++		persistedUnknown, err := hasUnknownUsageConn(ctx, conn, req.TaskID)
++		if err != nil {
++			return err
++		}
+ 		nextState := req.NextState
+ 		nextGate := task.ExecutionGate
+-		if overrunDetected {
++		if overrunDetected || persistedOverrun {
+ 			nextState = TaskStateBlocked
+ 			nextGate = GateBlockedBudgetOverrun
+-		} else if unknownHeld && nextGate != GateBlockedBudgetOverrun && nextGate != GateBlockedCleanup {
++		} else if (unknownHeld || persistedUnknown) && nextGate != GateBlockedBudgetOverrun && nextGate != GateBlockedCleanup {
+ 			nextGate = GateBlockedAmbiguous
++			if nextState == TaskStateRunning {
++				nextState = TaskStateBlocked
++			}
+ 		}
+ 
+ 		if _, err := conn.ExecContext(ctx, `
+@@ -1013,6 +1078,7 @@ func (s *Store) CommitCompletion(ctx context.Context, req CompletionRequest) (Co
+ 				OutcomeClass:     req.OutcomeClass,
+ 				ResultDigest:     req.ResultDigest,
+ 				UsageJSON:        req.UsageJSON,
++				InspectionJSON:   inspectionJSON,
+ 				CompletedAt:      ts,
+ 			},
+ 			Task:             updatedTask,
+@@ -1039,6 +1105,8 @@ func (s *Store) RecordLateCompletion(ctx context.Context, req CompletionRequest)
+ 	}
+ 	ts := formatTime(req.Now)
+ 
++	inspectionBytes, _ := json.Marshal(req.Inspection)
++	inspectionJSON := string(inspectionBytes)
+ 	settlementByKind, settlementsDigest, err := validateAndDigestSettlements(req.Settlements)
+ 	if err != nil {
+ 		return CompletionResult{}, err
+@@ -1049,17 +1117,17 @@ func (s *Store) RecordLateCompletion(ctx context.Context, req CompletionRequest)
+ 		var existing OperationCompletionRecord
+ 		var existingSettleDigest string
+ 		err := conn.QueryRowContext(ctx, `
+-			SELECT operation_id, task_id, contract_revision, outcome_class, result_digest, usage_json, settlements_digest, completed_at
++			SELECT operation_id, task_id, contract_revision, outcome_class, result_digest, usage_json, settlements_digest, inspection_json, completed_at
+ 			FROM operation_completions WHERE operation_id = ?`, req.OperationID,
+ 		).Scan(&existing.OperationID, &existing.TaskID, &existing.ContractRevision,
+-			&existing.OutcomeClass, &existing.ResultDigest, &existing.UsageJSON, &existingSettleDigest, &existing.CompletedAt)
++			&existing.OutcomeClass, &existing.ResultDigest, &existing.UsageJSON, &existingSettleDigest, &existing.InspectionJSON, &existing.CompletedAt)
+ 		if err == nil {
+ 			if existing.TaskID == req.TaskID &&
+ 				existing.ContractRevision == req.ContractRevision &&
+ 				existing.OutcomeClass == req.OutcomeClass &&
+ 				existing.ResultDigest == req.ResultDigest &&
+ 				existing.UsageJSON == req.UsageJSON &&
+-				existingSettleDigest == settlementsDigest {
++				existingSettleDigest == settlementsDigest && existing.InspectionJSON == inspectionJSON {
+ 				task, err := getTaskConn(ctx, conn, req.TaskID)
+ 				if err != nil {
+ 					return err
+@@ -1097,9 +1165,9 @@ func (s *Store) RecordLateCompletion(ctx context.Context, req CompletionRequest)
+ 
+ 		if _, err := conn.ExecContext(ctx, `
+ 			INSERT INTO operation_completions (
+-				operation_id, task_id, contract_revision, outcome_class, result_digest, usage_json, settlements_digest, completed_at
+-			) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+-			req.OperationID, req.TaskID, req.ContractRevision, req.OutcomeClass, req.ResultDigest, req.UsageJSON, settlementsDigest, ts,
++				operation_id, task_id, contract_revision, outcome_class, result_digest, usage_json, settlements_digest, inspection_json, completed_at
++			) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
++			req.OperationID, req.TaskID, req.ContractRevision, req.OutcomeClass, req.ResultDigest, req.UsageJSON, settlementsDigest, inspectionJSON, ts,
+ 		); err != nil {
+ 			return fmt.Errorf("insert late operation_completion: %w", err)
+ 		}
+@@ -1128,6 +1196,11 @@ func (s *Store) RecordLateCompletion(ctx context.Context, req CompletionRequest)
+ 			}
+ 		}
+ 
++		if unknownHeld {
++			if _, err := conn.ExecContext(ctx, `UPDATE tasks SET execution_gate = ?, updated_at = ? WHERE task_id = ? AND execution_gate NOT IN (?, ?)`, GateBlockedAmbiguous, ts, req.TaskID, GateBlockedBudgetOverrun, GateBlockedCleanup); err != nil {
++				return err
++			}
++		}
+ 		payload, _ := json.Marshal(map[string]any{
+ 			"outcome_class":    req.OutcomeClass,
+ 			"result_digest":    req.ResultDigest,
+@@ -1161,6 +1234,7 @@ func (s *Store) RecordLateCompletion(ctx context.Context, req CompletionRequest)
+ 				OutcomeClass:     req.OutcomeClass,
+ 				ResultDigest:     req.ResultDigest,
+ 				UsageJSON:        req.UsageJSON,
++				InspectionJSON:   inspectionJSON,
+ 				CompletedAt:      ts,
+ 			},
+ 			Task:             task,
+@@ -1395,6 +1469,11 @@ func (s *Store) ReconcileBudgetReservation(ctx context.Context, req ReconcileBud
+ 			return fmt.Errorf("reservation %s is %s, not %s", r.ReservationID, r.Status, ReservationHeldAmbiguous)
+ 		}
+ 
++		if r.ResourceKind == ResourceLocalAttempts {
++			req.ActualAmount = 1
++			req.Provenance = "controller_attempt_count"
++		}
++
+ 		acct, err := getBudgetAccountConn(ctx, conn, req.TaskID, r.ResourceKind)
+ 		if err != nil {
+ 			return err
+@@ -1444,6 +1523,9 @@ func (s *Store) ReconcileBudgetReservation(ctx context.Context, req ReconcileBud
+ 			return err
+ 		}
+ 
++		if _, err := conn.ExecContext(ctx, `UPDATE findings SET resolved = 1, resolved_at = ? WHERE finding_id = ? AND task_id = ? AND kind = ?`, ts, "amb-"+r.OperationID+"-"+r.ResourceKind, req.TaskID, FindingUsageUnknown); err != nil {
++			return err
++		}
+ 		task, err := getTaskConn(ctx, conn, req.TaskID)
+ 		if err != nil {
+ 			return err
+@@ -1569,14 +1651,21 @@ func (s *Store) ExplicitResume(ctx context.Context, req ResumeRequest) (TaskReco
+ 		if task.State != TaskStateBlocked || task.StateVersion != req.ExpectedStateVersion {
+ 			return fmt.Errorf("%w: got (%s, v%d)", ErrStaleState, task.State, task.StateVersion)
+ 		}
++		overrun, err := hasBudgetOverrunConn(ctx, conn, req.TaskID)
++		if err != nil {
++			return err
++		}
++		if overrun || task.ExecutionGate == GateBlockedBudgetOverrun {
++			return ErrBudgetBlocked
++		}
+ 		if task.CleanupRequired {
+ 			return fmt.Errorf("%w: unresolved cleanup obligation", ErrGateBlocked)
+ 		}
+ 		var blockingFindings int
+ 		if err := conn.QueryRowContext(ctx, `
+ 			SELECT COUNT(*) FROM findings
+-			WHERE task_id = ? AND resolved = 0 AND kind IN (?, ?, ?, ?)`,
+-			req.TaskID, FindingCleanupObligation, FindingBudgetOverrun, FindingUnresolvedGate, FindingAmbiguity,
++			WHERE task_id = ? AND resolved = 0 AND kind IN (?, ?, ?, ?, ?)`,
++			req.TaskID, FindingCleanupObligation, FindingBudgetOverrun, FindingUnresolvedGate, FindingAmbiguity, FindingUsageUnknown,
+ 		).Scan(&blockingFindings); err != nil {
+ 			return err
+ 		}
+@@ -1931,7 +2020,7 @@ func sumHeldReservationsConn(ctx context.Context, conn *sql.Conn, taskID, resour
+ 
+ func listOperationReservationsConn(ctx context.Context, conn *sql.Conn, opID string) ([]BudgetReservation, error) {
+ 	rows, err := conn.QueryContext(ctx, `
+-		SELECT reservation_id, operation_id, task_id, resource_kind, purpose, amount, status
++		SELECT reservation_id, operation_id, task_id, resource_kind, purpose, amount, status, settled_amount
+ 		FROM budget_reservations WHERE operation_id = ? ORDER BY reservation_id`, opID)
+ 	if err != nil {
+ 		return nil, err
+@@ -1940,7 +2029,7 @@ func listOperationReservationsConn(ctx context.Context, conn *sql.Conn, opID str
+ 	var out []BudgetReservation
+ 	for rows.Next() {
+ 		var r BudgetReservation
+-		if err := rows.Scan(&r.ReservationID, &r.OperationID, &r.TaskID, &r.ResourceKind, &r.Purpose, &r.Amount, &r.Status); err != nil {
++		if err := rows.Scan(&r.ReservationID, &r.OperationID, &r.TaskID, &r.ResourceKind, &r.Purpose, &r.Amount, &r.Status, &r.SettledAmount); err != nil {
+ 			return nil, err
+ 		}
+ 		out = append(out, r)
+@@ -2096,17 +2185,23 @@ func settleCompletionUsageConn(
+ 	handledKinds := make(map[string]bool, len(reservations))
+ 
+ 	for _, r := range reservations {
+-		if r.Status != ReservationActive && !(allowHeldSettlement && r.Status == ReservationHeldAmbiguous) {
+-			continue
+-		}
+ 		handledKinds[r.ResourceKind] = true
+ 		st, provided := settlementByKind[r.ResourceKind]
++		if r.Status == ReservationSettled || r.Status == ReservationSettledOverrun {
++			if provided && r.ResourceKind != ResourceLocalAttempts && (!st.Known || r.SettledAmount == nil || st.ActualAmount != *r.SettledAmount) {
++				return false, false, fmt.Errorf("%w: reconciled usage differs for %s", ErrCompletionConflict, r.ResourceKind)
++			}
++			continue
++		}
++		if r.Status != ReservationActive && !(allowHeldSettlement && r.Status == ReservationHeldAmbiguous) {
++			return false, false, fmt.Errorf("%w: reservation %s is %s", ErrCompletionConflict, r.ReservationID, r.Status)
++		}
+ 		// System-created attempt reservations count 1 attempt consumed automatically.
+-		if !provided && r.ResourceKind == ResourceLocalAttempts {
++		if r.ResourceKind == ResourceLocalAttempts {
+ 			st = UsageSettlement{
+ 				ResourceKind: ResourceLocalAttempts,
+ 				Known:        true,
+-				ActualAmount: r.Amount,
++				ActualAmount: 1,
+ 				Provenance:   "controller_attempt_count",
+ 			}
+ 			provided = true
+@@ -2138,7 +2233,7 @@ func settleCompletionUsageConn(
+ 				TaskID:           taskID,
+ 				ContractRevision: contractRev,
+ 				AttemptID:        attemptID,
+-				Kind:             FindingAmbiguity,
++				Kind:             FindingUsageUnknown,
+ 				Resolved:         false,
+ 				DetailJSON:       string(detail),
+ 				CreatedAt:        ts,
+@@ -2193,7 +2288,7 @@ func settleCompletionUsageConn(
+ 				TaskID:           taskID,
+ 				ContractRevision: contractRev,
+ 				AttemptID:        attemptID,
+-				Kind:             FindingAmbiguity,
++				Kind:             FindingUsageUnknown,
+ 				Resolved:         false,
+ 				DetailJSON:       string(detail),
+ 				CreatedAt:        ts,
+@@ -2290,9 +2385,35 @@ func applyKnownUsageConn(
+ 	return isOverrun, nil
+ }
+ 
+-func verifyCandidateGateConn(ctx context.Context, conn *sql.Conn, taskID string, rev int64, outcomeClass string) error {
+-	if outcomeClass != OutcomeSucceeded {
+-		return fmt.Errorf("%w: cannot enter AWAITING_REVIEW with outcome_class=%s", ErrGateBlocked, outcomeClass)
++func verifyCandidateGateConn(ctx context.Context, conn *sql.Conn, req CompletionRequest, operationType, candidateDigest string) error {
++	taskID, rev := req.TaskID, req.ContractRevision
++	if req.OutcomeClass != OutcomeSucceeded || req.ExpectedState != TaskStateInspecting || (operationType != "inspection" && operationType != "inspect" && operationType != "review_evidence") {
++		return fmt.Errorf("%w: review requires a successful inspection operation", ErrGateBlocked)
++	}
++	evidence := req.Inspection
++	if evidence == nil || evidence.OperationID != req.OperationID || evidence.TaskID != req.TaskID || evidence.ContractRevision != req.ContractRevision || candidateDigest == "" || evidence.CandidateDigest != candidateDigest || !evidence.AllChecksPassed || !evidence.ScopePolicyPassed || req.ResultDigest == "" {
++		return fmt.Errorf("%w: missing or mismatched candidate inspection evidence", ErrGateBlocked)
++	}
++	var profile string
++	if err := conn.QueryRowContext(ctx, `SELECT verification_profile_digest FROM contract_revisions WHERE task_id = ? AND revision = ?`, taskID, rev).Scan(&profile); err != nil {
++		return err
++	}
++	if evidence.VerificationProfileDigest != profile {
++		return fmt.Errorf("%w: inspection profile mismatch", ErrGateBlocked)
++	}
++	var matches int
++	if err := conn.QueryRowContext(ctx, `SELECT COUNT(*) FROM artifact_refs WHERE artifact_id = ? AND task_id = ? AND contract_revision = ? AND digest = ? AND kind = 'patch' AND verification_status = ?`, evidence.CandidateArtifactID, taskID, rev, candidateDigest, ArtifactVerified).Scan(&matches); err != nil {
++		return err
++	}
++	if matches != 1 {
++		return fmt.Errorf("%w: candidate artifact identity mismatch", ErrGateBlocked)
++	}
++	overrun, err := hasBudgetOverrunConn(ctx, conn, taskID)
++	if err != nil {
++		return err
++	}
++	if overrun {
++		return ErrBudgetBlocked
+ 	}
+ 	task, err := getTaskConn(ctx, conn, taskID)
+ 	if err != nil {
+@@ -2366,8 +2487,8 @@ func hasUnresolvedAmbiguityConn(ctx context.Context, conn *sql.Conn, taskID stri
+ 		return true, nil
+ 	}
+ 	if err := conn.QueryRowContext(ctx,
+-		`SELECT COUNT(*) FROM findings WHERE task_id = ? AND resolved = 0 AND kind = ?`,
+-		taskID, FindingAmbiguity,
++		`SELECT COUNT(*) FROM findings WHERE task_id = ? AND resolved = 0 AND kind IN (?, ?)`,
++		taskID, FindingAmbiguity, FindingUsageUnknown,
+ 	).Scan(&n); err != nil {
+ 		return false, err
+ 	}
+@@ -2381,3 +2502,20 @@ func isUniqueConstraint(err error) bool {
+ 	msg := err.Error()
+ 	return strings.Contains(msg, "UNIQUE constraint failed") || strings.Contains(msg, "constraint failed")
+ }
++
++// Budget eligibility is task-wide and derived from persisted accounts, not just
++// the mutable summary gate or the resource requested by the next intent.
++func hasBudgetOverrunConn(ctx context.Context, conn *sql.Conn, taskID string) (bool, error) {
++	var n int
++	err := conn.QueryRowContext(ctx, `SELECT COUNT(*) FROM budget_accounts WHERE task_id = ? AND overrun_blocked = 1`, taskID).Scan(&n)
++	return n > 0, err
++}
++
++func hasUnknownUsageConn(ctx context.Context, conn *sql.Conn, taskID string) (bool, error) {
++	var n int
++	err := conn.QueryRowContext(ctx, `SELECT
++ (SELECT COUNT(*) FROM budget_reservations WHERE task_id = ? AND status = ?) +
++ (SELECT COUNT(*) FROM findings WHERE task_id = ? AND resolved = 0 AND kind IN (?, ?))`,
++		taskID, ReservationHeldAmbiguous, taskID, FindingUsageUnknown, FindingAmbiguity).Scan(&n)
++	return n > 0, err
++}

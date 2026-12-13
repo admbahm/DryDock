@@ -1,0 +1,7 @@
+argv: ["go", "test", "-race", "-count=1", "-v", "-run", "^TestV2IntentBindingCannotBeReplaced$", "./internal/storage"]
+=== RUN   TestV2IntentBindingCannotBeReplaced
+--- PASS: TestV2IntentBindingCannotBeReplaced (0.04s)
+PASS
+ok  	drydock/internal/storage	1.212s
+
+exit: 0

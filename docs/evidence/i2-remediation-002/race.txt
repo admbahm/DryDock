@@ -1,0 +1,6 @@
+["go", "test", "-race", "-count=1", "./internal/contract", "./internal/storage", "./internal/controller"]
+ok  	drydock/internal/contract	1.090s
+ok  	drydock/internal/storage	5.224s
+ok  	drydock/internal/controller	1.874s
+
+exit: 0

@@ -10,7 +10,8 @@ below and the explicit [December amendment](requirements-2026-12-08.md).
   repository path is selected.
 - SQLite through database/sql, using modernc.org/sqlite. Isolated I2 development
   and dependency installation may precede qualification only after explicit I2/M1
-  authorization; neither is authorized by this documentation session.
+  authorization. Current scope is recorded in `HANDOFF.md`; historical grants
+  below are not standing permissions.
 - One headless service, one active task, durable local queue, CLI over a versioned
   owner-restricted Unix socket. No TUI implementation yet.
 - Linux execution host. Rootless Docker is a candidate requiring behavioral
@@ -38,8 +39,38 @@ inspector, evidence and storage. Create each only when its responsibility is
 implemented. Minimal CLI digest-bound human review now precedes the live CM1 proof
 under the December amendment; full TUI/parity and release acceptance gates remain in M4.
 
-Current gate: M0 runtime UNQUALIFIED; M1 NOT STARTED and requires renewed explicit
-authorization. Public GitHub ownership/administration remains with admbahm.
+Current gate: M0 runtime UNQUALIFIED; isolated I2 remediation is implemented but
+UNACCEPTED, awaiting independent verification. This does not authorize general M1
+implementation, workers or campaigns. Public GitHub ownership/administration
+remains with admbahm. [HANDOFF](HANDOFF.md) is the current continuation record.
+
+## I2 schema compatibility — current schema only
+
+The owner resolved the earlier compatibility question in remediation 002
+(2026-12-13, DD-E10). Initialize new v2 databases and reopen compatible v2.
+Reject v1, future and unrecognized schemas unchanged. Keep original ledgers,
+WAL and related evidence intact. No migration was implemented or performed.
+Backward migration and export are deferred. Never relabel, reset, infer missing
+bindings or silently replace a ledger. The [conditional backup and restore
+safeguards](work-package-i2.md#transactions-and-recovery-semantics) still apply
+to any separately authorized future destructive migration.
+
+## I2 authorization and review status — 2026-12-13
+
+The operator explicitly authorized five-defect bounded remediation and permanent
+regressions, then documentation reconciliation and Antigravity review preparation.
+[DD-E09](requirements-2026-12-08.md#dd-e09--i2-correctness-and-unknown-resource-settlements)
+clarifies unknown-settlement gates. The remediation's local test observations are
+recorded in [its trace](i2-correctness-remediation.md); independent verification of
+001 found the five paths correct as tested and raised three further issues.
+The owner authorized only those issues and associated verification in 002.
+[Independent review of 002](HANDOFF.md) remains outstanding. No acceptance, worker dispatch,
+campaign, provider, production, commit, push, merge or tag authority follows.
+
+The dated entries below retain earlier decision/authorization context. Their
+M1-not-started and documentation-only statements describe those sessions, not the
+current implementation. The original I2 authorization/numbered ownership amendment
+mentioned by the earlier review was not recovered; this update does not invent it.
 
 ## Historical scope interpretation (2026-11-08)
 
@@ -68,7 +99,7 @@ this review creates no new runtime, provider, campaign or publication authority.
 ## Commercial development authorization (2026-12-08)
 
 The operator designated DryDock the primary commercial project and ClassicalRemediate
-its separate reference workload. [Amendment, now revision 2](requirements-2026-12-08.md)
+its separate reference workload. [Amendment, then revision 2](requirements-2026-12-08.md)
 records DD-E01–DD-E08 and resolves authority conflicts without editing the original
 PRD. [Traceability](requirement-traceability.md) distinguishes requirements from proof.
 The supplied session text is the addendum source; no separate log was retrieved.

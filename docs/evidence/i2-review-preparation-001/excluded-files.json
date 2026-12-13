@@ -1,0 +1,26 @@
+[
+  {
+    "path": "docs/investigations/issue-1/independent-local-pipe.json",
+    "sha256": "d572ae946ebb60008a89ba1247ef22affc68fd27ae9309302251a7013e022338",
+    "matches_phase_start": true,
+    "reason": "pre-existing untracked investigation; excluded from candidate changes"
+  },
+  {
+    "path": "docs/investigations/issue-1/local-pipe.json",
+    "sha256": "1600067f2ab55f67900c8e232f2630f1a9cb963bbc03a1275c321f255eeec3d6",
+    "matches_phase_start": true,
+    "reason": "pre-existing untracked investigation; excluded from candidate changes"
+  },
+  {
+    "path": "docs/investigations/issue-1/local-pipe.py",
+    "sha256": "7e488a04b07cc18e8c5e17d563775dd42d861e4a2085d15e3ddfe14ff1a7019f",
+    "matches_phase_start": true,
+    "reason": "pre-existing untracked investigation; excluded from candidate changes"
+  },
+  {
+    "path": "tools/m0probe/reproduce_backpressure.py",
+    "sha256": "b7ec91a1ad8523c0705155f58febd61d8df40f45f45347ace035cb7d33d3ba10",
+    "matches_phase_start": true,
+    "reason": "pre-existing untracked investigation; excluded from candidate changes"
+  }
+]

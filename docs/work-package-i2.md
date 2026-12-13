@@ -1,11 +1,20 @@
 # Work package B — isolated I2 control plane proposal, revision 1
 
-Status: planning only; explicit I2/M1 implementation authorization still required.
-M0 UNQUALIFIED; M1 NOT STARTED. Unlike worker execution, isolated development and
-trusted control-plane tests may be authorized before I1 completes. This package
-has no dependency on a running Docker daemon, remote host, live provider, audio,
-ClassicalRemediate schema or completed I1 campaign. It executes no engineering
-worker, including fake workers; deterministic test doubles only return data.
+Status updated 2026-12-13: this work package retains the I2 scope and B1–B9
+review criteria. An isolated implementation and bounded correctness remediation
+now exist, but **I2 is UNACCEPTED** and independent verification is outstanding.
+[HANDOFF](HANDOFF.md) identifies the current candidate and authorization;
+[DD-E09](requirements-2026-12-08.md#dd-e09--i2-correctness-and-unknown-resource-settlements)
+clarifies the five correctness rules and unknown-settlement boundary.
+DD-E10 adds active attempt checks (B3–B6), independent inspection records
+(B7) and unchanged rejection of incompatible ledgers (B8). Broader M1
+work is not authorized by this document. M0 remains UNQUALIFIED.
+
+This package has no dependency on a running Docker daemon, remote host, live
+provider, audio, ClassicalRemediate schema or completed I1 campaign. It executes
+no engineering worker, including fake workers; deterministic test doubles only
+return data. Implementation descriptions below remain requirements where not
+supported by the [remediation trace](i2-correctness-remediation.md).
 
 Authority: [development amendment](requirements-2026-12-08.md#development-dependency-amendment--independent-review-remediation).
 Traceability: DD-E01/02/04/05; DD-E06 generic outcome/budget substrate only;
@@ -13,12 +22,13 @@ PRD §§2–4 and eventual AC06/07/09. I2 alone satisfies no full runtime releas
 
 ## Scope and dependencies
 
-Proposed file ownership: `internal/contract/` validation/digest logic,
+Package boundaries: `internal/contract/` validation/digest logic,
 `internal/storage/` SQLite schema/migrations/transactions, and
 `internal/controller/` serial transition/recovery logic with associated tests.
-Create only packages implementing exercised behavior. `go.mod`/new `go.sum` may
-add one pinned compatible `modernc.org/sqlite` version and required transitive
-modules after authorization/review. Version is not selected or installed now.
+Create only packages implementing exercised behavior. The candidate's `go.mod`
+pins `modernc.org/sqlite v1.38.2` with transitive versions in `go.mod`/`go.sum`.
+This records the existing dependency; no installation or dependency change is
+authorized by documentation reconciliation.
 Use database/sql and Go 1.24-compatible APIs; no ORM, service bus or provider SDK.
 
 Tests call internal APIs; leave `cmd/drydock`, `internal/sandbox`, `tools/m0probe`,
@@ -75,9 +85,9 @@ not zero by default. Domain identity or catalog schema fields never enter this A
 - Worker identity change cannot erase history, spent budgets or attempt counts.
   No transition to ACCEPTED is supplied by I2; digest-bound review arrives in I5.
 
-Proposed tables: contract_revisions, tasks, attempts, operation_intents,
+Implemented candidate tables: contract_revisions, tasks, attempts, operation_intents,
 operation_completions, events, budget_accounts/reservations, findings and artifact_refs.
-These are a reviewable logical model, not a frozen public schema. Store small
+These remain an unaccepted internal schema, not a frozen public API. Store small
 bounded ledger records in SQLite; capsule formatting and general artifact storage
 remain I4. References must carry digests/status; an unverified reference cannot
 establish a candidate verdict.
@@ -127,6 +137,9 @@ explicit and block progress. No unproven cross-system atomicity claims.
 | B8 persistence failures | Locked DB returns within bounded timeout, transaction error/disk-full injection rolls back, unsupported schema/settings fail closed; integrity and foreign-key checks pass after recovery. Tests describe process-crash limits, not power-loss proof. |
 | B9 neutrality/history | Python timeout-parser-shaped synthetic contract validates generically; arbitrary second domain profile works without domain fields; findings, decisions, checkpoints, usage provenance and lineage survive restart. |
 
+The table states criteria, not acceptance results. See the detailed
+[DD-E09 regression mapping](i2-correctness-remediation.md#requirement-to-test-trace)
+and [portable verification instructions](development.md#i2-independent-verification).
 Run relevant Go tests/vet with disposable local state after authorization; no
 qualification campaign, providers or dependency installation is performed now.
 Tests must not infer qualified worker execution from passing database assertions.
@@ -153,6 +166,11 @@ stop and review the scope overlap rather than duplicating schemas. Use separate
 checkouts for future parallel work; this plan creates none. Reconcile exact image/
 profile binding and cancellation timestamps at I3 before any execution.
 
-Blockers: explicit I2/M1 authorization, dependency version/pin review, acceptance
-of the proposed ledger schema/API boundaries and budget units. I1 completion,
-provider credentials and ClassicalRemediate fixture bytes are not I2 blockers.
+Outstanding: independent verification of the remediated candidate, owner review
+of schema/API boundaries and budget semantics,
+and disposition of other review gaps. The current candidate uses v2 and rejects
+v1. Migration and export are deferred under DD-E10. The conditional backup/restore
+requirements above do not themselves establish a v1-to-v2 migration obligation.
+I1 completion, provider credentials and ClassicalRemediate fixture bytes are not
+prerequisites for isolated I2 unit verification. Integration/acceptance and later
+worker execution remain separate gates.

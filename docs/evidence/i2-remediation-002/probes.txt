@@ -1,0 +1,22 @@
+["go", "test", "-count=1", "-v", "-overlay", "/private/tmp/i2-002-xft5edqj/probes.json", "-run", "^TestProbe", "./internal/storage"]
+=== RUN   TestProbeAttemptLimitBypassWithoutStartAttempt
+=== RUN   TestProbeAttemptLimitBypassWithoutStartAttempt/no_attempt
+    zz_probe_test.go:55: intent err=active authorized attempt required state= attempts=2 tool_calls worker_consumed=2
+=== RUN   TestProbeAttemptLimitBypassWithoutStartAttempt/reuse_terminated_attempt
+    zz_probe_test.go:55: intent err=active authorized attempt required state= attempts=2 tool_calls worker_consumed=2
+--- PASS: TestProbeAttemptLimitBypassWithoutStartAttempt (0.01s)
+    --- PASS: TestProbeAttemptLimitBypassWithoutStartAttempt/no_attempt (0.01s)
+    --- PASS: TestProbeAttemptLimitBypassWithoutStartAttempt/reuse_terminated_attempt (0.00s)
+=== RUN   TestProbeReviewEvidenceSelfAttestation
+    zz_probe_test.go:87: err=task execution gate is blocked state= events=2
+--- PASS: TestProbeReviewEvidenceSelfAttestation (0.00s)
+=== RUN   TestProbeLateThenReconcileChargedOnce
+    zz_probe_test.go:114: reconcile-after-late err=reservation r-op1 is SETTLED, not HELD_AMBIGUOUS worker_consumed=1
+--- PASS: TestProbeLateThenReconcileChargedOnce (0.01s)
+=== RUN   TestProbeSchemaV1Rejected
+    zz_probe_test.go:137: open err=unsupported schema version 1 (supported: 2) main_file_unchanged=true
+--- PASS: TestProbeSchemaV1Rejected (0.00s)
+PASS
+ok  	drydock/internal/storage	0.098s
+
+exit: 0

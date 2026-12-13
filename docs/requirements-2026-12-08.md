@@ -1,11 +1,22 @@
-# Commercial requirements amendment — revision 2
+# Commercial requirements amendment — revision 4
 
-Date: 2026-12-08. Source: the operator's “DryDock — Commercial Development
-Authorization” instruction in this session, including the supplied DD-E01–DD-E08
-addendum. The separate development log was not retrieved. This document records
-authorized product requirements; the operator subsequently authorized verification
-and local commit of this documentation baseline. It does not authorize implementation,
-campaigns, provider calls or publication.
+Baseline date: 2026-12-08. Source: the operator's “DryDock — Commercial Development
+Authorization” instruction in the December 8 session, including the supplied
+DD-E01–DD-E08 addendum. The separate development log was not retrieved. The
+subsequent baseline closeout authorized documentation verification and one local
+commit only. This document records product requirements; execution permissions
+remain scoped to the operator's applicable instructions, not inferred from a
+requirement or historical grant.
+
+Revision 3 clarification (2026-12-13): the operator authorized bounded I2
+correctness remediation and local verification on the existing feature branch.
+No workers, campaigns, commit, push, merge or tag are authorized. Earlier
+session-specific authorization statements below describe the December 8 baseline.
+I2 remains unaccepted; DD-E09 remains in force.
+
+Revision 4 (2026-12-13) records the owner's Independent Review Remediation 002
+instruction. DD-E10 clarifies DD-E09 and the I2 compatibility boundary. It
+grants no standing execution or integration authority.
 
 ## Authority and milestone
 
@@ -31,13 +42,15 @@ remain outstanding until separately demonstrated.
 
 ## Development dependency amendment — independent review remediation
 
-Source: the operator's subsequent independent-review remediation instruction.
-This revision supersedes the qualification-before-I2-development dependency only.
-M0 remains UNQUALIFIED; M1 remains NOT STARTED until explicitly authorized.
+Historical source: the operator's December 8 independent-review remediation
+instruction. Revision 2 superseded the qualification-before-I2-development
+dependency only. At that baseline M1 had not started. Isolated I2 remediation was
+subsequently authorized as recorded above; current scope/status live in
+[HANDOFF](HANDOFF.md). M0 remains UNQUALIFIED and I2 remains UNACCEPTED.
 
 | Authorization boundary | Rule |
 | --- | --- |
-| Develop/test isolated I2 control plane | May be authorized before I1 completes: contract admission, SQLite, transactions, immutable operation records, budgets and deterministic recovery tests on disposable local state. This session does not grant that execution authorization. |
+| Develop/test isolated I2 control plane | May be authorized before I1 completes: contract admission, SQLite, transactions, immutable operation records, budgets and deterministic recovery tests on disposable local state. The December 8 baseline did not grant development authorization; later bounded I2 authorization does not grant worker execution. |
 | Execute engineering workers | Requires explicit task/execution authorization and a qualified exact runtime/image/profile; no worker, including the bounded fake, may run in an unqualified runtime. Trusted control-plane unit tests are not engineering workers. |
 | Contact live providers | Separate adapter/data/budget authorization; no subscription implies automation access. Not part of I2 or M1. |
 | Mutate production | Separate explicit effect authorization and applicable safety proof; excluded from CM1 and these packages. |
@@ -151,6 +164,62 @@ ClassicalRemediate must distinguish composer, work, movement, performer, ensembl
 conductor, recording and release identities. Missing identities are not inferred;
 recordings are not automatically split. DryDock contains no classical-music
 business logic. Start with protected external checks, not a plugin framework.
+
+### DD-E09 — I2 correctness and unknown resource settlements
+
+Source: the operator's “I2 — Bounded Correctness Remediation” instruction,
+2026-12-13. This clarification resolves the independent review's settlement
+readiness ambiguity without changing the original PRD bytes.
+
+- A completion is bound to its intent's authoritative task version. An older
+  intent cannot overwrite newer task state or checkpoints, even when its caller
+  supplies the current version. Late evidence may be recorded without advancing
+  or replacing newer decisions.
+- Attempt consumption and eligibility are independent of caller-supplied resource
+  settlement amounts. A started attempt counts against the authorized attempt
+  limit, including zero-cost, interrupted and failed attempts; changing worker,
+  revision or reopening storage cannot reset the count.
+- A confirmed budget overrun prevents subsequent resource reservations and
+  resource-consuming execution across the whole task, including other resources.
+  Cleanup, reconciliation, late completion and explicit resume cannot erase it.
+- Reconciliation and completion refer to the same operation/resource consumption.
+  Record that consumption once; conflicting amounts must fail closed rather than
+  silently add another charge or overwrite the established observation.
+- Review readiness requires successful inspection evidence bound to the correct
+  operation, candidate, task and revision, with the frozen verification profile
+  and passing required checks plus scope/policy result. An unrelated completion
+  or verified artifact cannot stand in for this evidence.
+- Unknown resource settlements may permit read-only inspection of recorded
+  evidence and human review. They must prevent additional resource reservations,
+  resumption of resource-consuming execution, and final candidate acceptance.
+  Keep unknown amounts, held capacity, provenance and unresolved findings visible;
+  never reinterpret unknown as zero. Read-only review does not authorize running
+  new checks, workers or tools. Unknown inspection outcomes remain inconclusive
+  and cannot satisfy passing-check requirements.
+
+I2 has no final acceptance transition or worker dispatch path. Its trusted
+synthetic inspection records exercise binding and storage only. Independent
+candidate materialization and check execution remain later inspector work.
+
+### DD-E10 — I2 attempt lifecycle, inspection and schema compatibility
+
+- Every resource-consuming operation, including verification and reservations,
+  requires an authorized active attempt for the same task and frozen revision.
+  Task state alone conveys no authority. Start within the durable attempt limit
+  or continue the valid active attempt. Reject missing, invalid, exhausted,
+  terminal, stale or mismatched authority at intent and execution boundaries.
+  Completion and restart must never renew it. Preserve accounting for previously
+  authorized work, including reconciliation and late usage under DD-E09.
+- Mandatory inspection requires an independent record of the actual required
+  checks and scope results bound to the inspection operation, exact candidate,
+  task, revision and frozen profile. A completion's assertion cannot establish
+  these facts. Read-only `review_evidence` may reference existing successful
+  inspection evidence but cannot supply its own inspection. Missing evidence
+  blocks readiness. DD-E09's unknown-usage restrictions still apply.
+- I2 supports initialization and reopening of current-schema databases only.
+  Reject unsupported schemas without changing database contents or associated
+  persistent evidence. Backward migration and export tooling are deferred.
+  Preserve original ledgers. No reset or retrospective reconstruction is authorized.
 
 ## Explicit reconciliation
 

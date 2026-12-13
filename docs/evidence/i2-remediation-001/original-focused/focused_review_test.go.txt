@@ -1,0 +1,214 @@
+package storage
+
+import (
+	"context"
+	"fmt"
+	"testing"
+	"time"
+)
+
+var focusCtx = context.Background()
+
+func focusSetup(t *testing.T) (*Store, string, TaskRecord) {
+	t.Helper()
+	s, p := openTempStore(t)
+	a, e := s.AdmitContract(focusCtx, makeParsedContract(t, "focus", 1, nil), "admit", time.Now())
+	if e != nil {
+		t.Fatal(e)
+	}
+	return s, p, a.Task
+}
+func focusIntent(s *Store, q TaskRecord, id, next string, rs ...ReservationRequest) (TaskRecord, error) {
+	return s.CommitIntent(focusCtx, IntentRequest{TaskID: q.TaskID, ContractRevision: q.CurrentRevision, ExpectedState: q.State, ExpectedStateVersion: q.StateVersion, NextState: next, OperationID: id, OperationType: "inspection", PayloadDigest: "sha256:payload", PolicyRevision: "pol-1", ToolRef: "inspector", Reservations: rs, CheckpointJSON: fmt.Sprintf(`{"decision":%q}`, id), EventID: "i-" + id, Actor: "review"})
+}
+func focusCompletion(q TaskRecord, id, next string) CompletionRequest {
+	return CompletionRequest{TaskID: q.TaskID, ContractRevision: q.CurrentRevision, OperationID: id, ExpectedState: q.State, ExpectedStateVersion: q.StateVersion, NextState: next, OutcomeClass: OutcomeSucceeded, ResultDigest: "sha256:result-current", CheckpointJSON: `{"decision":"old-completion"}`, EventID: "c-" + id, Actor: "review"}
+}
+func focusMust(t *testing.T, e error) {
+	t.Helper()
+	if e != nil {
+		t.Fatal(e)
+	}
+}
+func focusArtifact(s *Store, task string, rev int64, id, kind string) error {
+	return s.RecordArtifactRef(focusCtx, ArtifactRefRecord{ArtifactID: id, TaskID: task, ContractRevision: rev, Kind: kind, Digest: "sha256:unrelated", VerificationStatus: ArtifactVerified, SizeBytes: 1})
+}
+
+func TestFocusedIntentOrdering(t *testing.T) {
+	s, _, q := focusSetup(t)
+	a, e := focusIntent(s, q, "A", TaskStateInspecting)
+	focusMust(t, e)
+	b, e := focusIntent(s, a, "B", TaskStateInspecting)
+	focusMust(t, e)
+	_, e = s.CommitCompletion(focusCtx, focusCompletion(a, "A", TaskStateQueued))
+	if e == nil {
+		t.Fatal("control: obsolete expected version accepted")
+	}
+	t.Logf("control obsolete version rejected: %v", e)
+	r, e := s.CommitCompletion(focusCtx, focusCompletion(b, "A", TaskStateQueued))
+	focusMust(t, e)
+	persisted, e := s.GetTask(focusCtx, q.TaskID)
+	focusMust(t, e)
+	t.Logf("A version=%d B version=%d checkpoint=%s; A completion state=%s version=%d checkpoint=%s", a.StateVersion, b.StateVersion, b.CheckpointJSON, r.Task.State, persisted.StateVersion, persisted.CheckpointJSON)
+	if persisted.State != b.State || persisted.CheckpointJSON != b.CheckpointJSON {
+		t.Error("older intent overwrote newer task decision using current version")
+	}
+}
+func TestFocusedZeroAttemptSettlement(t *testing.T) {
+	for _, zero := range []bool{false, true} {
+		t.Run(fmt.Sprintf("zero_%v", zero), func(t *testing.T) {
+			s, _, q := focusSetup(t)
+			for n := 1; n <= 3; n++ {
+				id := fmt.Sprint(n)
+				r, e := s.CommitIntent(focusCtx, IntentRequest{TaskID: q.TaskID, ContractRevision: 1, ExpectedState: q.State, ExpectedStateVersion: q.StateVersion, NextState: TaskStateRunning, OperationID: id, OperationType: "worker_step", PayloadDigest: "sha256:p", PolicyRevision: "pol-1", ToolRef: "worker", StartAttempt: &StartAttemptSpec{AttemptID: "a" + id, WorkerID: "synthetic", LeaseID: "l" + id}, EventID: "i" + id, Actor: "review"})
+				if e != nil {
+					if n == 3 {
+						t.Logf("third attempt rejected: %v", e)
+						return
+					}
+					t.Fatal(e)
+				}
+				c := focusCompletion(r, id, TaskStateQueued)
+				c.AttemptFinalState = AttemptStateCompleted
+				if zero {
+					c.Settlements = []UsageSettlement{{ResourceKind: ResourceLocalAttempts, Known: true, ActualAmount: 0, Provenance: "caller_zero"}}
+				}
+				done, e := s.CommitCompletion(focusCtx, c)
+				focusMust(t, e)
+				q = done.Task
+				acct, e := s.GetBudgetAccount(focusCtx, q.TaskID, ResourceLocalAttempts)
+				focusMust(t, e)
+				t.Logf("completed attempts=%d limit=%d consumed=%d", n, acct.HardLimit, acct.WorkerConsumed)
+				if acct.WorkerConsumed != int64(n) {
+					t.Errorf("mandatory attempt count lost: got %d want %d", acct.WorkerConsumed, n)
+				}
+				if n == 3 {
+					t.Error("third attempt admitted despite limit 2")
+				}
+			}
+		})
+	}
+}
+func focusRecovered(t *testing.T) (*Store, TaskRecord) {
+	t.Helper()
+	s, path, q := focusSetup(t)
+	_, e := focusIntent(s, q, "op", TaskStateInspecting, ReservationRequest{ReservationID: "wall", ResourceKind: ResourceTaskWallSeconds, Purpose: PurposeVerification, Amount: 10})
+	focusMust(t, e)
+	lease, e := AcquireControllerOwnership(path, "synthetic-recovery")
+	focusMust(t, e)
+	t.Cleanup(func() { lease.Release() })
+	_, e = s.ReconcileInterrupted(focusCtx, lease, time.Now())
+	focusMust(t, e)
+	clean, e := s.RecordCleanupReconciliation(focusCtx, CleanupReconciliationRequest{TaskID: q.TaskID, ContractRevision: 1, EvidenceRef: "synthetic-cleanup", Actor: "review", EventID: "cleanup"})
+	focusMust(t, e)
+	return s, clean
+}
+func TestFocusedReconcileBeforeLate(t *testing.T) {
+	s, q := focusRecovered(t)
+	before, e := s.ReconcileBudgetReservation(focusCtx, ReconcileBudgetRequest{TaskID: q.TaskID, ReservationID: "wall", ActualAmount: 7, Provenance: "same-observation", Actor: "review", EventID: "reconcile"})
+	focusMust(t, e)
+	c := focusCompletion(q, "op", TaskStateQueued)
+	c.Settlements = []UsageSettlement{{ResourceKind: ResourceTaskWallSeconds, Known: true, ActualAmount: 7, Provenance: "same-observation"}}
+	r, e := s.RecordLateCompletion(focusCtx, c)
+	focusMust(t, e)
+	after, e := s.GetBudgetAccount(focusCtx, q.TaskID, ResourceTaskWallSeconds)
+	focusMust(t, e)
+	replay, e := s.RecordLateCompletion(focusCtx, c)
+	focusMust(t, e)
+	last, e := s.GetBudgetAccount(focusCtx, q.TaskID, ResourceTaskWallSeconds)
+	focusMust(t, e)
+	t.Logf("before=%d after=%d replay=%d idempotent=%v overrun=%v", before.VerificationConsumed, after.VerificationConsumed, last.VerificationConsumed, replay.AlreadyCompleted, r.OverrunDetected)
+	if after.VerificationConsumed != 7 {
+		t.Error("same operation usage charged twice across reconciliation and late completion")
+	}
+	if last.VerificationConsumed != after.VerificationConsumed || !replay.AlreadyCompleted {
+		t.Error("late replay control failed")
+	}
+}
+func TestFocusedOverrunResume(t *testing.T) {
+	s, q := focusRecovered(t)
+	acct, e := s.ReconcileBudgetReservation(focusCtx, ReconcileBudgetRequest{TaskID: q.TaskID, ReservationID: "wall", ActualAmount: 101, Provenance: "observed", Actor: "review", EventID: "reconcile"})
+	focusMust(t, e)
+	_, e = s.RecordLateCompletion(focusCtx, focusCompletion(q, "op", TaskStateQueued))
+	focusMust(t, e)
+	blocked, e := s.GetTask(focusCtx, q.TaskID)
+	focusMust(t, e)
+	resumed, e := s.ExplicitResume(focusCtx, ResumeRequest{TaskID: q.TaskID, ContractRevision: 1, ExpectedStateVersion: blocked.StateVersion, Actor: "review", EventID: "resume"})
+	t.Logf("overrun=%v consumed=%d limit=%d blocked gate=%s resume err=%v state=%s gate=%s", acct.OverrunBlocked, acct.VerificationConsumed, acct.HardLimit, blocked.ExecutionGate, e, resumed.State, resumed.ExecutionGate)
+	if e != nil {
+		return
+	}
+	next, e := focusIntent(s, resumed, "next", TaskStateRunning, ReservationRequest{ReservationID: "output", ResourceKind: ResourceOutputBytes, Purpose: PurposeWorker, Amount: 1})
+	t.Logf("new resource reservation err=%v next state=%s gate=%s", e, next.State, next.ExecutionGate)
+	if e == nil {
+		t.Error("hard-limit overrun followed by resume and new resource reservation")
+	}
+}
+func TestFocusedReviewBinding(t *testing.T) {
+	for _, mode := range []string{"same_revision_unrelated_summary", "other_task", "old_revision", "completion_other_task", "completion_old_revision", "unknown_settlement"} {
+		t.Run(mode, func(t *testing.T) {
+			s, _, q := focusSetup(t)
+			if mode == "old_revision" || mode == "completion_old_revision" {
+				focusMust(t, focusArtifact(s, q.TaskID, 1, "old", "patch"))
+				a, e := s.AdmitContract(focusCtx, makeParsedContract(t, q.TaskID, 2, nil), "admit2", time.Now())
+				focusMust(t, e)
+				q = a.Task
+			}
+			if mode == "other_task" || mode == "completion_other_task" {
+				_, e := s.AdmitContract(focusCtx, makeParsedContract(t, "other", 1, nil), "admit-other", time.Now())
+				focusMust(t, e)
+				focusMust(t, focusArtifact(s, "other", 1, "other", "patch"))
+			}
+			if mode == "same_revision_unrelated_summary" {
+				focusMust(t, focusArtifact(s, q.TaskID, q.CurrentRevision, "summary", "summary"))
+			}
+			if mode == "unknown_settlement" || mode == "completion_other_task" || mode == "completion_old_revision" {
+				focusMust(t, focusArtifact(s, q.TaskID, q.CurrentRevision, "current", "patch"))
+			}
+			var rs []ReservationRequest
+			if mode == "unknown_settlement" {
+				rs = []ReservationRequest{{ReservationID: "wall", ResourceKind: ResourceTaskWallSeconds, Purpose: PurposeVerification, Amount: 10}}
+			}
+			a, e := focusIntent(s, q, "inspection", TaskStateInspecting, rs...)
+			focusMust(t, e)
+			c := focusCompletion(a, "inspection", TaskStateAwaitingReview)
+			if mode == "unknown_settlement" {
+				c.Settlements = []UsageSettlement{{ResourceKind: ResourceTaskWallSeconds, Known: false, Provenance: "missing"}}
+			}
+			if mode == "completion_other_task" {
+				c.TaskID = "other"
+			}
+			if mode == "completion_old_revision" {
+				c.ContractRevision = 1
+			}
+			result, e := s.CommitCompletion(focusCtx, c)
+			persisted, readErr := s.GetTask(focusCtx, q.TaskID)
+			focusMust(t, readErr)
+			t.Logf("completion err=%v state=%s gate=%s unknown=%v", e, persisted.State, persisted.ExecutionGate, result.UnknownHeld)
+			if e == nil && persisted.State == TaskStateAwaitingReview {
+				t.Error("review reached without relevant candidate binding or clean settlement")
+			}
+			if e != nil && persisted.State != a.State {
+				t.Error("rejected completion changed state")
+			}
+		})
+	}
+}
+
+func TestFocusedReviewOperationIdentity(t *testing.T) {
+	s, _, q := focusSetup(t)
+	// Synthetic worker intent remains unfinished when a newer inspection intent is recorded.
+	worker, e := s.CommitIntent(focusCtx, IntentRequest{TaskID: q.TaskID, ContractRevision: 1, ExpectedState: q.State, ExpectedStateVersion: q.StateVersion, NextState: TaskStateRunning, OperationID: "worker", OperationType: "worker_step", PayloadDigest: "sha256:worker", PolicyRevision: "pol-1", ToolRef: "worker", EventID: "i-worker", Actor: "review"})
+	focusMust(t, e)
+	inspection, e := focusIntent(s, worker, "inspection", TaskStateInspecting)
+	focusMust(t, e)
+	focusMust(t, focusArtifact(s, q.TaskID, 1, "unrelated-patch", "patch"))
+	r, e := s.CommitCompletion(focusCtx, focusCompletion(inspection, "worker", TaskStateAwaitingReview))
+	focusMust(t, e)
+	var inspectionCompletions int
+	focusMust(t, s.db.QueryRowContext(focusCtx, `SELECT count(*) FROM operation_completions WHERE operation_id='inspection'`).Scan(&inspectionCompletions))
+	t.Logf("worker completion outcome=%s state=%s inspection completion rows=%d", r.Completion.OutcomeClass, r.Task.State, inspectionCompletions)
+	if r.Task.State == TaskStateAwaitingReview && inspectionCompletions == 0 {
+		t.Error("worker operation completion substitutes for unfinished inspection")
+	}
+}

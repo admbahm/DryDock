@@ -1,0 +1,121 @@
+[
+  {
+    "path": "docs/requirements-2026-12-08.md",
+    "prior_expected": "dda796a5c476e3a60f96381d911ee011c8a2920b1438f9a76a3e0f02b81d14cc",
+    "current": "cbd38dfda0466d82d64428319aca2a6c031a82e6ca2561e1909df67cbe8d063a",
+    "matches": false,
+    "disposition": "documentation superseded; DD-E09 normative clauses unchanged"
+  },
+  {
+    "path": "go.mod",
+    "prior_expected": "d1c927f8d48d569e232ad16d4c3d175b2fff4c3e4c70e23a7d2c6de73ed69bf6",
+    "current": "d1c927f8d48d569e232ad16d4c3d175b2fff4c3e4c70e23a7d2c6de73ed69bf6",
+    "matches": true,
+    "disposition": "unchanged tested source"
+  },
+  {
+    "path": "go.sum",
+    "prior_expected": "b4cd8ca85cebbb7db63cfc66aa00ec7752b57fdf769d97ed9cfc2f9bbdeb654d",
+    "current": "b4cd8ca85cebbb7db63cfc66aa00ec7752b57fdf769d97ed9cfc2f9bbdeb654d",
+    "matches": true,
+    "disposition": "unchanged tested source"
+  },
+  {
+    "path": "internal/contract/contract.go",
+    "prior_expected": "5e113ba0e90944d1f8bb8fbb01d8e04e4e3acc24e835d9288cdaab25f812bfab",
+    "current": "5e113ba0e90944d1f8bb8fbb01d8e04e4e3acc24e835d9288cdaab25f812bfab",
+    "matches": true,
+    "disposition": "unchanged tested source"
+  },
+  {
+    "path": "internal/contract/contract_test.go",
+    "prior_expected": "1e7bfcdeaaa23bb30f821e78cf539b500913286dcf83ce3ee87866bba4ea06ac",
+    "current": "1e7bfcdeaaa23bb30f821e78cf539b500913286dcf83ce3ee87866bba4ea06ac",
+    "matches": true,
+    "disposition": "unchanged tested source"
+  },
+  {
+    "path": "internal/contract/validate.go",
+    "prior_expected": "4819e5cd64a3529266ff7214af073e6a7367071b1ffc4b93a9af9be89dbd3127",
+    "current": "4819e5cd64a3529266ff7214af073e6a7367071b1ffc4b93a9af9be89dbd3127",
+    "matches": true,
+    "disposition": "unchanged tested source"
+  },
+  {
+    "path": "internal/controller/controller.go",
+    "prior_expected": "b01a45a43d57d1eff0f80d8cb10b051abcec2a8dc5def87e45791a514d383827",
+    "current": "b01a45a43d57d1eff0f80d8cb10b051abcec2a8dc5def87e45791a514d383827",
+    "matches": true,
+    "disposition": "unchanged tested source"
+  },
+  {
+    "path": "internal/controller/controller_test.go",
+    "prior_expected": "516b464be1b09aa5cb93cdebdc206fc8ec4e7e35f791d50ef973783d36069374",
+    "current": "516b464be1b09aa5cb93cdebdc206fc8ec4e7e35f791d50ef973783d36069374",
+    "matches": true,
+    "disposition": "unchanged tested source"
+  },
+  {
+    "path": "internal/controller/correctness_test.go",
+    "prior_expected": "bc2ecda8cdcc8e938e3495f54eb7d8de068f3d89630f6060f61ce64237350a80",
+    "current": "bc2ecda8cdcc8e938e3495f54eb7d8de068f3d89630f6060f61ce64237350a80",
+    "matches": true,
+    "disposition": "unchanged tested source"
+  },
+  {
+    "path": "internal/controller/crash_test.go",
+    "prior_expected": "3cdd768206e115a8acc4ad73a2e72f8aaaa7f763f5759445e04585b7485da924",
+    "current": "3cdd768206e115a8acc4ad73a2e72f8aaaa7f763f5759445e04585b7485da924",
+    "matches": true,
+    "disposition": "unchanged tested source"
+  },
+  {
+    "path": "internal/controller/recovery.go",
+    "prior_expected": "5a4441dbf96e6a3459d62da65203602c3aafe2bf26b2b997d2e3b9801aa62c7a",
+    "current": "5a4441dbf96e6a3459d62da65203602c3aafe2bf26b2b997d2e3b9801aa62c7a",
+    "matches": true,
+    "disposition": "unchanged tested source"
+  },
+  {
+    "path": "internal/storage/correctness_test.go",
+    "prior_expected": "def7d2f96c4ae173de1cf5e69a11aff71ea704141de1a4f8b0b43c32223a6039",
+    "current": "def7d2f96c4ae173de1cf5e69a11aff71ea704141de1a4f8b0b43c32223a6039",
+    "matches": true,
+    "disposition": "unchanged tested source"
+  },
+  {
+    "path": "internal/storage/open.go",
+    "prior_expected": "bdc80e7aba4dd2684d1264ed1ec27d2a383163bcf22c7a070bec4c7ddd831e38",
+    "current": "bdc80e7aba4dd2684d1264ed1ec27d2a383163bcf22c7a070bec4c7ddd831e38",
+    "matches": true,
+    "disposition": "unchanged tested source"
+  },
+  {
+    "path": "internal/storage/ownership.go",
+    "prior_expected": "b13a09374b05bf28a4f0ae2e1d6da3caa081f1ffef793ade3fae0952213750fd",
+    "current": "b13a09374b05bf28a4f0ae2e1d6da3caa081f1ffef793ade3fae0952213750fd",
+    "matches": true,
+    "disposition": "unchanged tested source"
+  },
+  {
+    "path": "internal/storage/schema.go",
+    "prior_expected": "c10188543ab4a5294c0772c82d2999cbc59e1812de392641cf757dcf2d927ce1",
+    "current": "c10188543ab4a5294c0772c82d2999cbc59e1812de392641cf757dcf2d927ce1",
+    "matches": true,
+    "disposition": "unchanged tested source"
+  },
+  {
+    "path": "internal/storage/store.go",
+    "prior_expected": "bd2533b9336e9f9d76ace7a3c6b3360f3d46507a6237c1b960e993148f2e2e82",
+    "current": "bd2533b9336e9f9d76ace7a3c6b3360f3d46507a6237c1b960e993148f2e2e82",
+    "matches": true,
+    "disposition": "unchanged tested source"
+  },
+  {
+    "path": "internal/storage/store_test.go",
+    "prior_expected": "6822f21d92715d57bdc989f413e418324808b6c7578ea765dd02cf57884ee1cd",
+    "current": "6822f21d92715d57bdc989f413e418324808b6c7578ea765dd02cf57884ee1cd",
+    "matches": true,
+    "disposition": "unchanged tested source"
+  }
+]

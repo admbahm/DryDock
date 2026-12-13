@@ -1,0 +1,270 @@
+["go", "test", "-count=1", "-v", "./internal/contract", "./internal/storage", "./internal/controller"]
+=== RUN   TestB1ContractValidationAndExactByteDigest
+--- PASS: TestB1ContractValidationAndExactByteDigest (0.00s)
+=== RUN   TestB1Rejections
+=== RUN   TestB1Rejections/duplicate_top_level_key
+=== RUN   TestB1Rejections/duplicate_nested_key
+=== RUN   TestB1Rejections/case_variant_key_rejected
+=== RUN   TestB1Rejections/missing_and_null_expected_exit_code_rejected
+=== RUN   TestB1Rejections/invalid_utf8_and_unpaired_surrogate_rejected
+=== RUN   TestB1Rejections/parsed_integrity_detects_post_parse_mutation
+=== RUN   TestB1Rejections/unknown_field
+=== RUN   TestB1Rejections/trailing_json
+=== RUN   TestB1Rejections/unsupported_version
+=== RUN   TestB1Rejections/traversal_allowed_path
+=== RUN   TestB1Rejections/absolute_allowed_path
+=== RUN   TestB1Rejections/forbidden_overlap
+=== RUN   TestB1Rejections/malformed_base_commit
+=== RUN   TestB1Rejections/malformed_profile_digest
+=== RUN   TestB1Rejections/unresolved_repo
+=== RUN   TestB1Rejections/unresolved_profile
+=== RUN   TestB1Rejections/unresolved_sandbox
+=== RUN   TestB1Rejections/unresolved_worker
+=== RUN   TestB1Rejections/unresolved_artifact
+=== RUN   TestB1Rejections/missing_checks
+=== RUN   TestB1Rejections/missing_criteria
+=== RUN   TestB1Rejections/unknown_criterion_check
+=== RUN   TestB1Rejections/empty_argv
+=== RUN   TestB1Rejections/zero_diff_limit
+=== RUN   TestB1Rejections/attempt_wall_gt_task_wall
+=== RUN   TestB1Rejections/reserve_exceeds_hard_limit
+=== RUN   TestB1Rejections/negative_reserve
+=== RUN   TestB1Rejections/frontier_allowed_enabled
+=== RUN   TestB1Rejections/escalation_enabled
+=== RUN   TestB1Rejections/network_not_none
+=== RUN   TestB1Rejections/env_embedded_secret
+=== RUN   TestB1Rejections/high_risk_class
+--- PASS: TestB1Rejections (0.00s)
+    --- PASS: TestB1Rejections/duplicate_top_level_key (0.00s)
+    --- PASS: TestB1Rejections/duplicate_nested_key (0.00s)
+    --- PASS: TestB1Rejections/case_variant_key_rejected (0.00s)
+    --- PASS: TestB1Rejections/missing_and_null_expected_exit_code_rejected (0.00s)
+    --- PASS: TestB1Rejections/invalid_utf8_and_unpaired_surrogate_rejected (0.00s)
+    --- PASS: TestB1Rejections/parsed_integrity_detects_post_parse_mutation (0.00s)
+    --- PASS: TestB1Rejections/unknown_field (0.00s)
+    --- PASS: TestB1Rejections/trailing_json (0.00s)
+    --- PASS: TestB1Rejections/unsupported_version (0.00s)
+    --- PASS: TestB1Rejections/traversal_allowed_path (0.00s)
+    --- PASS: TestB1Rejections/absolute_allowed_path (0.00s)
+    --- PASS: TestB1Rejections/forbidden_overlap (0.00s)
+    --- PASS: TestB1Rejections/malformed_base_commit (0.00s)
+    --- PASS: TestB1Rejections/malformed_profile_digest (0.00s)
+    --- PASS: TestB1Rejections/unresolved_repo (0.00s)
+    --- PASS: TestB1Rejections/unresolved_profile (0.00s)
+    --- PASS: TestB1Rejections/unresolved_sandbox (0.00s)
+    --- PASS: TestB1Rejections/unresolved_worker (0.00s)
+    --- PASS: TestB1Rejections/unresolved_artifact (0.00s)
+    --- PASS: TestB1Rejections/missing_checks (0.00s)
+    --- PASS: TestB1Rejections/missing_criteria (0.00s)
+    --- PASS: TestB1Rejections/unknown_criterion_check (0.00s)
+    --- PASS: TestB1Rejections/empty_argv (0.00s)
+    --- PASS: TestB1Rejections/zero_diff_limit (0.00s)
+    --- PASS: TestB1Rejections/attempt_wall_gt_task_wall (0.00s)
+    --- PASS: TestB1Rejections/reserve_exceeds_hard_limit (0.00s)
+    --- PASS: TestB1Rejections/negative_reserve (0.00s)
+    --- PASS: TestB1Rejections/frontier_allowed_enabled (0.00s)
+    --- PASS: TestB1Rejections/escalation_enabled (0.00s)
+    --- PASS: TestB1Rejections/network_not_none (0.00s)
+    --- PASS: TestB1Rejections/env_embedded_secret (0.00s)
+    --- PASS: TestB1Rejections/high_risk_class (0.00s)
+=== RUN   TestB9GenericSecondDomainProfile
+--- PASS: TestB9GenericSecondDomainProfile (0.00s)
+PASS
+ok  	drydock/internal/contract	0.101s
+=== RUN   TestFocusedIntentOrdering
+    correctness_test.go:65: control obsolete version rejected: stale expected task state or version: got (INSPECTING, v3) want (INSPECTING, v2)
+    correctness_test.go:72: A version=2 B version=3 checkpoint={"decision":"B"}; A completion state= version=3 checkpoint={"decision":"B"}
+--- PASS: TestFocusedIntentOrdering (0.01s)
+=== RUN   TestFocusedZeroAttemptSettlement
+=== RUN   TestFocusedZeroAttemptSettlement/zero_false
+    correctness_test.go:107: completed attempts=1 limit=2 consumed=1
+    correctness_test.go:107: completed attempts=2 limit=2 consumed=2
+    correctness_test.go:92: third attempt rejected: budget limit or verification reserve would be exceeded
+=== RUN   TestFocusedZeroAttemptSettlement/zero_true
+    correctness_test.go:107: completed attempts=1 limit=2 consumed=1
+    correctness_test.go:107: completed attempts=2 limit=2 consumed=2
+    correctness_test.go:92: third attempt rejected: budget limit or verification reserve would be exceeded
+--- PASS: TestFocusedZeroAttemptSettlement (0.01s)
+    --- PASS: TestFocusedZeroAttemptSettlement/zero_false (0.01s)
+    --- PASS: TestFocusedZeroAttemptSettlement/zero_true (0.00s)
+=== RUN   TestFocusedReconcileBeforeLate
+    correctness_test.go:146: before=7 after=7 replay=7 idempotent=true overrun=false
+--- PASS: TestFocusedReconcileBeforeLate (0.00s)
+=== RUN   TestFocusedOverrunResume
+    correctness_test.go:163: overrun=true consumed=101 limit=100 blocked gate=BLOCKED_BUDGET_OVERRUN resume err=budget account is blocked due to prior overrun state= gate=
+--- PASS: TestFocusedOverrunResume (0.00s)
+=== RUN   TestFocusedReviewBinding
+=== RUN   TestFocusedReviewBinding/same_revision_unrelated_summary
+    correctness_test.go:212: completion err=task execution gate is blocked: missing or mismatched candidate inspection evidence state=INSPECTING gate=BLOCKED_UNQUALIFIED unknown=false
+=== RUN   TestFocusedReviewBinding/other_task
+    correctness_test.go:212: completion err=task execution gate is blocked: missing or mismatched candidate inspection evidence state=INSPECTING gate=BLOCKED_UNQUALIFIED unknown=false
+=== RUN   TestFocusedReviewBinding/old_revision
+    correctness_test.go:212: completion err=task execution gate is blocked: missing or mismatched candidate inspection evidence state=INSPECTING gate=BLOCKED_UNQUALIFIED unknown=false
+=== RUN   TestFocusedReviewBinding/completion_other_task
+    correctness_test.go:212: completion err=cross-task or cross-revision identity mismatch: intent "inspection" belongs to (focus, rev 1), not (other, rev 1) state=INSPECTING gate=BLOCKED_UNQUALIFIED unknown=false
+=== RUN   TestFocusedReviewBinding/completion_old_revision
+    correctness_test.go:212: completion err=cross-task or cross-revision identity mismatch: intent "inspection" belongs to (focus, rev 2), not (focus, rev 1) state=INSPECTING gate=BLOCKED_UNQUALIFIED unknown=false
+--- PASS: TestFocusedReviewBinding (0.02s)
+    --- PASS: TestFocusedReviewBinding/same_revision_unrelated_summary (0.00s)
+    --- PASS: TestFocusedReviewBinding/other_task (0.00s)
+    --- PASS: TestFocusedReviewBinding/old_revision (0.00s)
+    --- PASS: TestFocusedReviewBinding/completion_other_task (0.00s)
+    --- PASS: TestFocusedReviewBinding/completion_old_revision (0.00s)
+=== RUN   TestFocusedReviewOperationIdentity
+    correctness_test.go:242: worker completion outcome= state= inspection completion rows=0
+--- PASS: TestFocusedReviewOperationIdentity (0.00s)
+=== RUN   TestReviewEvidenceBindings
+=== RUN   TestReviewEvidenceBindings/valid
+=== RUN   TestReviewEvidenceBindings/operation
+=== RUN   TestReviewEvidenceBindings/task
+=== RUN   TestReviewEvidenceBindings/revision
+=== RUN   TestReviewEvidenceBindings/candidate
+=== RUN   TestReviewEvidenceBindings/profile
+=== RUN   TestReviewEvidenceBindings/checks
+=== RUN   TestReviewEvidenceBindings/policy
+=== RUN   TestReviewEvidenceBindings/artifact_task
+=== RUN   TestReviewEvidenceBindings/artifact_revision
+=== RUN   TestReviewEvidenceBindings/artifact_digest
+=== RUN   TestReviewEvidenceBindings/artifact_kind
+--- PASS: TestReviewEvidenceBindings (0.06s)
+    --- PASS: TestReviewEvidenceBindings/valid (0.01s)
+    --- PASS: TestReviewEvidenceBindings/operation (0.01s)
+    --- PASS: TestReviewEvidenceBindings/task (0.01s)
+    --- PASS: TestReviewEvidenceBindings/revision (0.01s)
+    --- PASS: TestReviewEvidenceBindings/candidate (0.01s)
+    --- PASS: TestReviewEvidenceBindings/profile (0.00s)
+    --- PASS: TestReviewEvidenceBindings/checks (0.01s)
+    --- PASS: TestReviewEvidenceBindings/policy (0.01s)
+    --- PASS: TestReviewEvidenceBindings/artifact_task (0.00s)
+    --- PASS: TestReviewEvidenceBindings/artifact_revision (0.00s)
+    --- PASS: TestReviewEvidenceBindings/artifact_digest (0.00s)
+    --- PASS: TestReviewEvidenceBindings/artifact_kind (0.01s)
+=== RUN   TestUnknownSettlementReviewAndSpendingGates
+=== RUN   TestUnknownSettlementReviewAndSpendingGates/AWAITING_REVIEW
+=== RUN   TestUnknownSettlementReviewAndSpendingGates/BLOCKED
+--- PASS: TestUnknownSettlementReviewAndSpendingGates (0.01s)
+    --- PASS: TestUnknownSettlementReviewAndSpendingGates/AWAITING_REVIEW (0.01s)
+    --- PASS: TestUnknownSettlementReviewAndSpendingGates/BLOCKED (0.01s)
+=== RUN   TestReconciledUsageConflictAndConcurrentLateCompletion
+=== RUN   TestReconciledUsageConflictAndConcurrentLateCompletion/conflict
+=== RUN   TestReconciledUsageConflictAndConcurrentLateCompletion/concurrent
+--- PASS: TestReconciledUsageConflictAndConcurrentLateCompletion (0.01s)
+    --- PASS: TestReconciledUsageConflictAndConcurrentLateCompletion/conflict (0.00s)
+    --- PASS: TestReconciledUsageConflictAndConcurrentLateCompletion/concurrent (0.00s)
+=== RUN   TestCurrentNonInspectionCannotEstablishReview
+--- PASS: TestCurrentNonInspectionCannotEstablishReview (0.00s)
+=== RUN   TestInspectionCompletionRollback
+--- PASS: TestInspectionCompletionRollback (0.00s)
+=== RUN   TestAttemptReconciliationIgnoresZeroSettlement
+--- PASS: TestAttemptReconciliationIgnoresZeroSettlement (0.00s)
+=== RUN   TestV2IntentBindingCannotBeReplaced
+--- PASS: TestV2IntentBindingCannotBeReplaced (0.00s)
+=== RUN   Test002ProbeAttemptLimitBypassWithoutStartAttempt
+=== RUN   Test002ProbeAttemptLimitBypassWithoutStartAttempt/no_attempt
+    review002_test.go:62: intent err=active authorized attempt required state= attempts=2 tool_calls worker_consumed=2
+=== RUN   Test002ProbeAttemptLimitBypassWithoutStartAttempt/reuse_terminated_attempt
+    review002_test.go:62: intent err=active authorized attempt required state= attempts=2 tool_calls worker_consumed=2
+--- PASS: Test002ProbeAttemptLimitBypassWithoutStartAttempt (0.01s)
+    --- PASS: Test002ProbeAttemptLimitBypassWithoutStartAttempt/no_attempt (0.00s)
+    --- PASS: Test002ProbeAttemptLimitBypassWithoutStartAttempt/reuse_terminated_attempt (0.00s)
+=== RUN   Test002ProbeReviewEvidenceSelfAttestation
+    review002_test.go:98: err=task execution gate is blocked state= events=2
+--- PASS: Test002ProbeReviewEvidenceSelfAttestation (0.00s)
+=== RUN   Test002ProbeLateThenReconcileChargedOnce
+    review002_test.go:125: reconcile-after-late err=reservation r-op1 is SETTLED, not HELD_AMBIGUOUS worker_consumed=1
+--- PASS: Test002ProbeLateThenReconcileChargedOnce (0.01s)
+=== RUN   Test002ProbeSchemaV1Rejected
+    review002_test.go:151: open err=unsupported schema version 1 (supported: 2) main_file_unchanged=true
+--- PASS: Test002ProbeSchemaV1Rejected (0.00s)
+=== RUN   Test002Lifecycle
+--- PASS: Test002Lifecycle (0.01s)
+=== RUN   Test002IndependentObservations
+=== RUN   Test002IndependentObservations/absent
+=== RUN   Test002IndependentObservations/missing
+=== RUN   Test002IndependentObservations/failure
+=== RUN   Test002IndependentObservations/scope
+=== RUN   Test002IndependentObservations/digest
+--- PASS: Test002IndependentObservations (0.02s)
+    --- PASS: Test002IndependentObservations/absent (0.00s)
+    --- PASS: Test002IndependentObservations/missing (0.00s)
+    --- PASS: Test002IndependentObservations/failure (0.00s)
+    --- PASS: Test002IndependentObservations/scope (0.00s)
+    --- PASS: Test002IndependentObservations/digest (0.00s)
+=== RUN   Test002UnsupportedEvidence
+=== RUN   Test002UnsupportedEvidence/v1
+=== RUN   Test002UnsupportedEvidence/future-wal
+=== RUN   Test002UnsupportedEvidence/unknown
+=== RUN   Test002UnsupportedEvidence/hot-journal
+--- PASS: Test002UnsupportedEvidence (0.01s)
+    --- PASS: Test002UnsupportedEvidence/v1 (0.00s)
+    --- PASS: Test002UnsupportedEvidence/future-wal (0.01s)
+    --- PASS: Test002UnsupportedEvidence/unknown (0.00s)
+    --- PASS: Test002UnsupportedEvidence/hot-journal (0.00s)
+=== RUN   TestB2IdempotentAdmissionAndRevisionIntegrity
+--- PASS: TestB2IdempotentAdmissionAndRevisionIntegrity (0.01s)
+=== RUN   TestB3AtomicTransitionsAndFaultInjection
+=== RUN   TestB3AtomicTransitionsAndFaultInjection/intent_fault_after_attempt_insert
+=== RUN   TestB3AtomicTransitionsAndFaultInjection/intent_fault_after_intent_insert
+=== RUN   TestB3AtomicTransitionsAndFaultInjection/intent_fault_after_reservation_0
+=== RUN   TestB3AtomicTransitionsAndFaultInjection/intent_fault_after_reservation_1
+=== RUN   TestB3AtomicTransitionsAndFaultInjection/intent_fault_after_reservations_insert
+=== RUN   TestB3AtomicTransitionsAndFaultInjection/intent_fault_after_task_update
+=== RUN   TestB3AtomicTransitionsAndFaultInjection/intent_fault_after_event_insert
+=== RUN   TestB3AtomicTransitionsAndFaultInjection/intent_fault_before_commit
+=== RUN   TestB3AtomicTransitionsAndFaultInjection/independent_connection_and_single_active_attempt
+--- PASS: TestB3AtomicTransitionsAndFaultInjection (0.03s)
+    --- PASS: TestB3AtomicTransitionsAndFaultInjection/intent_fault_after_attempt_insert (0.00s)
+    --- PASS: TestB3AtomicTransitionsAndFaultInjection/intent_fault_after_intent_insert (0.00s)
+    --- PASS: TestB3AtomicTransitionsAndFaultInjection/intent_fault_after_reservation_0 (0.00s)
+    --- PASS: TestB3AtomicTransitionsAndFaultInjection/intent_fault_after_reservation_1 (0.00s)
+    --- PASS: TestB3AtomicTransitionsAndFaultInjection/intent_fault_after_reservations_insert (0.00s)
+    --- PASS: TestB3AtomicTransitionsAndFaultInjection/intent_fault_after_task_update (0.00s)
+    --- PASS: TestB3AtomicTransitionsAndFaultInjection/intent_fault_after_event_insert (0.00s)
+    --- PASS: TestB3AtomicTransitionsAndFaultInjection/intent_fault_before_commit (0.00s)
+    --- PASS: TestB3AtomicTransitionsAndFaultInjection/independent_connection_and_single_active_attempt (0.01s)
+=== RUN   TestB4BudgetsMultiResourceReserveUnknownAndOverrun
+--- PASS: TestB4BudgetsMultiResourceReserveUnknownAndOverrun (0.01s)
+=== RUN   TestB5ImmutableOperationsAndIdentityIntegrity
+--- PASS: TestB5ImmutableOperationsAndIdentityIntegrity (0.00s)
+=== RUN   TestB8PersistenceFailuresOwnershipAndLockTimeout
+=== RUN   TestB8PersistenceFailuresOwnershipAndLockTimeout/unsupported_schema_version
+=== RUN   TestB8PersistenceFailuresOwnershipAndLockTimeout/bounded_busy_timeout
+=== RUN   TestB8PersistenceFailuresOwnershipAndLockTimeout/exclusive_ownership_and_independent_handle_safety
+--- PASS: TestB8PersistenceFailuresOwnershipAndLockTimeout (1.04s)
+    --- PASS: TestB8PersistenceFailuresOwnershipAndLockTimeout/unsupported_schema_version (0.00s)
+    --- PASS: TestB8PersistenceFailuresOwnershipAndLockTimeout/bounded_busy_timeout (1.02s)
+    --- PASS: TestB8PersistenceFailuresOwnershipAndLockTimeout/exclusive_ownership_and_independent_handle_safety (0.02s)
+=== RUN   TestRegressionAllReviewFindings
+=== RUN   TestRegressionAllReviewFindings/late_completion_preserves_evidence_and_usage_without_overwriting_state
+=== RUN   TestRegressionAllReviewFindings/storage_blocks_direct_intent_to_awaiting_review
+--- PASS: TestRegressionAllReviewFindings (0.01s)
+    --- PASS: TestRegressionAllReviewFindings/late_completion_preserves_evidence_and_usage_without_overwriting_state (0.01s)
+    --- PASS: TestRegressionAllReviewFindings/storage_blocks_direct_intent_to_awaiting_review (0.00s)
+PASS
+ok  	drydock/internal/storage	1.400s
+=== RUN   TestB7GatesNoDispatchNoAcceptedAndUnverifiedArtifactBlocked
+--- PASS: TestB7GatesNoDispatchNoAcceptedAndUnverifiedArtifactBlocked (0.01s)
+=== RUN   TestB9HistoryLineageAndSecondProfileSurviveRestart
+--- PASS: TestB9HistoryLineageAndSecondProfileSurviveRestart (0.01s)
+=== RUN   TestAmendment2ControllerOwnershipRejectsSecondController
+--- PASS: TestAmendment2ControllerOwnershipRejectsSecondController (0.01s)
+=== RUN   TestBoundReviewWithUnknownUsageThroughController
+--- PASS: TestBoundReviewWithUnknownUsageThroughController (0.00s)
+=== RUN   Test002ControllerNoAttempt
+--- PASS: Test002ControllerNoAttempt (0.00s)
+=== RUN   TestB6CrashRecoverySubprocessHelper
+--- PASS: TestB6CrashRecoverySubprocessHelper (0.00s)
+=== RUN   TestB6CrashRecoveryScenarios
+=== RUN   TestB6CrashRecoveryScenarios/before_intent_commit
+=== RUN   TestB6CrashRecoveryScenarios/after_intent_before_completion
+=== RUN   TestB6CrashRecoveryScenarios/during_completion_before_commit
+=== RUN   TestB6CrashRecoveryScenarios/after_completion_commit
+--- PASS: TestB6CrashRecoveryScenarios (0.07s)
+    --- PASS: TestB6CrashRecoveryScenarios/before_intent_commit (0.02s)
+    --- PASS: TestB6CrashRecoveryScenarios/after_intent_before_completion (0.02s)
+    --- PASS: TestB6CrashRecoveryScenarios/during_completion_before_commit (0.02s)
+    --- PASS: TestB6CrashRecoveryScenarios/after_completion_commit (0.02s)
+PASS
+ok  	drydock/internal/controller	0.181s
+
+exit: 0

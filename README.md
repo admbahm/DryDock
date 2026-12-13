@@ -24,11 +24,20 @@ universal correctness. Passing inspection means `AWAITING_REVIEW`, not `ACCEPTED
 
 ## Current state
 
-Early-stage, under active development. **M0 runtime is UNQUALIFIED; M1 is NOT
-STARTED.** The repository contains a Go CLI prerequisite check and experimental
-qualification tooling. It does not yet execute task contracts. SQLite persistence,
-worker orchestration, independent task inspection, Ollama/frontier integration,
-escalation and a TUI are planned, not operational.
+**M0 runtime remains UNQUALIFIED; I2 remains UNACCEPTED.** The feature-branch
+candidate implements isolated Go contract, SQLite ledger and controller APIs with
+synthetic regression tests. Antigravity verified five fixes on tested paths in 001.
+Remediation 002 addresses attempt lifecycle, inspection records and schema
+rejection. Independent verification remains open. Eight unchanged adversarial
+tests fail at attempt-free setup. Separate adjusted fixtures pass. See [current handoff](docs/HANDOFF.md) for the exact candidate,
+authorization and Antigravity review instructions.
+
+The CLI still reports prerequisites only. There is no task dispatch, engineering
+worker, independent check executor, provider integration, TUI or human acceptance
+path. Synthetic inspector records exercise trusted internal binding/storage semantics, not
+actual candidate inspection. Schema v2 rejects v1 databases; no migration was
+implemented or performed. [Compatibility and deferred migration](docs/decisions.md#i2-schema-compatibility--current-schema-only)
+apply to existing databases.
 
 All four qualification campaigns are INCONCLUSIVE. In m0-004, rootless Docker
 operated and several bounded-resource/synthetic-isolation probes produced
@@ -39,7 +48,11 @@ Cleanup found no campaign containers or job cgroups remaining.
 
 ## Development
 
-Requires Go 1.24+; Python 3 is used for experimental M0 tooling/tests.
+Requires Go 1.24+ and the dependencies pinned in `go.mod`/`go.sum`; the local I2
+record used Go 1.24.5 on darwin/arm64. Python 3 is used for experimental M0
+tooling/tests and the documented temporary-overlay setup. See
+[development guidance](docs/development.md#i2-independent-verification) for bounded
+I2 checks; no dependency download or test execution is implied by reading it.
 
 ```sh
 go test ./...
@@ -64,6 +77,7 @@ qualification. No automatic push, merge, release or deployment is part of DryDoc
 - [Original authoritative PRD](docs/DryDock_PRD_v0.1.1.docx)
 - [Versioned December requirements amendment](docs/requirements-2026-12-08.md)
 - [Requirement traceability](docs/requirement-traceability.md)
+- [I2 remediation and permanent regressions](docs/i2-correctness-remediation.md)
 - [Reference workload contract](docs/reference-workload.md)
 - [I1 qualification proposal](docs/work-package-i1.md)
 - [I2 isolated control-plane proposal](docs/work-package-i2.md)

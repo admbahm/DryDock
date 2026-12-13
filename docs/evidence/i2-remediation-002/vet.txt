@@ -1,0 +1,3 @@
+["go", "vet", "./internal/contract", "./internal/storage", "./internal/controller"]
+
+exit: 0

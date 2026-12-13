@@ -4,9 +4,9 @@
 package storage
 
 // CurrentSchemaVersion is the only supported schema version in I2.
-const CurrentSchemaVersion = 1
+const CurrentSchemaVersion = 2
 
-var requiredTablesV1 = []string{
+var requiredTablesV2 = []string{
 	"schema_migrations",
 	"contract_revisions",
 	"tasks",
@@ -20,11 +20,11 @@ var requiredTablesV1 = []string{
 	"artifact_refs",
 }
 
-var requiredIndexesV1 = []string{
+var requiredIndexesV2 = []string{
 	"idx_attempts_one_active",
 }
 
-var requiredTriggersV1 = []string{
+var requiredTriggersV2 = []string{
 	"trg_contract_revisions_no_update",
 	"trg_contract_revisions_no_delete",
 	"trg_operation_intents_no_update",
@@ -35,7 +35,7 @@ var requiredTriggersV1 = []string{
 	"trg_events_no_delete",
 }
 
-const schemaV1SQL = `
+const schemaV2SQL = `
 CREATE TABLE schema_migrations (
 	version    INTEGER PRIMARY KEY,
 	applied_at TEXT NOT NULL
@@ -124,6 +124,8 @@ CREATE TABLE operation_intents (
 	attempt_id        TEXT,
 	owner_session_id  TEXT    NOT NULL DEFAULT '',
 	operation_type    TEXT    NOT NULL,
+	state_version     INTEGER NOT NULL CHECK (state_version >= 2),
+	candidate_digest  TEXT NOT NULL DEFAULT '',
 	payload_digest    TEXT    NOT NULL,
 	policy_revision   TEXT    NOT NULL,
 	tool_ref          TEXT    NOT NULL,
@@ -157,6 +159,7 @@ CREATE TABLE operation_completions (
 	result_digest      TEXT    NOT NULL,
 	usage_json         TEXT    NOT NULL,
 	settlements_digest TEXT    NOT NULL DEFAULT '',
+	inspection_json    TEXT    NOT NULL DEFAULT 'null',
 	completed_at       TEXT    NOT NULL,
 	FOREIGN KEY (operation_id, task_id, contract_revision)
 		REFERENCES operation_intents(operation_id, task_id, contract_revision)
@@ -241,7 +244,7 @@ CREATE TABLE findings (
 	attempt_id        TEXT,
 	kind              TEXT    NOT NULL CHECK (kind IN (
 		'UNRESOLVED_GATE', 'DECISION', 'AMBIGUITY',
-		'CLEANUP_OBLIGATION', 'BUDGET_OVERRUN', 'POLICY_DENIAL'
+		'CLEANUP_OBLIGATION', 'BUDGET_OVERRUN', 'POLICY_DENIAL', 'USAGE_UNKNOWN'
 	)),
 	resolved          INTEGER NOT NULL DEFAULT 0 CHECK (resolved IN (0, 1)),
 	detail_json       TEXT    NOT NULL,

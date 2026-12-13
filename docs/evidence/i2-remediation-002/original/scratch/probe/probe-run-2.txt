@@ -1,0 +1,22 @@
+=== RUN   TestProbeAttemptLimitBypassWithoutStartAttempt
+=== RUN   TestProbeAttemptLimitBypassWithoutStartAttempt/no_attempt
+    zz_independent_probe_test.go:52: intent err=<nil> state=RUNNING attempts=2 tool_calls worker_consumed=2
+    zz_independent_probe_test.go:59: completion err=<nil> state=QUEUED tool_calls worker_consumed=3
+    zz_independent_probe_test.go:60: DD-E09 attempt limit: resource-consuming RUNNING intent committed after limit exhausted (no_attempt)
+=== RUN   TestProbeAttemptLimitBypassWithoutStartAttempt/reuse_terminated_attempt
+    zz_independent_probe_test.go:52: intent err=<nil> state=RUNNING attempts=2 tool_calls worker_consumed=2
+    zz_independent_probe_test.go:59: completion err=stale expected task state or version: attempt "a2" is FAILED, not ACTIVE (use RecordLateCompletion for late evidence) state= tool_calls worker_consumed=2
+    zz_independent_probe_test.go:60: DD-E09 attempt limit: resource-consuming RUNNING intent committed after limit exhausted (reuse_terminated_attempt)
+--- FAIL: TestProbeAttemptLimitBypassWithoutStartAttempt (0.01s)
+    --- FAIL: TestProbeAttemptLimitBypassWithoutStartAttempt/no_attempt (0.01s)
+    --- FAIL: TestProbeAttemptLimitBypassWithoutStartAttempt/reuse_terminated_attempt (0.00s)
+=== RUN   TestProbeReviewEvidenceSelfAttestation
+    zz_independent_probe_test.go:84: err=<nil> state=AWAITING_REVIEW events=3
+    zz_independent_probe_test.go:86: OBSERVED: AWAITING_REVIEW reached via review_evidence with no inspection-typed operation in history
+--- PASS: TestProbeReviewEvidenceSelfAttestation (0.00s)
+=== RUN   TestProbeLateThenReconcileChargedOnce
+    zz_independent_probe_test.go:111: reconcile-after-late err=reservation r-op1 is SETTLED, not HELD_AMBIGUOUS worker_consumed=1
+--- PASS: TestProbeLateThenReconcileChargedOnce (0.00s)
+FAIL
+FAIL	drydock/internal/storage	0.119s
+FAIL

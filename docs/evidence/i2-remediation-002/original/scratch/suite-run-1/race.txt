@@ -1,0 +1,3 @@
+ok  	drydock/internal/contract	1.108s
+ok  	drydock/internal/storage	4.363s
+ok  	drydock/internal/controller	1.705s

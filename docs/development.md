@@ -1,8 +1,11 @@
 # Development and bootstrap
 
-Go 1.24+ and Python 3 are sufficient for existing local checks. No dependency
-installation, model account or Docker daemon is required for the unit suite on
-macOS. A Linux preflight test may inspect Docker metadata but creates no jobs.
+Go 1.24+, Python 3 and cached dependencies pinned in `go.mod`/`go.sum` support
+the local checks. The I2 candidate uses `modernc.org/sqlite v1.38.2`; an offline
+run requires those modules already available. No model account or Docker daemon
+is required for the I2 unit suite. Missing dependencies are a reported blocker,
+not permission to install them. A Linux preflight test outside the bounded I2
+suite may inspect Docker metadata but creates no jobs.
 
 ```sh
 gofmt -w cmd/drydock/*.go internal/sandbox/*.go tools/m0probe/*.go
@@ -20,8 +23,35 @@ approved writable directory. Build outputs in `bin/`, Python bytecode caches and
 IDE files are ignored. Evidence archives are intentionally versioned, not caches.
 
 The Go module remains `drydock`; changing its import path to the GitHub module
-path is deferred rather than mixed into publication housekeeping. No SQLite
-implementation/dependency is installed yet.
+path is deferred rather than mixed into publication housekeeping. Isolated I2
+contract/controller/storage APIs and SQLite persistence now exist. Current
+implementation and review status are in [HANDOFF](HANDOFF.md); the general checks
+above are not authorization to run campaigns or expand the active task.
+
+## I2 independent verification
+
+For authorized local verification of [002](evidence/i2-remediation-002/README.md),
+start from the working tree in [HANDOFF](HANDOFF.md), including untracked files.
+Verify both hash lists before and after. Use disposable databases only. Do not
+run the archived scratch runner, install dependencies, contact providers, dispatch
+workers, alter evidence or repair failures as part of independent review.
+
+```sh
+packet=docs/evidence/i2-remediation-002
+shasum -a 256 -c "$packet/candidate.sha256"
+(cd "$packet" && shasum -a 256 -c manifest.sha256)
+python3 "$packet/verify.py.txt" current preserved probes adapted repeat race vet
+```
+
+The replay helper uses local Go and cached modules offline, writes overlays and
+logs into a new temporary directory and reports each exit code. Expect an overall
+failure if any suite fails. Preserve the original independent sources unmodified.
+Inspect the separate fixture changes before interpreting adjusted results.
+The probe overlay excludes the promoted test file to avoid duplicate helpers.
+Review both the legacy replacement assertion (which can hit NOT NULL first)
+and `TestV2IntentBindingCannotBeReplaced` with all required columns.
+Current-schema only, with migration and export deferred under DD-E10.
+Local test passes do not qualify Linux or constitute acceptance.
 
 ## Known execution-host bootstrap
 

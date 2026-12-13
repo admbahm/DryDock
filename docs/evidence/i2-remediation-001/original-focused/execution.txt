@@ -1,0 +1,58 @@
+argv: ["go", "test", "-count=1", "-v", "-overlay", "/private/tmp/drydock-i2-focused-e44f9bd/overlay.json", "-run", "^TestFocused", "./internal/storage"]
+=== RUN   TestFocusedIntentOrdering
+    focused_review_test.go:47: control obsolete version rejected: stale expected task state or version: got (INSPECTING, v3) want (INSPECTING, v2)
+    focused_review_test.go:52: A version=2 B version=3 checkpoint={"decision":"B"}; A completion state=QUEUED version=4 checkpoint={"decision":"old-completion"}
+    focused_review_test.go:54: older intent overwrote newer task decision using current version
+--- FAIL: TestFocusedIntentOrdering (0.01s)
+=== RUN   TestFocusedZeroAttemptSettlement
+=== RUN   TestFocusedZeroAttemptSettlement/zero_false
+    focused_review_test.go:81: completed attempts=1 limit=2 consumed=1
+    focused_review_test.go:81: completed attempts=2 limit=2 consumed=2
+    focused_review_test.go:66: third attempt rejected: resource local_attempts: budget limit or verification reserve would be exceeded: total usage 2 + 1 exceeds hard_limit 2
+=== RUN   TestFocusedZeroAttemptSettlement/zero_true
+    focused_review_test.go:81: completed attempts=1 limit=2 consumed=0
+    focused_review_test.go:83: mandatory attempt count lost: got 0 want 1
+    focused_review_test.go:81: completed attempts=2 limit=2 consumed=0
+    focused_review_test.go:83: mandatory attempt count lost: got 0 want 2
+    focused_review_test.go:81: completed attempts=3 limit=2 consumed=0
+    focused_review_test.go:83: mandatory attempt count lost: got 0 want 3
+    focused_review_test.go:86: third attempt admitted despite limit 2
+--- FAIL: TestFocusedZeroAttemptSettlement (0.01s)
+    --- PASS: TestFocusedZeroAttemptSettlement/zero_false (0.00s)
+    --- FAIL: TestFocusedZeroAttemptSettlement/zero_true (0.01s)
+=== RUN   TestFocusedReconcileBeforeLate
+    focused_review_test.go:120: before=7 after=14 replay=14 idempotent=true overrun=true
+    focused_review_test.go:122: same operation usage charged twice across reconciliation and late completion
+--- FAIL: TestFocusedReconcileBeforeLate (0.00s)
+=== RUN   TestFocusedOverrunResume
+    focused_review_test.go:137: overrun=true consumed=101 limit=100 blocked gate=BLOCKED_BUDGET_OVERRUN resume err=<nil> state=QUEUED gate=BLOCKED_UNQUALIFIED
+    focused_review_test.go:142: new resource reservation err=<nil> next state=RUNNING gate=BLOCKED_UNQUALIFIED
+    focused_review_test.go:144: hard-limit overrun followed by resume and new resource reservation
+--- FAIL: TestFocusedOverrunResume (0.00s)
+=== RUN   TestFocusedReviewBinding
+=== RUN   TestFocusedReviewBinding/same_revision_unrelated_summary
+    focused_review_test.go:187: completion err=<nil> state=AWAITING_REVIEW gate=BLOCKED_UNQUALIFIED unknown=false
+    focused_review_test.go:189: review reached without relevant candidate binding or clean settlement
+=== RUN   TestFocusedReviewBinding/other_task
+    focused_review_test.go:187: completion err=task execution gate is blocked: no verified candidate artifacts for revision 1 state=INSPECTING gate=BLOCKED_UNQUALIFIED unknown=false
+=== RUN   TestFocusedReviewBinding/old_revision
+    focused_review_test.go:187: completion err=task execution gate is blocked: no verified candidate artifacts for revision 2 state=INSPECTING gate=BLOCKED_UNQUALIFIED unknown=false
+=== RUN   TestFocusedReviewBinding/completion_other_task
+    focused_review_test.go:187: completion err=cross-task or cross-revision identity mismatch: intent "inspection" belongs to (focus, rev 1), not (other, rev 1) state=INSPECTING gate=BLOCKED_UNQUALIFIED unknown=false
+=== RUN   TestFocusedReviewBinding/completion_old_revision
+    focused_review_test.go:187: completion err=cross-task or cross-revision identity mismatch: intent "inspection" belongs to (focus, rev 2), not (focus, rev 1) state=INSPECTING gate=BLOCKED_UNQUALIFIED unknown=false
+=== RUN   TestFocusedReviewBinding/unknown_settlement
+    focused_review_test.go:187: completion err=<nil> state=AWAITING_REVIEW gate=BLOCKED_AMBIGUOUS unknown=true
+    focused_review_test.go:189: review reached without relevant candidate binding or clean settlement
+--- FAIL: TestFocusedReviewBinding (0.03s)
+    --- FAIL: TestFocusedReviewBinding/same_revision_unrelated_summary (0.00s)
+    --- PASS: TestFocusedReviewBinding/other_task (0.00s)
+    --- PASS: TestFocusedReviewBinding/old_revision (0.00s)
+    --- PASS: TestFocusedReviewBinding/completion_other_task (0.00s)
+    --- PASS: TestFocusedReviewBinding/completion_old_revision (0.00s)
+    --- FAIL: TestFocusedReviewBinding/unknown_settlement (0.00s)
+FAIL
+FAIL	drydock/internal/storage	0.221s
+FAIL
+
+exit: 1

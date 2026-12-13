@@ -85,6 +85,7 @@ const (
 	FindingUnresolvedGate    = "UNRESOLVED_GATE"
 	FindingDecision          = "DECISION"
 	FindingAmbiguity         = "AMBIGUITY"
+	FindingUsageUnknown      = "USAGE_UNKNOWN"
 	FindingCleanupObligation = "CLEANUP_OBLIGATION"
 	FindingBudgetOverrun     = "BUDGET_OVERRUN"
 	FindingPolicyDenial      = "POLICY_DENIAL"
@@ -99,6 +100,7 @@ const (
 
 // Sentinel errors.
 var (
+	ErrAttemptRequired     = errors.New("active authorized attempt required")
 	ErrNotFound            = errors.New("record not found")
 	ErrContractConflict    = errors.New("contract revision exists with different bytes/digest")
 	ErrStaleRevision       = errors.New("stale contract revision")
@@ -224,6 +226,7 @@ type EventRecord struct {
 }
 
 type OperationCompletionRecord struct {
+	InspectionJSON   string
 	OperationID      string
 	TaskID           string
 	ContractRevision int64
@@ -252,7 +255,21 @@ type ReservationRequest struct {
 	Amount        int64
 }
 
+// InspectionEvidence identifies a separately recorded inspection. Completion
+// flags alone cannot establish that checks ran. I2 has no live inspector.
+type InspectionEvidence struct {
+	OperationID               string
+	TaskID                    string
+	ContractRevision          int64
+	CandidateArtifactID       string
+	CandidateDigest           string
+	VerificationProfileDigest string
+	AllChecksPassed           bool
+	ScopePolicyPassed         bool
+}
+
 type IntentRequest struct {
+	CandidateDigest      string
 	TaskID               string
 	ContractRevision     int64
 	ExpectedState        string
@@ -280,6 +297,7 @@ type UsageSettlement struct {
 }
 
 type CompletionRequest struct {
+	Inspection           *InspectionEvidence
 	TaskID               string
 	ContractRevision     int64
 	OperationID          string
@@ -580,6 +598,9 @@ func (s *Store) CommitIntent(ctx context.Context, req IntentRequest) (TaskRecord
 	seenKinds := make(map[string]struct{}, len(req.Reservations)+1)
 	reservations := make([]ReservationRequest, 0, len(req.Reservations)+1)
 	for _, r := range req.Reservations {
+		if r.ResourceKind == ResourceLocalAttempts && (req.StartAttempt == nil || r.Amount != 1) {
+			return TaskRecord{}, fmt.Errorf("%w: attempt reservations require exactly one new attempt", ErrInvalidBudgetAmount)
+		}
 		if r.ReservationID == "" || r.ResourceKind == "" {
 			return TaskRecord{}, fmt.Errorf("%w: reservation_id and resource_kind required", ErrInvalidBudgetAmount)
 		}
@@ -624,15 +645,74 @@ func (s *Store) CommitIntent(ctx context.Context, req IntentRequest) (TaskRecord
 			return fmt.Errorf("%w: got (%s, v%d) want (%s, v%d)",
 				ErrStaleState, task.State, task.StateVersion, req.ExpectedState, req.ExpectedStateVersion)
 		}
-		if task.CleanupRequired || task.ExecutionGate == GateBlockedCleanup ||
-			task.ExecutionGate == GateBlockedAmbiguous || task.ExecutionGate == GateBlockedBudgetOverrun {
+		readOnlyReview := req.OperationType == "review_evidence" && req.NextState == TaskStateInspecting && req.StartAttempt == nil && req.AttemptID == "" && len(reservations) == 0
+		if req.OperationType == "review_evidence" && !readOnlyReview {
+			return fmt.Errorf("%w: evidence review cannot reserve resources or start attempts", ErrInvalidTransition)
+		}
+		overrun, err := hasBudgetOverrunConn(ctx, conn, req.TaskID)
+		if err != nil {
+			return err
+		}
+		unknown, err := hasUnknownUsageConn(ctx, conn, req.TaskID)
+		if err != nil {
+			return err
+		}
+		if overrun || task.CleanupRequired || task.ExecutionGate == GateBlockedCleanup || task.ExecutionGate == GateBlockedBudgetOverrun ||
+			((unknown || task.ExecutionGate == GateBlockedAmbiguous) && !readOnlyReview) {
 			return fmt.Errorf("%w: gate=%s cleanup_required=%v", ErrGateBlocked, task.ExecutionGate, task.CleanupRequired)
 		}
 
+		if task.State == TaskStateBlocked && !readOnlyReview {
+			return ErrGateBlocked
+		}
+		if task.State == TaskStateCancelled || task.State == TaskStateFailed || task.State == TaskStateRejected || task.State == TaskStateAwaitingReview {
+			return ErrInvalidTransition
+		}
+		if !readOnlyReview && req.StartAttempt == nil && req.AttemptID == "" {
+			return ErrAttemptRequired
+		}
+		if req.StartAttempt != nil && req.AttemptID != "" && req.StartAttempt.AttemptID != req.AttemptID {
+			return ErrIdentityMismatch
+		}
+		if readOnlyReview {
+			var active bool
+			if err := conn.QueryRowContext(ctx, "SELECT EXISTS(SELECT 1 FROM attempts WHERE task_id=? AND state=?)", req.TaskID, AttemptStateActive).Scan(&active); err != nil {
+				return err
+			}
+			if active {
+				return ErrGateBlocked
+			}
+		} else {
+			if task.State != TaskStateQueued && task.State != TaskStateRunning && task.State != TaskStateInspecting {
+				return ErrInvalidTransition
+			}
+			if req.NextState != TaskStateRunning && req.NextState != TaskStateInspecting {
+				return ErrInvalidTransition
+			}
+			var policy string
+			if err := conn.QueryRowContext(ctx, `SELECT policy_revision FROM contract_revisions WHERE task_id=? AND revision=?`, req.TaskID, req.ContractRevision).Scan(&policy); err != nil {
+				return err
+			}
+			if req.PolicyRevision != policy {
+				return ErrGateBlocked
+			}
+		}
 		attemptID := req.AttemptID
 		if req.StartAttempt != nil {
+			// Attempt eligibility derives from durable attempts, never resource prices.
+			var used int64
+			if err := conn.QueryRowContext(ctx, `SELECT COUNT(*) FROM attempts WHERE task_id = ?`, req.TaskID).Scan(&used); err != nil {
+				return err
+			}
+			acct, err := getBudgetAccountConn(ctx, conn, req.TaskID, ResourceLocalAttempts)
+			if err != nil {
+				return err
+			}
+			if used >= acct.HardLimit {
+				return ErrBudgetExceeded
+			}
 			sa := req.StartAttempt
-			if sa.AttemptID == "" || sa.WorkerID == "" || sa.LeaseID == "" {
+			if strings.TrimSpace(sa.AttemptID) == "" || strings.TrimSpace(sa.WorkerID) == "" || strings.TrimSpace(sa.LeaseID) == "" {
 				return errors.New("start_attempt requires attempt_id, worker_id and lease_id")
 			}
 			attemptID = sa.AttemptID
@@ -670,20 +750,11 @@ func (s *Store) CommitIntent(ctx context.Context, req IntentRequest) (TaskRecord
 				return err
 			}
 		} else if attemptID != "" {
-			// Verify existing attempt belongs to this exact (task_id, contract_revision).
-			var aTask string
-			var aRev int64
-			if err := conn.QueryRowContext(ctx,
-				`SELECT task_id, contract_revision FROM attempts WHERE attempt_id = ?`, attemptID,
-			).Scan(&aTask, &aRev); err != nil {
-				if errors.Is(err, sql.ErrNoRows) {
-					return fmt.Errorf("%w: attempt %q not found", ErrIdentityMismatch, attemptID)
-				}
-				return err
+			if task.State != TaskStateRunning && task.State != TaskStateInspecting {
+				return ErrAttemptRequired
 			}
-			if aTask != req.TaskID || aRev != req.ContractRevision {
-				return fmt.Errorf("%w: attempt %q belongs to (%s, rev %d), not (%s, rev %d)",
-					ErrIdentityMismatch, attemptID, aTask, aRev, req.TaskID, req.ContractRevision)
+			if err := s.activeAttempt(ctx, conn, task, attemptID); err != nil {
+				return err
 			}
 		}
 
@@ -694,10 +765,10 @@ func (s *Store) CommitIntent(ctx context.Context, req IntentRequest) (TaskRecord
 		if _, err := conn.ExecContext(ctx, `
 			INSERT INTO operation_intents (
 				operation_id, task_id, contract_revision, attempt_id, owner_session_id,
-				operation_type, payload_digest, policy_revision, tool_ref, created_at
-			) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+				operation_type, payload_digest, policy_revision, tool_ref, created_at, state_version, candidate_digest
+			) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 			req.OperationID, req.TaskID, req.ContractRevision, attemptVal, s.ownerSessionID(),
-			req.OperationType, req.PayloadDigest, req.PolicyRevision, req.ToolRef, ts,
+			req.OperationType, req.PayloadDigest, req.PolicyRevision, req.ToolRef, ts, task.StateVersion+1, req.CandidateDigest,
 		); err != nil {
 			return fmt.Errorf("insert operation_intent: %w", err)
 		}
@@ -806,6 +877,8 @@ func (s *Store) CommitCompletion(ctx context.Context, req CompletionRequest) (Co
 	}
 	ts := formatTime(req.Now)
 
+	inspectionBytes, _ := json.Marshal(req.Inspection)
+	inspectionJSON := string(inspectionBytes)
 	settlementByKind, settlementsDigest, err := validateAndDigestSettlements(req.Settlements)
 	if err != nil {
 		return CompletionResult{}, err
@@ -817,17 +890,17 @@ func (s *Store) CommitCompletion(ctx context.Context, req CompletionRequest) (Co
 		var existing OperationCompletionRecord
 		var existingSettleDigest string
 		err := conn.QueryRowContext(ctx, `
-			SELECT operation_id, task_id, contract_revision, outcome_class, result_digest, usage_json, settlements_digest, completed_at
+			SELECT operation_id, task_id, contract_revision, outcome_class, result_digest, usage_json, settlements_digest, inspection_json, completed_at
 			FROM operation_completions WHERE operation_id = ?`, req.OperationID,
 		).Scan(&existing.OperationID, &existing.TaskID, &existing.ContractRevision,
-			&existing.OutcomeClass, &existing.ResultDigest, &existing.UsageJSON, &existingSettleDigest, &existing.CompletedAt)
+			&existing.OutcomeClass, &existing.ResultDigest, &existing.UsageJSON, &existingSettleDigest, &existing.InspectionJSON, &existing.CompletedAt)
 		if err == nil {
 			if existing.TaskID == req.TaskID &&
 				existing.ContractRevision == req.ContractRevision &&
 				existing.OutcomeClass == req.OutcomeClass &&
 				existing.ResultDigest == req.ResultDigest &&
 				existing.UsageJSON == req.UsageJSON &&
-				existingSettleDigest == settlementsDigest {
+				existingSettleDigest == settlementsDigest && existing.InspectionJSON == inspectionJSON {
 				task, err := getTaskConn(ctx, conn, req.TaskID)
 				if err != nil {
 					return err
@@ -847,12 +920,13 @@ func (s *Store) CommitCompletion(ctx context.Context, req CompletionRequest) (Co
 
 		// 2. Verify intent exists and matches exact (task_id, contract_revision).
 		var intentTask, intentOpType string
-		var intentRev int64
+		var intentRev, intentVersion int64
+		var candidateDigest string
 		var intentAttempt sql.NullString
 		if err := conn.QueryRowContext(ctx, `
-			SELECT task_id, contract_revision, attempt_id, operation_type
+			SELECT task_id, contract_revision, attempt_id, operation_type, state_version, candidate_digest
 			FROM operation_intents WHERE operation_id = ?`, req.OperationID,
-		).Scan(&intentTask, &intentRev, &intentAttempt, &intentOpType); err != nil {
+		).Scan(&intentTask, &intentRev, &intentAttempt, &intentOpType, &intentVersion, &candidateDigest); err != nil {
 			if errors.Is(err, sql.ErrNoRows) {
 				return fmt.Errorf("%w: operation_intent %q not found", ErrNotFound, req.OperationID)
 			}
@@ -888,28 +962,55 @@ func (s *Store) CommitCompletion(ctx context.Context, req CompletionRequest) (Co
 			return fmt.Errorf("%w: got (%s, v%d) want (%s, v%d)",
 				ErrStaleState, task.State, task.StateVersion, req.ExpectedState, req.ExpectedStateVersion)
 		}
+		if task.StateVersion != intentVersion {
+			return fmt.Errorf("%w: intent version %d != task version %d (use RecordLateCompletion)", ErrStaleState, intentVersion, task.StateVersion)
+		}
+		if !intentAttempt.Valid && intentOpType != "review_evidence" {
+			return ErrAttemptRequired
+		}
+		if intentOpType == "review_evidence" && (len(req.Settlements) != 0 || req.NextState == TaskStateRunning) {
+			return fmt.Errorf("%w: evidence review is read-only", ErrInvalidTransition)
+		}
 		if intentAttempt.Valid {
-			var attState string
-			if err := conn.QueryRowContext(ctx, `SELECT state FROM attempts WHERE attempt_id = ?`, intentAttempt.String).Scan(&attState); err != nil {
+			if err := s.activeAttempt(ctx, conn, task, intentAttempt.String); err != nil {
 				return err
 			}
-			if attState != AttemptStateActive {
-				return fmt.Errorf("%w: attempt %q is %s, not ACTIVE (use RecordLateCompletion for late evidence)",
-					ErrStaleState, intentAttempt.String, attState)
+		}
+		if req.NextState == TaskStateRunning && (!intentAttempt.Valid || req.AttemptFinalState != "" || req.OutcomeClass != OutcomeSucceeded) {
+			return ErrAttemptRequired
+		}
+		if req.AttemptFinalState == AttemptStateActive || (!intentAttempt.Valid && req.AttemptFinalState != "") {
+			return ErrInvalidTransition
+		}
+		if intentAttempt.Valid && req.AttemptFinalState == "" && req.NextState != TaskStateRunning && (req.NextState != TaskStateInspecting || req.OutcomeClass != OutcomeSucceeded) {
+			req.AttemptFinalState = AttemptStateInconclusive
+			if req.OutcomeClass == OutcomeSucceeded {
+				req.AttemptFinalState = AttemptStateCompleted
 			}
 		}
 		if req.NextState == TaskStateAwaitingReview {
-			if err := verifyCandidateGateConn(ctx, conn, req.TaskID, req.ContractRevision, req.OutcomeClass); err != nil {
+			if intentAttempt.Valid && req.AttemptFinalState != AttemptStateCompleted {
+				return ErrGateBlocked
+			}
+			if err := verifyCandidateGateConn(ctx, conn, req, intentOpType, candidateDigest); err != nil {
 				return err
 			}
 		}
 
+		if req.Inspection != nil && req.NextState != TaskStateAwaitingReview {
+			if intentOpType == "review_evidence" {
+				return ErrGateBlocked
+			}
+			if err := verifyCandidateGateConn(ctx, conn, req, intentOpType, candidateDigest); err != nil {
+				return err
+			}
+		}
 		// 3. Insert immutable operation_completion.
 		if _, err := conn.ExecContext(ctx, `
 			INSERT INTO operation_completions (
-				operation_id, task_id, contract_revision, outcome_class, result_digest, usage_json, settlements_digest, completed_at
-			) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-			req.OperationID, req.TaskID, req.ContractRevision, req.OutcomeClass, req.ResultDigest, req.UsageJSON, settlementsDigest, ts,
+				operation_id, task_id, contract_revision, outcome_class, result_digest, usage_json, settlements_digest, inspection_json, completed_at
+			) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+			req.OperationID, req.TaskID, req.ContractRevision, req.OutcomeClass, req.ResultDigest, req.UsageJSON, settlementsDigest, inspectionJSON, ts,
 		); err != nil {
 			return fmt.Errorf("insert operation_completion: %w", err)
 		}
@@ -958,15 +1059,31 @@ func (s *Store) CommitCompletion(ctx context.Context, req CompletionRequest) (Co
 
 		// 6. Compute resulting task state & gate. Overruns and unknown usage
 		// block further spending conservatively without discarding evidence.
+		persistedOverrun, err := hasBudgetOverrunConn(ctx, conn, req.TaskID)
+		if err != nil {
+			return err
+		}
+		persistedUnknown, err := hasUnknownUsageConn(ctx, conn, req.TaskID)
+		if err != nil {
+			return err
+		}
 		nextState := req.NextState
 		nextGate := task.ExecutionGate
-		if overrunDetected {
+		if overrunDetected || persistedOverrun {
 			nextState = TaskStateBlocked
 			nextGate = GateBlockedBudgetOverrun
-		} else if unknownHeld && nextGate != GateBlockedBudgetOverrun && nextGate != GateBlockedCleanup {
+		} else if (unknownHeld || persistedUnknown) && nextGate != GateBlockedBudgetOverrun && nextGate != GateBlockedCleanup {
 			nextGate = GateBlockedAmbiguous
+			if nextState == TaskStateRunning {
+				nextState = TaskStateBlocked
+			}
 		}
 
+		if targetAttempt != "" && nextState == TaskStateBlocked && req.AttemptFinalState == "" {
+			if _, err := conn.ExecContext(ctx, `UPDATE attempts SET state=?, ended_at=? WHERE attempt_id=? AND state=?`, AttemptStateInconclusive, ts, targetAttempt, AttemptStateActive); err != nil {
+				return err
+			}
+		}
 		if _, err := conn.ExecContext(ctx, `
 			UPDATE tasks
 			SET state = ?, state_version = state_version + 1, execution_gate = ?,
@@ -1013,6 +1130,7 @@ func (s *Store) CommitCompletion(ctx context.Context, req CompletionRequest) (Co
 				OutcomeClass:     req.OutcomeClass,
 				ResultDigest:     req.ResultDigest,
 				UsageJSON:        req.UsageJSON,
+				InspectionJSON:   inspectionJSON,
 				CompletedAt:      ts,
 			},
 			Task:             updatedTask,
@@ -1039,6 +1157,8 @@ func (s *Store) RecordLateCompletion(ctx context.Context, req CompletionRequest)
 	}
 	ts := formatTime(req.Now)
 
+	inspectionBytes, _ := json.Marshal(req.Inspection)
+	inspectionJSON := string(inspectionBytes)
 	settlementByKind, settlementsDigest, err := validateAndDigestSettlements(req.Settlements)
 	if err != nil {
 		return CompletionResult{}, err
@@ -1049,17 +1169,17 @@ func (s *Store) RecordLateCompletion(ctx context.Context, req CompletionRequest)
 		var existing OperationCompletionRecord
 		var existingSettleDigest string
 		err := conn.QueryRowContext(ctx, `
-			SELECT operation_id, task_id, contract_revision, outcome_class, result_digest, usage_json, settlements_digest, completed_at
+			SELECT operation_id, task_id, contract_revision, outcome_class, result_digest, usage_json, settlements_digest, inspection_json, completed_at
 			FROM operation_completions WHERE operation_id = ?`, req.OperationID,
 		).Scan(&existing.OperationID, &existing.TaskID, &existing.ContractRevision,
-			&existing.OutcomeClass, &existing.ResultDigest, &existing.UsageJSON, &existingSettleDigest, &existing.CompletedAt)
+			&existing.OutcomeClass, &existing.ResultDigest, &existing.UsageJSON, &existingSettleDigest, &existing.InspectionJSON, &existing.CompletedAt)
 		if err == nil {
 			if existing.TaskID == req.TaskID &&
 				existing.ContractRevision == req.ContractRevision &&
 				existing.OutcomeClass == req.OutcomeClass &&
 				existing.ResultDigest == req.ResultDigest &&
 				existing.UsageJSON == req.UsageJSON &&
-				existingSettleDigest == settlementsDigest {
+				existingSettleDigest == settlementsDigest && existing.InspectionJSON == inspectionJSON {
 				task, err := getTaskConn(ctx, conn, req.TaskID)
 				if err != nil {
 					return err
@@ -1095,11 +1215,19 @@ func (s *Store) RecordLateCompletion(ctx context.Context, req CompletionRequest)
 			}
 		}
 
+		// A current operation must close through the normal transaction.
+		var current bool
+		if err := conn.QueryRowContext(ctx, `SELECT i.state_version=t.state_version AND i.contract_revision=t.current_revision FROM operation_intents i JOIN tasks t USING(task_id) WHERE operation_id=?`, req.OperationID).Scan(&current); err != nil {
+			return err
+		}
+		if current || (!intentAttempt.Valid && intentOpType == "review_evidence" && len(req.Settlements) > 0) {
+			return ErrInvalidTransition
+		}
 		if _, err := conn.ExecContext(ctx, `
 			INSERT INTO operation_completions (
-				operation_id, task_id, contract_revision, outcome_class, result_digest, usage_json, settlements_digest, completed_at
-			) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-			req.OperationID, req.TaskID, req.ContractRevision, req.OutcomeClass, req.ResultDigest, req.UsageJSON, settlementsDigest, ts,
+				operation_id, task_id, contract_revision, outcome_class, result_digest, usage_json, settlements_digest, inspection_json, completed_at
+			) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+			req.OperationID, req.TaskID, req.ContractRevision, req.OutcomeClass, req.ResultDigest, req.UsageJSON, settlementsDigest, inspectionJSON, ts,
 		); err != nil {
 			return fmt.Errorf("insert late operation_completion: %w", err)
 		}
@@ -1128,6 +1256,11 @@ func (s *Store) RecordLateCompletion(ctx context.Context, req CompletionRequest)
 			}
 		}
 
+		if unknownHeld {
+			if _, err := conn.ExecContext(ctx, `UPDATE tasks SET execution_gate = ?, updated_at = ? WHERE task_id = ? AND execution_gate NOT IN (?, ?)`, GateBlockedAmbiguous, ts, req.TaskID, GateBlockedBudgetOverrun, GateBlockedCleanup); err != nil {
+				return err
+			}
+		}
 		payload, _ := json.Marshal(map[string]any{
 			"outcome_class":    req.OutcomeClass,
 			"result_digest":    req.ResultDigest,
@@ -1161,6 +1294,7 @@ func (s *Store) RecordLateCompletion(ctx context.Context, req CompletionRequest)
 				OutcomeClass:     req.OutcomeClass,
 				ResultDigest:     req.ResultDigest,
 				UsageJSON:        req.UsageJSON,
+				InspectionJSON:   inspectionJSON,
 				CompletedAt:      ts,
 			},
 			Task:             task,
@@ -1255,6 +1389,9 @@ func (s *Store) ReconcileInterrupted(ctx context.Context, lease *OwnershipLease,
 		}
 		var unfinished []unfinIntent
 		affectedTasks := make(map[string]int64)
+		for _, a := range activeAttempts {
+			affectedTasks[a.taskID] = a.rev
+		}
 		for intentRows.Next() {
 			var u unfinIntent
 			if err := intentRows.Scan(&u.opID, &u.taskID, &u.rev, &u.attemptID); err != nil {
@@ -1395,6 +1532,11 @@ func (s *Store) ReconcileBudgetReservation(ctx context.Context, req ReconcileBud
 			return fmt.Errorf("reservation %s is %s, not %s", r.ReservationID, r.Status, ReservationHeldAmbiguous)
 		}
 
+		if r.ResourceKind == ResourceLocalAttempts {
+			req.ActualAmount = 1
+			req.Provenance = "controller_attempt_count"
+		}
+
 		acct, err := getBudgetAccountConn(ctx, conn, req.TaskID, r.ResourceKind)
 		if err != nil {
 			return err
@@ -1444,6 +1586,9 @@ func (s *Store) ReconcileBudgetReservation(ctx context.Context, req ReconcileBud
 			return err
 		}
 
+		if _, err := conn.ExecContext(ctx, `UPDATE findings SET resolved = 1, resolved_at = ? WHERE finding_id = ? AND task_id = ? AND kind = ?`, ts, "amb-"+r.OperationID+"-"+r.ResourceKind, req.TaskID, FindingUsageUnknown); err != nil {
+			return err
+		}
 		task, err := getTaskConn(ctx, conn, req.TaskID)
 		if err != nil {
 			return err
@@ -1569,14 +1714,21 @@ func (s *Store) ExplicitResume(ctx context.Context, req ResumeRequest) (TaskReco
 		if task.State != TaskStateBlocked || task.StateVersion != req.ExpectedStateVersion {
 			return fmt.Errorf("%w: got (%s, v%d)", ErrStaleState, task.State, task.StateVersion)
 		}
+		overrun, err := hasBudgetOverrunConn(ctx, conn, req.TaskID)
+		if err != nil {
+			return err
+		}
+		if overrun || task.ExecutionGate == GateBlockedBudgetOverrun {
+			return ErrBudgetBlocked
+		}
 		if task.CleanupRequired {
 			return fmt.Errorf("%w: unresolved cleanup obligation", ErrGateBlocked)
 		}
 		var blockingFindings int
 		if err := conn.QueryRowContext(ctx, `
 			SELECT COUNT(*) FROM findings
-			WHERE task_id = ? AND resolved = 0 AND kind IN (?, ?, ?, ?)`,
-			req.TaskID, FindingCleanupObligation, FindingBudgetOverrun, FindingUnresolvedGate, FindingAmbiguity,
+			WHERE task_id = ? AND resolved = 0 AND kind IN (?, ?, ?, ?, ?)`,
+			req.TaskID, FindingCleanupObligation, FindingBudgetOverrun, FindingUnresolvedGate, FindingAmbiguity, FindingUsageUnknown,
 		).Scan(&blockingFindings); err != nil {
 			return err
 		}
@@ -1931,7 +2083,7 @@ func sumHeldReservationsConn(ctx context.Context, conn *sql.Conn, taskID, resour
 
 func listOperationReservationsConn(ctx context.Context, conn *sql.Conn, opID string) ([]BudgetReservation, error) {
 	rows, err := conn.QueryContext(ctx, `
-		SELECT reservation_id, operation_id, task_id, resource_kind, purpose, amount, status
+		SELECT reservation_id, operation_id, task_id, resource_kind, purpose, amount, status, settled_amount
 		FROM budget_reservations WHERE operation_id = ? ORDER BY reservation_id`, opID)
 	if err != nil {
 		return nil, err
@@ -1940,7 +2092,7 @@ func listOperationReservationsConn(ctx context.Context, conn *sql.Conn, opID str
 	var out []BudgetReservation
 	for rows.Next() {
 		var r BudgetReservation
-		if err := rows.Scan(&r.ReservationID, &r.OperationID, &r.TaskID, &r.ResourceKind, &r.Purpose, &r.Amount, &r.Status); err != nil {
+		if err := rows.Scan(&r.ReservationID, &r.OperationID, &r.TaskID, &r.ResourceKind, &r.Purpose, &r.Amount, &r.Status, &r.SettledAmount); err != nil {
 			return nil, err
 		}
 		out = append(out, r)
@@ -2096,17 +2248,23 @@ func settleCompletionUsageConn(
 	handledKinds := make(map[string]bool, len(reservations))
 
 	for _, r := range reservations {
-		if r.Status != ReservationActive && !(allowHeldSettlement && r.Status == ReservationHeldAmbiguous) {
-			continue
-		}
 		handledKinds[r.ResourceKind] = true
 		st, provided := settlementByKind[r.ResourceKind]
+		if r.Status == ReservationSettled || r.Status == ReservationSettledOverrun {
+			if provided && r.ResourceKind != ResourceLocalAttempts && (!st.Known || r.SettledAmount == nil || st.ActualAmount != *r.SettledAmount) {
+				return false, false, fmt.Errorf("%w: reconciled usage differs for %s", ErrCompletionConflict, r.ResourceKind)
+			}
+			continue
+		}
+		if r.Status != ReservationActive && !(allowHeldSettlement && r.Status == ReservationHeldAmbiguous) {
+			return false, false, fmt.Errorf("%w: reservation %s is %s", ErrCompletionConflict, r.ReservationID, r.Status)
+		}
 		// System-created attempt reservations count 1 attempt consumed automatically.
-		if !provided && r.ResourceKind == ResourceLocalAttempts {
+		if r.ResourceKind == ResourceLocalAttempts {
 			st = UsageSettlement{
 				ResourceKind: ResourceLocalAttempts,
 				Known:        true,
-				ActualAmount: r.Amount,
+				ActualAmount: 1,
 				Provenance:   "controller_attempt_count",
 			}
 			provided = true
@@ -2138,7 +2296,7 @@ func settleCompletionUsageConn(
 				TaskID:           taskID,
 				ContractRevision: contractRev,
 				AttemptID:        attemptID,
-				Kind:             FindingAmbiguity,
+				Kind:             FindingUsageUnknown,
 				Resolved:         false,
 				DetailJSON:       string(detail),
 				CreatedAt:        ts,
@@ -2193,7 +2351,7 @@ func settleCompletionUsageConn(
 				TaskID:           taskID,
 				ContractRevision: contractRev,
 				AttemptID:        attemptID,
-				Kind:             FindingAmbiguity,
+				Kind:             FindingUsageUnknown,
 				Resolved:         false,
 				DetailJSON:       string(detail),
 				CreatedAt:        ts,
@@ -2290,9 +2448,38 @@ func applyKnownUsageConn(
 	return isOverrun, nil
 }
 
-func verifyCandidateGateConn(ctx context.Context, conn *sql.Conn, taskID string, rev int64, outcomeClass string) error {
-	if outcomeClass != OutcomeSucceeded {
-		return fmt.Errorf("%w: cannot enter AWAITING_REVIEW with outcome_class=%s", ErrGateBlocked, outcomeClass)
+func verifyCandidateGateConn(ctx context.Context, conn *sql.Conn, req CompletionRequest, operationType, candidateDigest string) error {
+	taskID, rev := req.TaskID, req.ContractRevision
+	if req.OutcomeClass != OutcomeSucceeded || req.ExpectedState != TaskStateInspecting || (operationType != "inspection" && operationType != "inspect" && operationType != "review_evidence") {
+		return fmt.Errorf("%w: review requires a successful inspection operation", ErrGateBlocked)
+	}
+	evidence := req.Inspection
+	if evidence == nil || (operationType != "review_evidence" && evidence.OperationID != req.OperationID) || evidence.TaskID != req.TaskID || evidence.ContractRevision != req.ContractRevision || candidateDigest == "" || evidence.CandidateDigest != candidateDigest || !evidence.AllChecksPassed || !evidence.ScopePolicyPassed || req.ResultDigest == "" {
+		return fmt.Errorf("%w: missing or mismatched candidate inspection evidence", ErrGateBlocked)
+	}
+	if err := verifyInspectionRecord(ctx, conn, req, operationType); err != nil {
+		return err
+	}
+	var profile string
+	if err := conn.QueryRowContext(ctx, `SELECT verification_profile_digest FROM contract_revisions WHERE task_id = ? AND revision = ?`, taskID, rev).Scan(&profile); err != nil {
+		return err
+	}
+	if evidence.VerificationProfileDigest != profile {
+		return fmt.Errorf("%w: inspection profile mismatch", ErrGateBlocked)
+	}
+	var matches int
+	if err := conn.QueryRowContext(ctx, `SELECT COUNT(*) FROM artifact_refs WHERE artifact_id = ? AND task_id = ? AND contract_revision = ? AND digest = ? AND kind = 'patch' AND verification_status = ?`, evidence.CandidateArtifactID, taskID, rev, candidateDigest, ArtifactVerified).Scan(&matches); err != nil {
+		return err
+	}
+	if matches != 1 {
+		return fmt.Errorf("%w: candidate artifact identity mismatch", ErrGateBlocked)
+	}
+	overrun, err := hasBudgetOverrunConn(ctx, conn, taskID)
+	if err != nil {
+		return err
+	}
+	if overrun {
+		return ErrBudgetBlocked
 	}
 	task, err := getTaskConn(ctx, conn, taskID)
 	if err != nil {
@@ -2366,8 +2553,8 @@ func hasUnresolvedAmbiguityConn(ctx context.Context, conn *sql.Conn, taskID stri
 		return true, nil
 	}
 	if err := conn.QueryRowContext(ctx,
-		`SELECT COUNT(*) FROM findings WHERE task_id = ? AND resolved = 0 AND kind = ?`,
-		taskID, FindingAmbiguity,
+		`SELECT COUNT(*) FROM findings WHERE task_id = ? AND resolved = 0 AND kind IN (?, ?)`,
+		taskID, FindingAmbiguity, FindingUsageUnknown,
 	).Scan(&n); err != nil {
 		return false, err
 	}
@@ -2380,4 +2567,48 @@ func isUniqueConstraint(err error) bool {
 	}
 	msg := err.Error()
 	return strings.Contains(msg, "UNIQUE constraint failed") || strings.Contains(msg, "constraint failed")
+}
+
+// Budget eligibility is task-wide and derived from persisted accounts, not just
+// the mutable summary gate or the resource requested by the next intent.
+func hasBudgetOverrunConn(ctx context.Context, conn *sql.Conn, taskID string) (bool, error) {
+	var n int
+	err := conn.QueryRowContext(ctx, `SELECT COUNT(*) FROM budget_accounts WHERE task_id = ? AND overrun_blocked = 1`, taskID).Scan(&n)
+	return n > 0, err
+}
+
+func hasUnknownUsageConn(ctx context.Context, conn *sql.Conn, taskID string) (bool, error) {
+	var n int
+	err := conn.QueryRowContext(ctx, `SELECT
+ (SELECT COUNT(*) FROM budget_reservations WHERE task_id = ? AND status = ?) +
+ (SELECT COUNT(*) FROM findings WHERE task_id = ? AND resolved = 0 AND kind IN (?, ?))`,
+		taskID, ReservationHeldAmbiguous, taskID, FindingUsageUnknown, FindingAmbiguity).Scan(&n)
+	return n > 0, err
+}
+
+// An active lease must belong to this writer session and have a controller
+// attempt reservation. A reopened controller must recover prior work first.
+func (s *Store) activeAttempt(ctx context.Context, conn *sql.Conn, task TaskRecord, id string) error {
+	var tid, state, owner string
+	var rev int64
+	var authorized bool
+	err := conn.QueryRowContext(ctx, `SELECT a.task_id,a.contract_revision,a.state,a.owner_session_id,
+ a.ended_at IS NULL AND a.lease_id<>'' AND EXISTS(
+ SELECT 1 FROM operation_intents i JOIN budget_reservations r USING(operation_id)
+ WHERE i.attempt_id=a.attempt_id AND r.resource_kind='local_attempts' AND r.amount=1
+ AND r.status IN ('ACTIVE','SETTLED'))
+ FROM attempts a WHERE a.attempt_id=?`, id).Scan(&tid, &rev, &state, &owner, &authorized)
+	if errors.Is(err, sql.ErrNoRows) {
+		return ErrIdentityMismatch
+	}
+	if err != nil {
+		return err
+	}
+	if tid != task.TaskID || rev != task.CurrentRevision {
+		return ErrIdentityMismatch
+	}
+	if state != AttemptStateActive || owner != s.ownerSessionID() || !authorized {
+		return ErrAttemptRequired
+	}
+	return nil
 }

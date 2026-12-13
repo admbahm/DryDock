@@ -1,0 +1,98 @@
+Branch feat/i2-persistent-control-plane
+Base e44f9bd17ffdc4761c0c7a0312a627b1418e8bb3
+git status --short --untracked-files=all
+ M AGENTS.md
+ M README.md
+ M docs/HANDOFF.md
+ M docs/architecture.md
+ M docs/decisions.md
+ M docs/development.md
+ M docs/evidence/README.md
+ M docs/orchestration-proposal.md
+ M docs/progress.md
+ M docs/requirement-traceability.md
+ M docs/requirements-2026-12-08.md
+ M docs/roadmap.md
+ M docs/runtime-qualification.md
+ M docs/work-package-i2.md
+ M internal/controller/controller.go
+ M internal/storage/open.go
+ M internal/storage/schema.go
+ M internal/storage/store.go
+ M internal/storage/store_test.go
+?? docs/evidence/i2-remediation-001/README.md
+?? docs/evidence/i2-remediation-001/concurrency.txt
+?? docs/evidence/i2-remediation-001/contract_adversarial_test.go.txt
+?? docs/evidence/i2-remediation-001/controller-correctness_test.go.txt
+?? docs/evidence/i2-remediation-001/controller_adversarial_test.go.txt
+?? docs/evidence/i2-remediation-001/current.txt
+?? docs/evidence/i2-remediation-001/environment.json
+?? docs/evidence/i2-remediation-001/manifest.sha256
+?? docs/evidence/i2-remediation-001/original-focused/execution.txt
+?? docs/evidence/i2-remediation-001/original-focused/focused_review_test.go.txt
+?? docs/evidence/i2-remediation-001/original-focused/manifest.sha256
+?? docs/evidence/i2-remediation-001/original-focused/operation-identity.txt
+?? docs/evidence/i2-remediation-001/original-focused/overlay.json
+?? docs/evidence/i2-remediation-001/original-focused/prd.txt
+?? docs/evidence/i2-remediation-001/original-focused/preservation.txt
+?? docs/evidence/i2-remediation-001/original-focused/report.md
+?? docs/evidence/i2-remediation-001/original-focused/repository-before.json
+?? docs/evidence/i2-remediation-001/preservation.txt
+?? docs/evidence/i2-remediation-001/preserved.txt
+?? docs/evidence/i2-remediation-001/race.txt
+?? docs/evidence/i2-remediation-001/source.sha256
+?? docs/evidence/i2-remediation-001/storage-correctness_test.go.txt
+?? docs/evidence/i2-remediation-001/storage_adversarial_test.go.txt
+?? docs/evidence/i2-remediation-001/v2-immutability.txt
+?? docs/evidence/i2-remediation-001/vet.txt
+?? docs/evidence/i2-remediation-002/README.md
+?? docs/evidence/i2-remediation-002/adapted-controller.go.txt
+?? docs/evidence/i2-remediation-002/adapted.go.txt
+?? docs/evidence/i2-remediation-002/adapted.txt
+?? docs/evidence/i2-remediation-002/candidate.sha256
+?? docs/evidence/i2-remediation-002/current.txt
+?? docs/evidence/i2-remediation-002/implementation.patch
+?? docs/evidence/i2-remediation-002/integrity.json
+?? docs/evidence/i2-remediation-002/manifest.sha256
+?? docs/evidence/i2-remediation-002/original/i2-independent-review.md
+?? docs/evidence/i2-remediation-002/original/scratch/probe/overlay.json
+?? docs/evidence/i2-remediation-002/original/scratch/probe/probe-run-1.txt
+?? docs/evidence/i2-remediation-002/original/scratch/probe/probe-run-2.txt
+?? docs/evidence/i2-remediation-002/original/scratch/probe/probe-run-3.txt
+?? docs/evidence/i2-remediation-002/original/scratch/probe/zz_independent_probe_test.go.txt
+?? docs/evidence/i2-remediation-002/original/scratch/run_suite.py.txt
+?? docs/evidence/i2-remediation-002/original/scratch/suite-run-1/concurrency.txt
+?? docs/evidence/i2-remediation-002/original/scratch/suite-run-1/current.txt
+?? docs/evidence/i2-remediation-002/original/scratch/suite-run-1/overlay.json
+?? docs/evidence/i2-remediation-002/original/scratch/suite-run-1/preserved.txt
+?? docs/evidence/i2-remediation-002/original/scratch/suite-run-1/race.txt
+?? docs/evidence/i2-remediation-002/original/scratch/suite-run-1/results.json
+?? docs/evidence/i2-remediation-002/original/scratch/suite-run-1/vet.txt
+?? docs/evidence/i2-remediation-002/preserved.txt
+?? docs/evidence/i2-remediation-002/probes.txt
+?? docs/evidence/i2-remediation-002/race.txt
+?? docs/evidence/i2-remediation-002/repeat.txt
+?? docs/evidence/i2-remediation-002/verify.py.txt
+?? docs/evidence/i2-remediation-002/vet.txt
+?? docs/evidence/i2-remediation-002/working-tree.txt
+?? docs/evidence/i2-review-preparation-001/README.md
+?? docs/evidence/i2-review-preparation-001/candidate.json
+?? docs/evidence/i2-review-preparation-001/candidate.sha256
+?? docs/evidence/i2-review-preparation-001/checks.txt
+?? docs/evidence/i2-review-preparation-001/excluded-files.json
+?? docs/evidence/i2-review-preparation-001/historical-after.json
+?? docs/evidence/i2-review-preparation-001/historical-before.json
+?? docs/evidence/i2-review-preparation-001/manifest.sha256
+?? docs/evidence/i2-review-preparation-001/preservation.json
+?? docs/evidence/i2-review-preparation-001/prior-source-comparison.json
+?? docs/evidence/i2-review-preparation-001/tracked-changes.patch
+?? docs/evidence/i2-review-preparation-001/working-tree.txt
+?? docs/i2-correctness-remediation.md
+?? docs/investigations/issue-1/independent-local-pipe.json
+?? docs/investigations/issue-1/local-pipe.json
+?? docs/investigations/issue-1/local-pipe.py
+?? internal/controller/correctness_test.go
+?? internal/storage/correctness_test.go
+?? internal/storage/inspection.go
+?? internal/storage/review002_test.go
+?? tools/m0probe/reproduce_backpressure.py

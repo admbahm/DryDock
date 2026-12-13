@@ -1,5 +1,8 @@
 # Implementation evidence
 
+Entries below are dated/historical observations, not current authority or fresh
+external-state checks. [HANDOFF](HANDOFF.md) is the current continuation record.
+
 ## Increment 1: foundations and prerequisite reporting
 
 Implemented: Go module, minimal CLI, bounded Docker metadata query, fail-closed
@@ -266,3 +269,58 @@ SHA-256 inventory confirmed every historical specimen file unchanged. The PRD
 remains at SHA-256 `a80aba5eabc20f8a1f41c0b5d42cc0e62eabe95bf9989adc6d99b9c2c7c326e7`.
 These checks establish local build/test and document integrity only; no Docker
 campaign, Linux runtime execution or proposed orchestration behavior was tested.
+
+## Isolated I2 candidate and correctness remediation — 2026-12-13
+
+The branch `feat/i2-persistent-control-plane` at base `e44f9bd` contains the isolated
+contract/SQLite/controller implementation. The original implementation's separate
+authorization/numbered ownership amendment was not retrieved; this record does not
+reconstruct it. Subsequent explicit authorization covered bounded remediation of
+five independently reproduced trusted-API defects, permanent tests and DD-E09.
+See [the remediation trace](i2-correctness-remediation.md) for the per-finding
+requirement, correction and observed result.
+
+Original focused reproductions on `e44f9bd` confirmed older-intent state overwrite,
+zero-settlement attempt bypass, post-overrun reservation bypass, reconciliation/late
+completion double charging, and unrelated evidence/operation review readiness.
+Cross-task/revision rejection passed in the tested paths. Unknown settlement at
+review was initially REQUIREMENT AMBIGUITY; DD-E09 subsequently permits read-only
+review but bars spending, resource-consuming resume and final acceptance. The
+[original report](evidence/i2-remediation-001/original-focused/report.md) retains
+its original dispositions and wording.
+
+Remediation implementation-phase observations on Go 1.24.5 darwin/arm64: the current
+three-package suites, full preserved independent suite, race checks, 20 repeated
+concurrency tests, relevant vet and added v2 immutability regression passed. Logs
+and assertions are closed in [i2-remediation-001](evidence/i2-remediation-001/README.md).
+These observations do not independently verify the remediation or establish B1–B9
+acceptance, Linux qualification, power-loss durability, actual check execution,
+worker dispatch or human acceptance. I2 remains UNACCEPTED; M0 remains UNQUALIFIED.
+No commit/push/merge/tag or workers/campaigns occurred in that remediation phase.
+
+## Documentation reconciliation and Antigravity preparation — 2026-12-13
+
+Authorized housekeeping only: reconcile current docs/agent guidance, review schema
+compatibility requirements, verify historical manifests and bind a new candidate.
+No code/test/assertion change, source formatting, tests, builds, database opens,
+reset/migration, worker/campaign or external contact occurred in this phase.
+
+[New preparation evidence](evidence/i2-review-preparation-001/README.md) records the
+inventory, before/after integrity results, branch/base, working-tree status and
+candidate hashes. Original findings, specimens and manifests remain unchanged.
+Schema v2 rejects v1 without migration; the compatibility/migration obligation
+remains an [owner decision](decisions.md#i2-schema-compatibility--current-schema-only).
+Independent verification by Antigravity is outstanding; this record is prepared
+for review, not an assertion that review or acceptance occurred.
+
+## Independent review remediation 002 — 2026-12-13
+
+Supersedes the review and compatibility status above. Antigravity found the five
+original defects corrected on paths tested in 001 and recommended against
+integration. The owner authorized F-1 through F-3 and clarified DD-E10.
+The working tree adds attempt checks, independent inspection records and
+preflight schema validation. Migration and export are deferred. See the
+[002 record](evidence/i2-remediation-002/README.md) for local macOS results,
+including eight failures on unmodified independent fixtures. A separate overlay
+with authorized attempts passed. No integration, owner acceptance, independent
+002 verdict or supported runtime qualification follows.

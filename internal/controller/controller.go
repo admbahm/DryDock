@@ -96,8 +96,10 @@ func (c *Controller) AdmitContractJSON(ctx context.Context, rawJSON []byte, even
 // CommitSeededIntent records a trusted control-plane intent, transition and
 // atomic multi-resource budget reservation. It executes no engineering worker.
 func (c *Controller) CommitSeededIntent(ctx context.Context, req storage.IntentRequest) (storage.TaskRecord, error) {
-	if err := validateIntentTransition(req.ExpectedState, req.NextState); err != nil {
-		return storage.TaskRecord{}, err
+	if !(req.OperationType == "review_evidence" && req.ExpectedState == storage.TaskStateBlocked && req.NextState == storage.TaskStateInspecting) {
+		if err := validateIntentTransition(req.ExpectedState, req.NextState); err != nil {
+			return storage.TaskRecord{}, err
+		}
 	}
 	if req.Now.IsZero() {
 		req.Now = c.now()
@@ -117,16 +119,14 @@ func (c *Controller) CommitSeededCompletion(ctx context.Context, req storage.Com
 		}
 	}
 
-	if req.NextState == storage.TaskStateAwaitingReview {
-		if err := c.verifyCandidateGate(ctx, req.TaskID, req.ContractRevision, req.OutcomeClass); err != nil {
-			return storage.CompletionResult{}, err
-		}
-	}
-
 	if req.Now.IsZero() {
 		req.Now = c.now()
 	}
-	return c.store.CommitCompletion(ctx, req)
+	result, err := c.store.CommitCompletion(ctx, req)
+	if req.NextState == storage.TaskStateAwaitingReview && err != nil {
+		return result, errors.Join(ErrUnverifiedCandidate, err)
+	}
+	return result, err
 }
 
 // EvaluateDispatchGate inspects all execution gates for taskID. In I2,
@@ -140,6 +140,19 @@ func (c *Controller) EvaluateDispatchGate(ctx context.Context, taskID string) (G
 	status := GateStatus{Dispatchable: false}
 	status.BlockingReasons = append(status.BlockingReasons, ErrDispatchUnavailable.Error())
 
+	attempts, err := c.store.ListAttempts(ctx, taskID)
+	if err != nil {
+		return GateStatus{}, err
+	}
+	active := false
+	for _, a := range attempts {
+		if a.ContractRevision == task.CurrentRevision && a.State == storage.AttemptStateActive {
+			active = true
+		}
+	}
+	if !active {
+		status.BlockingReasons = append(status.BlockingReasons, "no_active_attempt")
+	}
 	if task.ExecutionGate != "" {
 		status.BlockingReasons = append(status.BlockingReasons, "execution_gate:"+task.ExecutionGate)
 	}
@@ -153,7 +166,7 @@ func (c *Controller) EvaluateDispatchGate(ctx context.Context, taskID string) (G
 	for _, f := range findings {
 		if !f.Resolved && (f.Kind == storage.FindingCleanupObligation ||
 			f.Kind == storage.FindingBudgetOverrun ||
-			f.Kind == storage.FindingAmbiguity ||
+			f.Kind == storage.FindingAmbiguity || f.Kind == storage.FindingUsageUnknown ||
 			f.Kind == storage.FindingUnresolvedGate) {
 			status.BlockingReasons = append(status.BlockingReasons, "unresolved_finding:"+f.Kind)
 		}
@@ -168,55 +181,6 @@ func (c *Controller) EvaluateDispatchGate(ctx context.Context, taskID string) (G
 		}
 	}
 	return status, nil
-}
-
-func (c *Controller) verifyCandidateGate(ctx context.Context, taskID string, rev int64, outcomeClass string) error {
-	if outcomeClass != storage.OutcomeSucceeded {
-		return fmt.Errorf("%w: outcome_class=%s", ErrUnverifiedCandidate, outcomeClass)
-	}
-	task, err := c.store.GetTask(ctx, taskID)
-	if err != nil {
-		return err
-	}
-	if task.CurrentRevision != rev {
-		return fmt.Errorf("%w: got rev %d want %d", storage.ErrStaleRevision, rev, task.CurrentRevision)
-	}
-	if task.CleanupRequired {
-		return fmt.Errorf("%w: cleanup required", storage.ErrGateBlocked)
-	}
-
-	findings, err := c.store.ListFindings(ctx, taskID)
-	if err != nil {
-		return err
-	}
-	for _, f := range findings {
-		if !f.Resolved && (f.Kind == storage.FindingCleanupObligation ||
-			f.Kind == storage.FindingBudgetOverrun ||
-			f.Kind == storage.FindingUnresolvedGate) {
-			return fmt.Errorf("%w: unresolved finding %s (%s)", storage.ErrGateBlocked, f.FindingID, f.Kind)
-		}
-	}
-
-	artifacts, err := c.store.ListArtifacts(ctx, taskID)
-	if err != nil {
-		return err
-	}
-	verifiedCount := 0
-	for _, a := range artifacts {
-		if a.ContractRevision != rev {
-			continue
-		}
-		if a.VerificationStatus == storage.ArtifactInvalid || a.VerificationStatus == storage.ArtifactUnverified {
-			return fmt.Errorf("%w: artifact %s has status %s", ErrUnverifiedCandidate, a.ArtifactID, a.VerificationStatus)
-		}
-		if a.VerificationStatus == storage.ArtifactVerified {
-			verifiedCount++
-		}
-	}
-	if verifiedCount == 0 {
-		return fmt.Errorf("%w: no verified artifacts for revision %d", ErrUnverifiedCandidate, rev)
-	}
-	return nil
 }
 
 func validateIntentTransition(from, to string) error {

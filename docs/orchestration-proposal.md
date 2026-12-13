@@ -7,7 +7,9 @@ document's graph/schema/concurrency design; historical approval statements below
 refer to those detailed changes. This records the requested
 long-term product direction; it grants no implementation or execution authority.
 The unchanged [PRD](DryDock_PRD_v0.1.1.docx), December amendment and [approved decisions](decisions.md)
-govern current work. M0 runtime is UNQUALIFIED; M1 is NOT STARTED.
+govern current work. Current implementation/acceptance status is in
+[HANDOFF](HANDOFF.md): M0 remains UNQUALIFIED and isolated I2 remains UNACCEPTED.
+This proposed graph architecture is not the implemented I2 ledger.
 
 ## Product and authority
 

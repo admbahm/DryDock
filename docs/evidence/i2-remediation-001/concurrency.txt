@@ -1,0 +1,6 @@
+cwd: /Users/adam/dev/cross/DryDock
+argv: ["go", "test", "-race", "-count=20", "-overlay", "/private/tmp/drydock-i2-remediation-9p1511oi/overlay.json", "-run", "^(TestIndependentConcurrentHandles|TestReconciledUsageConflictAndConcurrentLateCompletion)$", "./internal/storage"]
+environment: GOTOOLCHAIN=local GOPROXY=off GOSUMDB=off
+ok  	drydock/internal/storage	3.720s
+
+exit: 0

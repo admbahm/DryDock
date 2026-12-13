@@ -1,0 +1,43 @@
+from pathlib import Path
+import json
+import os
+import subprocess
+import tempfile
+
+repo = Path.cwd().resolve()
+assert (repo / "go.mod").is_file(), "Run from repository root"
+evidence = repo / "docs/evidence/i2-remediation-001"
+run = Path(tempfile.mkdtemp(prefix="drydock-i2-independent-"))
+replace = {}
+for package in ("contract", "storage", "controller"):
+    virtual = repo / "internal" / package / "adversarial_review_test.go"
+    assert not virtual.exists() and not virtual.is_symlink(), str(virtual)
+    source = evidence / (package + "_adversarial_test.go.txt")
+    assert source.is_file(), str(source)
+    replace[str(virtual)] = str(source)
+overlay = run / "overlay.json"
+overlay.write_text(json.dumps({"Replace": replace}) + "\n")
+env = os.environ.copy()
+env.update(GOTOOLCHAIN="local", GOPROXY="off", GOSUMDB="off",
+           GOCACHE=str(run / "go-cache"))
+packages = ["./internal/contract", "./internal/storage", "./internal/controller"]
+commands = {
+    "current": ["go", "test", "-count=1", "-v"] + packages,
+    "preserved": ["go", "test", "-count=1", "-v", "-overlay", str(overlay),
+                  "-run", "^TestIndependent"] + packages,
+    "race": ["go", "test", "-race", "-count=1"] + packages,
+    "concurrency": ["go", "test", "-race", "-count=20", "-overlay", str(overlay),
+                    "-run", "^(TestIndependentConcurrentHandles|"
+                    "TestReconciledUsageConflictAndConcurrentLateCompletion)$",
+                    "./internal/storage"],
+    "vet": ["go", "vet"] + packages,
+}
+results = {}
+for name, argv in commands.items():
+    result = subprocess.run(argv, cwd=repo, env=env, text=True,
+                            stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    (run / (name + ".txt")).write_text(result.stdout)
+    results[name] = {"argv": argv, "exit_code": result.returncode}
+(run / "results.json").write_text(json.dumps(results, indent=2) + "\n")
+print(run)
+print(json.dumps(results, indent=2))

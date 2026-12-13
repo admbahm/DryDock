@@ -1,0 +1,11 @@
+163 repository file hashes unchanged; prior review bundle manifest verified.
+git rev-parse HEAD
+e44f9bd17ffdc4761c0c7a0312a627b1418e8bb3
+git status --short
+?? docs/investigations/issue-1/independent-local-pipe.json
+?? docs/investigations/issue-1/local-pipe.json
+?? docs/investigations/issue-1/local-pipe.py
+?? tools/m0probe/reproduce_backpressure.py
+git diff --check
+go version
+go version go1.24.5 darwin/arm64

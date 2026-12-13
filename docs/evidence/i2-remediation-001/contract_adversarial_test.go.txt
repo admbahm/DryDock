@@ -1,0 +1,20 @@
+package contract
+
+import (
+ "encoding/json"
+ "strings"
+ "testing"
+)
+
+func TestIndependentStrictJSON(t *testing.T) {
+ raw, err := json.Marshal(validPythonTimeoutContract()); if err != nil { t.Fatal(err) }
+ cases := map[string]string{
+  "case_variant": strings.Replace(string(raw), `"max_local_attempts":2`, `"max_local_attempts":2,"MAX_LOCAL_ATTEMPTS":100`, 1),
+  "missing_status": strings.Replace(string(raw), `,"expected_exit_code":0`, ``, 1),
+  "null_status": strings.Replace(string(raw), `"expected_exit_code":0`, `"expected_exit_code":null`, 1),
+  "invalid_utf8": strings.Replace(string(raw), `Reject negative values`, string([]byte{'x',0xff}), 1),
+  "unpaired_surrogate": strings.Replace(string(raw), `Reject negative values`, `\ud800`, 1),
+  "duplicate_nested": strings.Replace(string(raw), `"max_local_attempts":2`, `"max_local_attempts":2,"max_local_attempts":1`, 1),
+ }
+ for name, body := range cases { t.Run(name,func(t *testing.T) { if _, err := ParseAndValidate([]byte(body), defaultResolver()); err == nil { t.Errorf("invalid %s accepted",name) } }) }
+}

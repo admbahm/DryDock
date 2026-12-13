@@ -1,0 +1,26 @@
+from pathlib import Path as P
+import subprocess,json,os,sys
+import tempfile
+w=P(tempfile.mkdtemp(prefix='drydock-review-002-'))
+print(w,flush=True)
+failed=False
+if not sys.argv[1:] or set(sys.argv[1:])-set('current preserved probes adapted repeat race vet'.split()):
+ raise SystemExit('select current preserved probes adapted repeat race vet')
+d=P('docs/evidence/i2-remediation-002')
+env=dict(os.environ,GOTOOLCHAIN='local',GOPROXY='off',GOSUMDB='off',GOCACHE=str(w/'cache'))
+pkgs=['./internal/'+x for x in ['contract','storage','controller']]
+for name in sys.argv[1:]:
+ overlay={str((P(pkg)/'adversarial_review_test.go').resolve()):str((d.parent/'i2-remediation-001'/(P(pkg).name+'_adversarial_test.go.txt')).resolve()) for pkg in pkgs}
+ if name=='probes':overlay={str(P('internal/storage/zz_probe_test.go').resolve()):str((d/'original/scratch/probe/zz_independent_probe_test.go.txt').resolve()),str(P('internal/storage/review002_test.go').resolve()):''}
+ if name in ['adapted','repeat']:overlay[str(P('internal/controller/adversarial_review_test.go').resolve())]=str((d/'adapted-controller.go.txt').resolve())
+ if name in ['adapted','repeat']:overlay[str(P('internal/storage/adversarial_review_test.go').resolve())]=str((d/'adapted.go.txt').resolve())
+ path=w/(name+'.json');path.write_text(json.dumps({'Replace':overlay}))
+ opt=['-overlay',str(path)]
+ cmd=['go']+{'current':['test','-count=1','-v']+pkgs,'race':['test','-race','-count=1']+pkgs,'vet':['vet']+pkgs,'probes':['test','-count=1','-v']+opt+['-run','^TestProbe',pkgs[1]],'repeat':['test','-v','-race','-count=20']+opt+['-run','^(TestIndependentConcurrentHandles|TestReconciledUsageConflictAndConcurrentLateCompletion)$',pkgs[1]]}.get(name,['test','-count=1','-v']+opt+['-run','^TestIndependent']+pkgs)
+ r=subprocess.run(cmd,env=env,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True)
+ (w/(name+'.txt')).write_text(json.dumps(cmd)+'\n'+r.stdout+'\nexit: '+str(r.returncode)+'\n')
+ failed |= r.returncode != 0
+ print(name,r.returncode,flush=True)
+ if r.returncode:print('\n'.join(l for l in r.stdout.splitlines() if 'FAIL' in l or '.go:' in l and 'err=' not in l)[-1700:],flush=True)
+
+sys.exit(int(failed))

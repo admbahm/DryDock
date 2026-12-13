@@ -1,4 +1,51 @@
-# Current handoff
+# Current handoff — Antigravity review of I2 remediation 002
+
+**I2 UNACCEPTED. M0/Linux UNQUALIFIED. Stop at the owner review gate.**
+Branch `feat/i2-persistent-control-plane`, base
+`e44f9bd17ffdc4761c0c7a0312a627b1418e8bb3` plus unstaged and untracked
+candidate files. HEAD alone omits both remediation rounds.
+
+## Review packet
+
+1. Verify the [candidate](evidence/i2-remediation-002/candidate.sha256) and
+   [packet](evidence/i2-remediation-002/manifest.sha256) using
+   [development instructions](development.md#i2-independent-verification).
+   Compare [status](evidence/i2-remediation-002/working-tree.txt). Exclude only
+   the four unrelated files identified in the packet, plus hash-list self references.
+2. Read the unchanged [PRD](DryDock_PRD_v0.1.1.docx), [revision 4 including
+   DD-E09 and DD-E10](requirements-2026-12-08.md), [decisions](decisions.md)
+   and [B1–B9](work-package-i2.md). Explicit amendments control their deltas.
+   Current v2 only. Preserve unsupported ledgers. Migration and export deferred.
+3. Compare [Antigravity's 001 report](evidence/i2-remediation-002/original/i2-independent-review.md)
+   with the [002 trace and local observations](evidence/i2-remediation-002/README.md).
+   The earlier five passed independent tested paths on 001 only. Recheck F-1
+   through F-3 and regressions independently on 002 when authorized. Investigate
+   all eight unchanged suite failures and assess the separate adjusted fixtures.
+4. Preserve fresh evidence outside closed records. Report expected versus
+   observed behavior, tests, environment, coverage gaps and disposition by
+   requirement. Stop for owner approval. No fixes, database reset, migration,
+   worker, campaign, provider, publication, commit, push, merge or tag authority
+   follows from this handoff.
+
+## Outstanding limits
+
+- Earlier static ownership concerns were outside five-defect remediation: writable
+  handles opened before lease acquisition, TMPDIR/path lock identity, and a
+  diagnostic-sidecar hard-link truncation scenario. Direct storage admission of
+  caller-constructed ParsedContract values and capability/trusted-profile binding
+  also remain outside this disposition. These are prior suspicions, not newly
+  reproduced failures on this candidate.
+- The complete B1–B9 acceptance coverage is not established by suite names: effective
+  schema constraints, disk-full/commit faults, some recovery/provenance assertions
+  and other earlier review gaps require independent assessment. No power-loss
+  durability or full PRD release-gate proof is claimed.
+- Linux runtime qualification, actual independent candidate inspection, workers,
+  providers and human acceptance remain later gates. No live host/provider/GitHub
+  state was queried here. The original separate I2 authorization/numbered ownership
+  amendment remains unavailable; it was not reconstructed from source comments.
+- The historical Issue #1 transfer-overwrite uncertainty remains unresolved.
+
+# Historical handoff — December 8 baseline
 
 ## State and authority — 2026-12-08 baseline closeout
 

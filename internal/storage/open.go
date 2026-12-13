@@ -5,7 +5,9 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"io"
 	"net/url"
+	"os"
 	"path/filepath"
 	"strings"
 	"sync"
@@ -44,6 +46,7 @@ type Store struct {
 	readOnly  bool
 	lease     *OwnershipLease
 	ownsLease bool
+	sessionID string
 
 	faultMu   sync.RWMutex
 	faultHook FaultHook
@@ -55,6 +58,9 @@ type Store struct {
 func OpenOwned(ctx context.Context, dbPath, ownerID string) (*Store, error) {
 	if strings.TrimSpace(dbPath) == "" || dbPath == ":memory:" || strings.HasPrefix(dbPath, "file::memory:") {
 		return nil, errors.New("storage requires a local filesystem path (in-memory databases cannot verify WAL durability)")
+	}
+	if err := preflightSchema(ctx, dbPath); err != nil {
+		return nil, err
 	}
 	lease, err := AcquireControllerOwnership(dbPath, ownerID)
 	if err != nil {
@@ -103,6 +109,11 @@ func openInternal(ctx context.Context, dbPath string, readOnly bool, lease *Owne
 		return nil, fmt.Errorf("resolve db path: %w", err)
 	}
 
+	if !ownsLease {
+		if err := preflightSchema(ctx, absPath); err != nil {
+			return nil, err
+		}
+	}
 	dsn := buildDSN(absPath)
 	db, err := sql.Open("sqlite", dsn)
 	if err != nil {
@@ -117,7 +128,12 @@ func openInternal(ctx context.Context, dbPath string, readOnly bool, lease *Owne
 		return nil, err
 	}
 
-	s := &Store{
+	session, err := newSessionID("store")
+	if err != nil {
+		db.Close()
+		return nil, err
+	}
+	s := &Store{sessionID: session,
 		db:        db,
 		dbPath:    absPath,
 		info:      info,
@@ -142,7 +158,7 @@ func buildDSN(absPath string) string {
 	q.Add("_pragma", "recursive_triggers(ON)")
 	q.Add("_pragma", "journal_mode(WAL)")
 	q.Add("_pragma", "synchronous(FULL)")
-	return "file:" + absPath + "?" + q.Encode()
+	return (&url.URL{Scheme: "file", Path: absPath, RawQuery: q.Encode()}).String()
 }
 
 func configureAndVerifyConnection(ctx context.Context, db *sql.DB, readOnly bool) (DBInfo, error) {
@@ -220,7 +236,7 @@ func (s *Store) ensureSchema(ctx context.Context) (int, error) {
 			return 0, err
 		}
 		defer conn.Close()
-		return verifyExistingSchemaV1(ctx, conn)
+		return verifyExistingSchemaV2(ctx, conn)
 	}
 
 	var version int
@@ -242,20 +258,20 @@ func (s *Store) ensureSchema(ctx context.Context) (int, error) {
 			if tableCount > 0 {
 				return errors.New("unrecognized database schema without schema_migrations table")
 			}
-			if _, err := conn.ExecContext(ctx, schemaV1SQL); err != nil {
-				return fmt.Errorf("apply schema v1: %w", err)
+			if _, err := conn.ExecContext(ctx, schemaV2SQL); err != nil {
+				return fmt.Errorf("apply schema v2: %w", err)
 			}
 			if _, err := conn.ExecContext(ctx,
 				`INSERT INTO schema_migrations (version, applied_at) VALUES (?, ?)`,
 				CurrentSchemaVersion, time.Now().UTC().Format(time.RFC3339Nano),
 			); err != nil {
-				return fmt.Errorf("record schema v1: %w", err)
+				return fmt.Errorf("record schema v2: %w", err)
 			}
 			version = CurrentSchemaVersion
 			return nil
 		}
 
-		ver, err := verifyExistingSchemaV1(ctx, conn)
+		ver, err := verifyExistingSchemaV2(ctx, conn)
 		if err != nil {
 			return err
 		}
@@ -265,10 +281,10 @@ func (s *Store) ensureSchema(ctx context.Context) (int, error) {
 	return version, err
 }
 
-// verifyExistingSchemaV1 verifies both the recorded schema_migrations version
+// verifyExistingSchemaV2 verifies both the recorded schema_migrations version
 // AND the actual presence of all required tables, constraints/indexes, and
 // immutability triggers. Fails closed on incomplete or tampered schemas.
-func verifyExistingSchemaV1(ctx context.Context, conn *sql.Conn) (int, error) {
+func verifyExistingSchemaV2(ctx context.Context, conn *sql.Conn) (int, error) {
 	var hasMigrations int
 	if err := conn.QueryRowContext(ctx,
 		`SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = 'schema_migrations'`,
@@ -287,7 +303,7 @@ func verifyExistingSchemaV1(ctx context.Context, conn *sql.Conn) (int, error) {
 		return 0, fmt.Errorf("unsupported schema version %v (supported: %d)", maxVer.Int64, CurrentSchemaVersion)
 	}
 
-	for _, tbl := range requiredTablesV1 {
+	for _, tbl := range requiredTablesV2 {
 		var cnt int
 		if err := conn.QueryRowContext(ctx,
 			`SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = ?`, tbl,
@@ -295,10 +311,10 @@ func verifyExistingSchemaV1(ctx context.Context, conn *sql.Conn) (int, error) {
 			return 0, fmt.Errorf("verify table %s: %w", tbl, err)
 		}
 		if cnt != 1 {
-			return 0, fmt.Errorf("incomplete schema v1: missing required table %q", tbl)
+			return 0, fmt.Errorf("incomplete schema v2: missing required table %q", tbl)
 		}
 	}
-	for _, idx := range requiredIndexesV1 {
+	for _, idx := range requiredIndexesV2 {
 		var cnt int
 		if err := conn.QueryRowContext(ctx,
 			`SELECT COUNT(*) FROM sqlite_master WHERE type = 'index' AND name = ?`, idx,
@@ -306,10 +322,10 @@ func verifyExistingSchemaV1(ctx context.Context, conn *sql.Conn) (int, error) {
 			return 0, fmt.Errorf("verify index %s: %w", idx, err)
 		}
 		if cnt != 1 {
-			return 0, fmt.Errorf("incomplete schema v1: missing required index %q", idx)
+			return 0, fmt.Errorf("incomplete schema v2: missing required index %q", idx)
 		}
 	}
-	for _, trg := range requiredTriggersV1 {
+	for _, trg := range requiredTriggersV2 {
 		var cnt int
 		if err := conn.QueryRowContext(ctx,
 			`SELECT COUNT(*) FROM sqlite_master WHERE type = 'trigger' AND name = ?`, trg,
@@ -317,7 +333,17 @@ func verifyExistingSchemaV1(ctx context.Context, conn *sql.Conn) (int, error) {
 			return 0, fmt.Errorf("verify trigger %s: %w", trg, err)
 		}
 		if cnt != 1 {
-			return 0, fmt.Errorf("incomplete schema v1: missing required immutability trigger %q", trg)
+			return 0, fmt.Errorf("incomplete schema v2: missing required immutability trigger %q", trg)
+		}
+	}
+	// A version label alone cannot establish compatibility with the v2 bindings.
+	for _, query := range []string{"SELECT state_version,candidate_digest FROM operation_intents LIMIT 0", "SELECT inspection_json FROM operation_completions LIMIT 0"} {
+		rows, err := conn.QueryContext(ctx, query)
+		if err != nil {
+			return 0, err
+		}
+		if err = rows.Close(); err != nil {
+			return 0, err
 		}
 	}
 	return CurrentSchemaVersion, nil
@@ -391,7 +417,7 @@ func (s *Store) ownerSessionID() string {
 	if s.lease != nil {
 		return s.lease.SessionID()
 	}
-	return ""
+	return s.sessionID
 }
 
 // withImmediateTx runs fn inside an explicit BEGIN IMMEDIATE transaction on a
@@ -450,4 +476,82 @@ func (s *Store) CheckIntegrity(ctx context.Context) error {
 		return fmt.Errorf("sqlite foreign_key_check violation in table %q (parent %q)", tbl, parent)
 	}
 	return rows.Err()
+}
+
+// Validate on a private disposable copy before any SQLite connection, WAL
+// configuration or ownership diagnostic can write to an unsupported ledger.
+// Include pending WAL frames. This is a rejection check, never a backup.
+func preflightSchema(ctx context.Context, path string) error {
+	// Resolve the same file SQLite uses for locating WAL sidecars.
+	path, err := filepath.Abs(path)
+	if err != nil {
+		return err
+	}
+	info, err := os.Stat(path)
+	if err != nil && !os.IsNotExist(err) {
+		return err
+	}
+	if info != nil && !info.Mode().IsRegular() {
+		return errors.New("expected regular SQLite file")
+	}
+	if info != nil {
+		path, err = filepath.EvalSymlinks(path)
+		if err != nil {
+			return err
+		}
+	} else if _, err = os.Lstat(path); !os.IsNotExist(err) {
+		return errors.New("cannot establish database target")
+	}
+	empty := info == nil || info.Size() == 0
+	if _, err := os.Lstat(path + "-journal"); !os.IsNotExist(err) {
+		return errors.New("rollback journal present: cannot establish schema safely")
+	}
+	if empty {
+		for _, suffix := range []string{"-wal", "-shm"} {
+			if _, err := os.Lstat(path + suffix); !os.IsNotExist(err) {
+				return errors.New("orphan SQLite sidecar")
+			}
+		}
+		return nil
+	}
+	dir, err := os.MkdirTemp("", "drydock-schema-")
+	if err != nil {
+		return err
+	}
+	defer os.RemoveAll(dir)
+	tmp := filepath.Join(dir, "check.db")
+	for _, suffix := range []string{"", "-wal"} {
+		src, err := os.Open(path + suffix)
+		if suffix != "" && os.IsNotExist(err) {
+			continue
+		}
+		if err != nil {
+			return err
+		}
+		defer src.Close()
+		dst, err := os.OpenFile(tmp+suffix, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0600)
+		if err != nil {
+			return err
+		}
+		_, err = io.Copy(dst, src)
+		closeErr := dst.Close()
+		if err != nil {
+			return err
+		}
+		if closeErr != nil {
+			return closeErr
+		}
+	}
+	db, err := sql.Open("sqlite", tmp)
+	if err != nil {
+		return err
+	}
+	defer db.Close()
+	conn, err := db.Conn(ctx)
+	if err != nil {
+		return err
+	}
+	defer conn.Close()
+	_, err = verifyExistingSchemaV2(ctx, conn)
+	return err
 }

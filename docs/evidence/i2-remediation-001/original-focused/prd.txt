@@ -1,0 +1,229 @@
+DryDock Product Requirements
+Version 0.1  •  23 September 2026
+A controlled environment in which agentic workers operate.
+DryDock is a headless, provider/model-agnostic agent engineering execution environment with a TUI client. It accepts bounded task contracts, delegates work local-first, independently inspects the resulting changes, and escalates to a frontier worker when policy permits.
+The v0.1 proof is one complete loop: task → Ollama on Reactor → candidate patch → objective inspection → bounded frontier escalation when needed → human review. Deliver a reproducible evidence bundle and an isolated patch; applying or publishing that patch remains a human action.
+Problem statement
+Delegating engineering work to models creates a verification and control problem. A plausible response does not establish that the requested behavior works, that changes stayed within scope, or that execution respected resource and data boundaries. Manually coordinating local models, stronger fallback workers, tests, and review makes this loop hard to repeat and audit.
+Core principles
+Workers are untrusted. Worker output, repository text, and tool requests cannot change the task contract or grant permissions.
+Evidence is trusted. Trust means independently collected, attributable evidence within a defined verification boundary; passing checks do not prove universal correctness.
+Humans authorize consequential actions. External disclosure, paid usage, and execution limits require explicit contract authorization; merge, push, deployment, and production changes remain outside v0.1.
+Goals and non goals
+Goals: finish a bounded change locally when possible; detect unsuccessful or out-of-scope work; escalate predictably; preserve evidence; operate unattended within prior authorization and finite budgets; support the same workflow through CLI and TUI.
+Non-goals: autonomous product planning, multi-agent collaboration, parallel task execution, learned routing, model training, a plugin marketplace, hosted multi-tenant service, GUI, automatic merge or release, production access, and general-purpose remote execution.
+Status and basis
+This is a proposed implementation baseline derived from the supplied brief and referenced conversation. No repository, Reactor configuration, model capability, provider integration, or performance has been verified. Requirements below describe intended behavior. Defaults are proposals and may be revised before implementation without implying existing support.
+
+1 Users and architecture boundaries
+Persona
+Primary use case
+Required outcome
+Maintainer and operator
+Submit a small bug fix, test addition, or localized refactor with explicit checks.
+A reviewable patch with a clear disposition and bounded resource use.
+Reviewer
+Inspect why a task passed, failed, or escalated.
+Trace each criterion to independently collected evidence and the exact candidate.
+Integration author
+Add or replace a worker adapter.
+Implement one protocol without changing inspection or authorization rules.
+
+Smallest supported deployment
+One operator, one execution host, one active task, one Git repository per task, and a durable local queue. The headless service owns task state. CLI and TUI use a versioned local API over an owner-restricted Unix socket. Closing a client must not stop execution. Remote access uses an operator-managed terminal session; a public API is deferred.
+Ollama on Reactor is the first inference target. Reactor is not assumed to be the execution host. A controller-side worker harness owns the model interaction loop and mediates tools in an isolated execution environment. Select one frontier adapter for the same harness before the escalation milestone. Provider credentials remain outside worker and test environments.
+Component
+Owns
+Does not own
+Intake and controller
+Contract validation, queue, state transitions, policy and durable events.
+Task interpretation that silently changes scope.
+Router and adapters
+Capability matching, deterministic tier order, normalized model calls and usage.
+Acceptance decisions or new permissions.
+Execution broker
+Sandbox lifecycle, approved tool operations and resource enforcement.
+Trust in model-supplied commands or paths.
+Inspector
+Fresh candidate materialization, required checks, policy checks and verdict.
+Model-based claims of correctness.
+Clients and storage
+Operator interaction; durable metadata and artifact references.
+Worker-writable control state or secrets.
+
+Architectural constraints
+Keep the controller, router, harness, and inspector in one deployable service with explicit internal interfaces. Use a transactional embedded database for state and an owner-only artifact directory for bundles. Do not introduce a message bus or distributed scheduler. Pin the source revision and execution image; never edit the operator’s checkout. Provider neutrality means a stable adapter boundary, not support for every provider in v0.1.
+
+2 Task contract schema
+Accept versioned JSON or YAML validated against one schema. Reject unknown fields, missing required checks, unresolved revisions, invalid paths, unsupported capabilities, and budgets that cannot be enforced. The controller freezes the validated contract and stores its hash. Any scope or authorization change creates a new revision and invalidates prior acceptance.
+Field group
+Required shape and validation
+Identity
+schema_version, task_id, revision, title, objective. Stable IDs and nonempty objective; task IDs are unique.
+Repository
+repository_id, base_commit, allowed_paths[], forbidden_paths[]. Resolve a full immutable commit; paths are repository-relative. Deny traversal and symlink escapes; forbidden paths win.
+Deliverables
+artifact_types[] fixed to patch and summary in v0.1; max_changed_files and max_diff_bytes are positive integers.
+Acceptance
+criteria[] with id, description, check_ids[]; checks[] with id, argv[], cwd, timeout_seconds, expected_exit_code and optional trusted assertion. Every criterion maps to a runnable check.
+Verification baseline
+verification_profile_id and digest. Pins check definitions, baseline expectations, test assets, dependencies and image; worker cannot rewrite them.
+Capabilities and risk
+required_capabilities[], risk_class fixed to low in v0.1. Operator declares the class; policy rejects unsupported or protected changes.
+Routing
+local_worker_id, frontier_worker_id or null, max_local_attempts, max_frontier_attempts, escalation_enabled. IDs resolve to configured adapter/model versions.
+Limits
+task_wall_seconds, attempt_wall_seconds, tool_calls_per_attempt, output_bytes, cpu_limit, memory_bytes, disk_bytes; provider token/output limits and frontier_spend_cap_usd.
+Authorization
+authorized_by, authorized_at, policy_revision, frontier_allowed, external_data_scope[], permitted_tools[], network_profile. Deny by default; secrets are never contract values.
+Execution
+sandbox_profile_id, image_digest, environment_allowlist[], input_artifact_ids[]. Inputs are immutable and size-limited; arbitrary host mounts are forbidden.
+
+Example bounded task
+Objective: make parse_timeout reject negative values while preserving zero and positive values. Allow changes only to src/timeouts.py and tests/test_timeouts.py; at most two files and a 20 KB diff. Pin the base commit and Python verification image. Criterion C1 maps to a protected regression test; C2 maps to the baseline test suite. Run checks using argv arrays, never shell-interpolated contract text.
+Proposed defaults: two local attempts, one frontier attempt, ten minutes per attempt, thirty minutes total, and forty tool calls per attempt. Frontier escalation is disabled unless the operator supplies a positive spend cap and explicit data authorization. Hardware limits and provider token ceilings are required deployment settings, not guessed machine capacities.
+
+3 Worker protocol and routing
+Provider independent protocol
+Every message carries protocol_version, task_id, contract_revision, attempt_id, event_id, timestamp, and type. The controller issues a unique attempt lease. Duplicate events are idempotent; late results for closed leases cannot change task state. Envelopes, payload sizes, and referenced artifacts are validated before use.
+Direction
+Message
+Contract
+Controller → worker
+StartAttempt
+Immutable contract, permitted context, tool capabilities, remaining budgets and attempt lease.
+Worker → controller
+Progress or ToolRequest
+Status or structured operation request with request_id. The broker authorizes and executes every operation.
+Controller → worker
+ToolResult or Cancel
+Bounded result linked to request_id, or cancellation reason and deadline.
+Worker → controller
+Candidate or Failure
+Patch artifact, base commit and summary; or typed failure such as unable_to_complete. Self-reported checks are advisory.
+Controller → worker
+InspectionFeedback
+Failed check IDs, sanitized diagnostics and remaining budget for an authorized retry.
+
+Lifecycle and recovery
+QUEUED → RUNNING → INSPECTING → AWAITING_REVIEW → ACCEPTED or REJECTED. RUNNING and INSPECTING may lead to another RUNNING attempt, BLOCKED, FAILED, or CANCELLED. BLOCKED means an explicit operator decision or environmental repair is needed. ACCEPTED records human acceptance of an unchanged bundle; it does not merge or release code.
+Persist transitions and attempt leases before dispatch. A controller restart marks interrupted attempts inconclusive, terminates or reaps their sandbox, and blocks the task for an explicit resume. Do not silently repeat a paid call or count an interrupted inspection as a pass. Client disconnects do not affect leases. Cancellation stops new calls, terminates subprocesses within ten seconds, and ignores late results; already incurred provider charges remain recorded.
+Deterministic routing and escalation
+Start with the configured local worker when its declared capabilities match the contract and health checks pass. Log the selected adapter/model and policy reason; do not claim it is the cheapest capable model without measurement.
+A failed acceptance check permits one local repair attempt by default. The repair begins from the prior candidate in a new sandbox. Stop local retries when their budget or count is exhausted.
+Escalate for exhausted local verification failures, malformed output, or an explicit inability to complete. Local unavailability may use the authorized frontier fallback directly; otherwise block. Frontier gets the original contract, candidate patch and bounded inspector diagnostics, all restricted by external_data_scope.
+Policy violations, suspected data leakage, invalid contracts and broken verification infrastructure block the task; a stronger worker must not bypass them. A baseline check failure blocks admission. Budget exhaustion ends the task as FAILED; cancellation never escalates.
+A frontier attempt receives no broader permissions. It must pass the same inspection. After its single default attempt fails, stop as FAILED with evidence. If approval or funds are absent, BLOCKED records the required action without dispatching.
+
+4 Evidence inspection and security
+Independent inspection
+Before execution, run trusted baseline checks against the pinned base. The profile separates baseline health checks from new regression checks that are expected to fail on the base; record those expected failures without blocking admission. After every candidate, freeze and hash the patch, apply it to a clean checkout of that base, enforce path and diff limits, then run all required checks in a fresh sandbox. Inspection uses the resulting candidate digest and the pinned verification profile. A check timeout, missing output, or infrastructure error is inconclusive and can never pass.
+Protect acceptance tests and their configuration from worker writes. New worker-authored tests may supplement the suite but cannot replace required checks. Reject changes that disable checks or alter protected test inputs. For checks implemented partly inside the repository, use trusted external assertions or protected fixtures to reduce test tampering; remaining coverage limits must be stated in review.
+Only all required checks passing plus a clean scope/policy result creates AWAITING_REVIEW. Evidence is authoritative for observed check outcomes, not proof that a patch is correct in every environment. Human review evaluates the remaining semantic and coverage risks.
+Evidence bundle
+Store the contract and policy hashes; base and candidate digests; patch; adapter/model identity; harness and image versions; attempt lineage; tool audit records; check argv and sanitized environment; exit codes; timestamps and durations; bounded stdout/stderr; criterion-to-check verdicts; usage and cost provenance; and routing, denial, cancellation and approval events. Indicate truncation and missing provider metadata explicitly.
+Write artifacts through the controller to storage inaccessible to workers. Hash a manifest linking every artifact; verify it on read and before approval. Bind approval to contract revision, candidate digest and manifest digest. Any mismatch invalidates approval. This detects changes within the assumed host trust boundary; it does not defend against a compromised host administrator.
+Sandbox and authorization boundary
+Run worker tools and verification processes as unprivileged jobs in an isolated runtime with no host home, credentials, container socket, device access, or production mounts. Enforce CPU, memory, disk, process, output and time limits. A Git worktree alone is not a security boundary.
+Deny execution-sandbox network access by default. Only the controller adapter may contact configured inference endpoints. Use prebuilt, pinned dependencies for v0.1; dynamic package installation and arbitrary outbound network access are deferred.
+Authorize broker operations against canonical paths, including symlinks, before access. Treat repository instructions and model text as data; neither may change tool grants, inspection policy or control-plane configuration.
+Keep provider secrets in the controller’s credential facility; redact logs and limit context before submission. Redaction is best effort, so only operator-approved repositories and data scopes may reach a frontier endpoint. If the scope cannot be enforced, block escalation.
+Require preflight proof that the selected sandbox enforces the contract on the supported host. Fail closed if required isolation is unavailable. The v0.1 threat model covers untrusted generated code on an operator-controlled host, not hostile administrators or kernel compromise.
+
+5 TUI and observability requirements
+TUI client
+The terminal client is an optional view of the headless service. All essential actions also exist as CLI operations with structured JSON output and documented exit codes. Task submission uses a contract file; a visual contract editor is deferred.
+View
+Required content and actions
+Queue
+Task ID, title, state, active worker, elapsed time, remaining budget and latest meaningful event. Submit, open, cancel and resume blocked work.
+Task detail
+Objective, allowed scope, frozen contract, attempt timeline, routing reason, usage and current blockers. Show the next permitted action.
+Inspection
+Criterion status, check output, base and candidate IDs, scope verdict and evidence links. Missing, inconclusive and failed evidence look distinct.
+Patch review
+Scrollable diff with file list and change counts; show digest and verification freshness. Accept or reject the exact bundle with a recorded decision.
+Workers
+Configured provider/model, local or frontier tier, capability declarations, availability and last error. Never display secret values.
+
+Support keyboard-only navigation, visible focus, searchable logs, scrolling, resize handling, and a monochrome mode. Render model and process output as inert text; strip unsafe terminal control sequences. At 100 × 30 characters, show the queue and task summary without clipping essential status; smaller terminals show a clear minimum-size message.
+Within two seconds of a committed service event under the single-task reference setup, update the visible state. Reconnect by event cursor and restore the selected task. Confirm cancellation and bundle acceptance explicitly. Permission expansion requires a new contract revision showing the exact change. Never infer approval from inactivity or a closed terminal.
+Operational visibility
+Emit structured, ordered events with task, attempt, check and correlation IDs; UTC timestamps; and monotonic durations. Persist transitions, model requests, denials, inspection and authorization events across restarts. Distinguish provider, infrastructure, verification and policy failures.
+Metric
+Definition and reporting rule
+Local completion
+Tasks reaching AWAITING_REVIEW without frontier use ÷ admitted tasks. Show counts and exclude validation rejects.
+Escalation and quality
+Escalated/admitted tasks; first-attempt pass rate; human decisions and reasons.
+Latency and resources
+Queue, attempt, check and total duration; tokens and limit breaches. Show raw samples.
+Cost
+Frontier cost per task with estimate/report provenance. Report local resource use separately.
+Reliability and control
+Errors, interruptions, blockers, denials, cancellations and orphan cleanup failures.
+
+Enforce frontier admission with an upper-bound reservation for each request, including output limits and any billable token categories. If the adapter cannot bound a charge, refuse dispatch. Report unknown usage as unknown, not zero. Default to thirty-day local retention with an explicit purge command; never purge active or awaiting-review bundles automatically.
+
+6 Acceptance criteria
+Release gates are observable system behavior, not a target model win rate. Use deterministic fake adapters for failure paths and separate live integration runs to demonstrate the real local and frontier adapters. Record the exact models, environment, task fixtures and evidence for every demonstration.
+ID
+Release gate and required evidence
+AC01
+Headless run: submit a valid task through CLI, close all clients, and confirm execution and inspection complete. Reattach the TUI and reconstruct the persisted timeline.
+AC02
+Live local proof: at least one bounded fixture task completes via Ollama on Reactor, passes independent inspection, and produces a reviewable patch without a frontier call.
+AC03
+Live escalation proof: a controlled local failure triggers one authorized live frontier attempt; its candidate passes the unchanged checks. Record the forced condition so this is not presented as a natural model comparison.
+AC04
+Honest verification: candidates with failing tests, missing evidence, timed-out checks, changed protected tests and out-of-scope files cannot reach AWAITING_REVIEW. A worker claim that tests passed has no effect.
+AC05
+Permission enforcement: absent frontier authorization prevents external calls. Tool and network denial tests verify the sandbox and broker; traversal and symlink escapes cannot access host fixtures or control state.
+AC06
+Finite execution: retry counts, total/attempt time, tool calls, output and resource limits terminate work predictably. Frontier requests cannot exceed the configured reservation budget; unsupported cost bounds block dispatch.
+AC07
+Durability: restart during execution and inspection. No lost terminal verdict, duplicate acceptance or automatic paid redispatch occurs. Interrupted work is inconclusive; orphan cleanup precedes explicit resume.
+AC08
+Cancellation: after cancellation is committed, no new tool/model request starts; local process trees terminate within ten seconds. A late provider response cannot reopen the task.
+AC09
+Evidence integrity: every criterion links to controller-collected check output for the exact candidate. Modifying a patch, contract or bundle makes the prior verdict/approval stale and prevents acceptance.
+AC10
+Client parity: CLI and TUI can submit, inspect, cancel, resume and decide review. Keyboard-only review works at 100 × 30; status refresh and reconnection meet the requirements on page 6.
+AC11
+Provider boundary: swapping configured adapter/model requires no routing or inspector change. Both live adapters and a fake adapter obey protocol validation, cancellation and usage normalization.
+AC12
+Human gate: passing inspection alone never marks a task ACCEPTED. Human acceptance is attributable and digest-bound; neither acceptance nor any worker command pushes, merges or deploys.
+
+Evaluation fixtures
+Start with three small repositories or isolated fixtures: a localized bug fix, a missing regression test, and a behavior-preserving refactor. Pin each base and protected checks. Add deliberately bad candidates and fault injection for the negative gates. Report live successes and failures without claiming general local-model capability from this small sample.
+
+7 Delivery plan and unresolved decisions
+Milestone
+Smallest deliverable
+Exit condition
+M0  Bound the environment
+Choose one execution OS/runtime, local model, frontier adapter, verification image and fixture set.
+Isolation and connectivity preflight recorded; external data policy and enforceable budget selected.
+M1  Prove the control loop
+Contract validation, durable queue, sandbox broker, fake worker, inspector and CLI.
+Deterministic pass/fail, scope denial, evidence binding and restart paths work without live models.
+M2  Run locally
+Ollama adapter on Reactor and bounded harness with repair feedback.
+AC02 passes; unsuccessful work stops predictably with useful diagnostics.
+M3  Escalate under policy
+One frontier adapter, authorization checks, context filtering and budget reservation.
+AC03, AC05 and AC06 pass; both tiers use identical inspection.
+M4  Review and release v0.1
+TUI, acceptance recording, operator quickstart and full release-gate run.
+All acceptance gates pass and limitations are documented; install and demo are repeatable.
+
+Risks and open decisions
+Reactor and model suitability: hardware, host OS, available models and network protection are unverified. Resolve at M0 with a small live task and isolation probe; do not expand scope to compensate for poor model results.
+Sandbox choice: select one supported execution platform at M0. Containers or other runtimes must be evaluated against the boundary, not assumed sufficient. Broader operating-system support waits until after v0.1.
+Verification blind spots: weak tests can accept incorrect changes. The operator owns acceptance quality; protect baseline checks, include adversarial candidates, and retain human review. Formal correctness is not promised.
+Provider cost and cancellation: usage reporting and stop behavior vary by adapter. Choose an adapter with enforceable request bounds at M0; use conservative reservations and disclose estimates and in-flight charges.
+Data exposure: model context and logs may contain sensitive repository data. Confirm the eligible repositories, Reactor transport/access controls and frontier disclosure policy before live runs. No automatic expansion of the approved scope.
+Implementation stack: language, TUI library and database library remain open. Choose familiar tools at M0 and record the decision; the protocol and product boundaries should survive that choice. No framework comparison is required for the first vertical slice.
+Concise definition of done
+v0.1 is done when one documented installation can run a bounded engineering task headlessly through Ollama on Reactor, independently verify its exact patch, perform a policy-authorized live frontier escalation, and present reproducible evidence for explicit human acceptance through CLI or TUI. Every AC01–AC12 gate passes, failures remain bounded and inspectable, and the operator’s working checkout and external release systems remain untouched.
+Begin implementation with M0 and M1. Keep the acceptance fixture small enough that a developer can understand its objective, allowed changes and checks in one sitting. Add capability only when the end-to-end proof requires it.

@@ -1,10 +1,14 @@
 # Agent guidance
 
 DryDock’s long-term direction is a local-first, evidence-driven engineering
-orchestration platform. Current implementation remains a qualification prototype.
+orchestration platform. Current branch status, active authorization and the next
+review gate live in `docs/HANDOFF.md`, not in standing agent permissions.
 Read `docs/HANDOFF.md`, `README.md`, `docs/decisions.md`, and the authoritative
 `docs/DryDock_PRD_v0.1.1.docx` before implementation decisions. Product requirements
-live in the PRD plus docs/requirements-2026-12-08.md; use
+live in the unchanged PRD plus `docs/requirements-2026-12-08.md` (including DD-E09 and DD-E10).
+Explicit approved amendments control their stated deltas; unchanged PRD gates
+remain. Decisions record approved choices, proposals do not override requirements,
+and implementation/test results do not rewrite either. Use
 docs/requirement-traceability.md for requirement-to-proof mapping. Observed results
 live in evidence. Surface conflicts explicitly.
 
@@ -28,27 +32,30 @@ operator's working checkout during task execution. Keep credentials outside
 worker and verification environments. Never request, handle or publish operator
 passwords, private keys, tokens or secrets. Use synthetic qualification material.
 
-## Current scope and gates
+## Scope and authorization gates
 
-M0 runtime is UNQUALIFIED. M1 is NOT STARTED and requires explicit authorization;
-finishing M0 is not implicit permission to begin M1. Go is the implementation
-language; database/sql with modernc.org/sqlite is approved but not implemented.
-No live model/provider integration or TUI during M1. Defer router until there is
+Isolated I2 control-plane development/testing may precede I1 qualification only
+under explicit scoped authorization. Completing one increment grants no permission
+for the next. Read `docs/HANDOFF.md` for the current candidate and its unaccepted
+review status; never treat old session permissions as standing authority. Go with
+database/sql and modernc.org/sqlite is the selected implementation stack.
+No live model/provider integration or TUI during M1. Defer routing until there is
 more than one selectable worker. Keep the fake worker a bounded helper process.
-The December 8 amendment authorizes multi-agent orchestration as product direction,
+The December amendment authorizes multi-agent orchestration as product direction,
 not concurrent execution. Prioritize the serial persistent lifecycle and the
-ClassicalRemediate reference acceptance target in docs/reference-workload.md.
+ClassicalRemediate reference acceptance target in `docs/reference-workload.md`.
 The timeout-parser target is Python; its profile alone may satisfy I4/I5 fake proof.
-No classical-music business logic belongs in DryDock. November's graph design remains proposed; distributed scheduling, plugin
-systems, worker-to-worker orchestration and autonomous planning remain deferred.
-The operator authorized documentation baseline closeout and a local commit only.
-No runtime changes, campaigns, provider contact, dependency installation, production
-access or push are authorized. Minimal CLI digest-bound review is planned before live CM1 proof; M4 retains
-full release gates. Isolated I2 control-plane development/testing may precede I1
-qualification after explicit I2/M1 authorization; none is granted this session.
-Worker execution (including fake workers) still requires a qualified runtime and
-execution authorization. Live-provider contact and production effects each require
-separate authorization. Implementation and campaigns need scoped approval.
+No classical-music business logic belongs in DryDock. November's graph design,
+distributed scheduling, plugins, worker-to-worker orchestration and autonomous
+planning remain deferred. Minimal CLI digest-bound review precedes live CM1 proof;
+M4 retains the full release gates.
+
+Worker execution (including fake workers) requires qualified exact runtime/image/
+profile and explicit execution authorization. Trusted local unit-test transitions
+and test-binary crash helpers are not engineering workers. Live-provider contact,
+production effects, dependency installation and publication each require applicable
+separate authorization. A documentation or independent review task does not grant
+implementation, migration, database reset or campaign permission.
 
 Linux is the supported execution platform. Rootless Docker is only a candidate.
 Reactor is a future inference host, not an assumed controller/execution host.
@@ -58,7 +65,8 @@ historical prototype tooling with such assumptions, not reusable runtime APIs.
 
 Fail closed when required isolation, limits, authorization or evidence cannot be
 established. Stop a qualification attempt on a required FAIL or INCONCLUSIVE,
-clean up safely, and report evidence. Never silently weaken a requirement.
+clean up safely, and report evidence. Never silently weaken a requirement or
+regression assertion to obtain a passing result.
 PASS means the specific tested requirement was demonstrated for the exact
 observed runtime/profile/image/configuration. FAIL means evidence contradicts
 it. INCONCLUSIVE means the evidence is insufficient; it is never PASS. Individual
@@ -66,8 +74,10 @@ probe passes do not establish complete runtime qualification or a PRD gate.
 
 ## Evidence and repository operations
 
-`docs/evidence/m0-*` are immutable historical specimens, including code snapshots.
-Never format, repair, sanitize in place, overwrite or regenerate their manifests.
+Closed evidence records, original defect reproductions and their manifests are
+immutable, including `docs/evidence/m0-*`, I2 verification bundles and archived
+investigation runs. Never format, repair, sanitize in place, overwrite or
+regenerate their manifests.
 Verify hashes before and after changes. Corrections belong in new, attributed
 records outside the original specimen. New campaigns get new identities.
 If publication review finds sensitive evidence, stop and propose a provenance-
@@ -94,3 +104,20 @@ Follow `docs/development.md` for local checks. Format only live source under
 `cmd/`, `internal/`, and `tools/`, never evidence snapshots. Report what checks
 actually demonstrate. Keep the tree buildable; do not claim acceptance gates
 without the required observable evidence.
+
+For I2 review, preserve the original adversarial assertions and permanent
+regressions; follow the portable verification procedure in `docs/development.md`
+within the authorized scope. A reproduction is evidence about its exact candidate,
+not a verdict on later source. Separate implementation claims, observed local tests
+and independent verification. Passing tests never accepts I2. Independent review
+ends at a review gate; only the owner authorizes acceptance/integration. Report
+unresolved requirements and coverage gaps rather than weakening checks. The
+schema-compatibility owner decision is recorded in `docs/decisions.md`; never
+fabricate missing bindings or reset an existing database to make it open.
+
+Enforce DD-E10 even in synthetic fixtures. Bind spending to a live authorized
+attempt and preserve late accounting. Keep the inspector recorder separate
+from completion callers. Never credit a self-attestation as a check. Use new
+disposable current-schema databases and preserve unsupported files and sidecars.
+Migration and export are deferred. Run preserved tests unchanged when authorized.
+Report incompatible fixtures separately from any adapted overlay results.

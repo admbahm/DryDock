@@ -1,0 +1,8 @@
+{
+  "base_commit": "e44f9bd17ffdc4761c0c7a0312a627b1418e8bb3",
+  "branch": "feat/i2-persistent-control-plane",
+  "go": "go version go1.24.5 darwin/arm64",
+  "platform": "Darwin arm64",
+  "scope": "local trusted synthetic I2 tests; no workers/campaigns; no acceptance or Linux qualification",
+  "preserved_bundle": "/Users/adam/drydock-review/i2-review-001"
+}
