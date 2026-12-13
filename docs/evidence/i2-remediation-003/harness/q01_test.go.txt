@@ -1,0 +1,90 @@
+package storage
+
+import (
+	"bufio"
+	"context"
+	"errors"
+	"fmt"
+	"os"
+	"testing"
+	"time"
+)
+
+// This process holds its lease until an explicit close command or a test signal.
+func TestQ01Process(t *testing.T) {
+	ctx := context.Background()
+	path, mode := os.Getenv("QPATH"), os.Getenv("QMODE")
+	var s *Store
+	var lease *OwnershipLease
+	var err error
+	if mode == "alias" {
+		lease, err = AcquireControllerOwnership(path, "Q01")
+	} else {
+		s, err = OpenOwned(ctx, path, "Q01")
+		if err == nil {
+			lease = s.Lease()
+		}
+	}
+	if errors.Is(err, ErrControllerOwned) {
+		fmt.Println("DENIED ErrControllerOwned")
+		return
+	}
+	if err != nil {
+		t.Fatal(err)
+	}
+	if mode == "seed" {
+		_, err = s.AdmitContract(ctx, makeParsedContract(t, "q01", 1, nil), "q01-admitted", time.Unix(1700000000, 0))
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	report := func() {
+		if !lease.Active(path) {
+			t.Fatal("inactive")
+		}
+		fmt.Printf("ACTIVE pid=%d session=%s", os.Getpid(), lease.SessionID())
+		if s != nil {
+			if s.IsReadOnly() {
+				t.Fatal("observer")
+			}
+			task, e := s.GetTask(ctx, "q01")
+			if e != nil {
+				t.Fatal(e)
+			}
+			events, e := s.ListEvents(ctx, "q01")
+			if e != nil {
+				t.Fatal(e)
+			}
+			if task.State != TaskStateQueued || task.StateVersion != 1 || len(events) != 1 {
+				t.Fatal("unexpected ledger")
+			}
+			if e = s.CheckIntegrity(ctx); e != nil {
+				t.Fatal(e)
+			}
+			fmt.Printf(" writable=true task=%s version=%d events=%d integrity=ok foreign_keys=ok", task.State, task.StateVersion, len(events))
+		}
+		fmt.Println()
+	}
+	report()
+	sc := bufio.NewScanner(os.Stdin)
+	for sc.Scan() {
+		switch sc.Text() {
+		case "status":
+			report()
+		case "close":
+			if s != nil {
+				err = s.Close()
+			} else {
+				err = lease.Release()
+			}
+			if err != nil || lease.Active(path) {
+				t.Fatalf("close: %v", err)
+			}
+			fmt.Println("RELEASED")
+			return
+		default:
+			t.Fatal("bad command")
+		}
+	}
+	t.Fatal("missing close")
+}

@@ -1,0 +1,9 @@
+Verified 229 candidate, 29 packet, 9 historical manifests with 140 entries
+post verified 231 blobs and 91 changed files
+2228ca70c26f9e9cf4a7ed44f2d417c6bdd1fd53 e44f9bd17ffdc4761c0c7a0312a627b1418e8bb3 fix(i2): remediation 002 pending independent verification
+ ## feat/i2-persistent-control-plane
+?? docs/investigations/issue-1/independent-local-pipe.json
+?? docs/investigations/issue-1/local-pipe.json
+?? docs/investigations/issue-1/local-pipe.py
+?? tools/m0probe/reproduce_backpressure.py
+

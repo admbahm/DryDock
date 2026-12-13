@@ -1,0 +1,67 @@
+START 11492 seed shared absolute
+11492 ACTIVE pid=11492 session=Q01:4d89628c1916ffe7bfb3e7bac114383f writable=true task=QUEUED version=1 events=1 integrity=ok foreign_keys=ok
+CASE shared-lease-absolute same_inode 16777234 176101311 prior {'ledger.db': 'f5cefc6b6bc0e57b30fddc25bdaf2fd848dea2b0dd25be8425cdb3a1bccd1efd', 'ledger.db-wal': '858cf8d0577c6002b42b99f0d672ee78307e9e82750c37575906faefe53852af'}
+11492 ACTIVE pid=11492 session=Q01:4d89628c1916ffe7bfb3e7bac114383f writable=true task=QUEUED version=1 events=1 integrity=ok foreign_keys=ok
+START 11493 alias shared absolute
+11493 DENIED ErrControllerOwned
+11493 exit 0 PASS
+11492 ACTIVE pid=11492 session=Q01:4d89628c1916ffe7bfb3e7bac114383f writable=true task=QUEUED version=1 events=1 integrity=ok foreign_keys=ok
+PASS shared-lease-absolute
+CASE shared-lease-relative same_inode 16777234 176101311 prior {'ledger.db': 'f5cefc6b6bc0e57b30fddc25bdaf2fd848dea2b0dd25be8425cdb3a1bccd1efd', 'ledger.db-wal': '858cf8d0577c6002b42b99f0d672ee78307e9e82750c37575906faefe53852af'}
+11492 ACTIVE pid=11492 session=Q01:4d89628c1916ffe7bfb3e7bac114383f writable=true task=QUEUED version=1 events=1 integrity=ok foreign_keys=ok
+START 11494 alias shared ledger.db
+11494 DENIED ErrControllerOwned
+11494 exit 0 PASS
+11492 ACTIVE pid=11492 session=Q01:4d89628c1916ffe7bfb3e7bac114383f writable=true task=QUEUED version=1 events=1 integrity=ok foreign_keys=ok
+PASS shared-lease-relative
+CASE shared-lease-symlink same_inode 16777234 176101311 prior {'ledger.db': 'f5cefc6b6bc0e57b30fddc25bdaf2fd848dea2b0dd25be8425cdb3a1bccd1efd', 'ledger.db-wal': '858cf8d0577c6002b42b99f0d672ee78307e9e82750c37575906faefe53852af'}
+11492 ACTIVE pid=11492 session=Q01:4d89628c1916ffe7bfb3e7bac114383f writable=true task=QUEUED version=1 events=1 integrity=ok foreign_keys=ok
+START 11495 alias shared sym
+11495 DENIED ErrControllerOwned
+11495 exit 0 PASS
+11492 ACTIVE pid=11492 session=Q01:4d89628c1916ffe7bfb3e7bac114383f writable=true task=QUEUED version=1 events=1 integrity=ok foreign_keys=ok
+PASS shared-lease-symlink
+CASE shared-lease-hardlink same_inode 16777234 176101311 prior {'ledger.db': 'f5cefc6b6bc0e57b30fddc25bdaf2fd848dea2b0dd25be8425cdb3a1bccd1efd', 'ledger.db-wal': '858cf8d0577c6002b42b99f0d672ee78307e9e82750c37575906faefe53852af'}
+11492 ACTIVE pid=11492 session=Q01:4d89628c1916ffe7bfb3e7bac114383f writable=true task=QUEUED version=1 events=1 integrity=ok foreign_keys=ok
+START 11496 alias shared hard
+11496 DENIED ErrControllerOwned
+11496 exit 0 PASS
+11492 ACTIVE pid=11492 session=Q01:4d89628c1916ffe7bfb3e7bac114383f writable=true task=QUEUED version=1 events=1 integrity=ok foreign_keys=ok
+PASS shared-lease-hardlink
+CASE shared-OpenOwned same_inode 16777234 176101311 prior {'ledger.db': 'f5cefc6b6bc0e57b30fddc25bdaf2fd848dea2b0dd25be8425cdb3a1bccd1efd', 'ledger.db-wal': '858cf8d0577c6002b42b99f0d672ee78307e9e82750c37575906faefe53852af'}
+11492 ACTIVE pid=11492 session=Q01:4d89628c1916ffe7bfb3e7bac114383f writable=true task=QUEUED version=1 events=1 integrity=ok foreign_keys=ok
+START 11497 store shared absolute
+11497 DENIED ErrControllerOwned
+11497 exit 0 PASS
+11492 ACTIVE pid=11492 session=Q01:4d89628c1916ffe7bfb3e7bac114383f writable=true task=QUEUED version=1 events=1 integrity=ok foreign_keys=ok
+PASS shared-OpenOwned
+11492 RELEASED
+11492 exit 0 PASS
+START 11498 store shared absolute
+11498 ACTIVE pid=11498 session=Q01:438ef32808b7d0e3c626530e2dc6b3ce writable=true task=QUEUED version=1 events=1 integrity=ok foreign_keys=ok
+PASS clean reacquisition
+controlled SIGKILL reaped 11498
+START 11499 store shared absolute
+11499 ACTIVE pid=11499 session=Q01:955e73334464d11559f78ae1f292fa06 writable=true task=QUEUED version=1 events=1 integrity=ok foreign_keys=ok
+PASS post-termination reacquisition
+CASE post-kill-shared-OpenOwned same_inode 16777234 176101311 prior {'ledger.db': '90a1002ab73d2c206cdb14ba9df9fb23e76249eec640a93e19e76cfd45c05e4b', 'ledger.db-wal': 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855'}
+11499 ACTIVE pid=11499 session=Q01:955e73334464d11559f78ae1f292fa06 writable=true task=QUEUED version=1 events=1 integrity=ok foreign_keys=ok
+START 11500 store shared absolute
+11500 DENIED ErrControllerOwned
+11500 exit 0 PASS
+11499 ACTIVE pid=11499 session=Q01:955e73334464d11559f78ae1f292fa06 writable=true task=QUEUED version=1 events=1 integrity=ok foreign_keys=ok
+PASS post-kill-shared-OpenOwned
+CASE distinct-absolute same_inode 16777234 176101311 prior {'ledger.db': '90a1002ab73d2c206cdb14ba9df9fb23e76249eec640a93e19e76cfd45c05e4b', 'ledger.db-wal': 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855'}
+11499 ACTIVE pid=11499 session=Q01:955e73334464d11559f78ae1f292fa06 writable=true task=QUEUED version=1 events=1 integrity=ok foreign_keys=ok
+START 11501 store distinct absolute
+11501 ACTIVE pid=11501 session=Q01:93532cbf8c5c92f2de7ff8d67c64aab2 writable=true task=QUEUED version=1 events=1 integrity=ok foreign_keys=ok
+11499 ACTIVE pid=11499 session=Q01:955e73334464d11559f78ae1f292fa06 writable=true task=QUEUED version=1 events=1 integrity=ok foreign_keys=ok
+11501 ACTIVE pid=11501 session=Q01:93532cbf8c5c92f2de7ff8d67c64aab2 writable=true task=QUEUED version=1 events=1 integrity=ok foreign_keys=ok
+FAIL simultaneous ownership distinct-absolute main_and_wal_equal True
+lock root distinct lock inode 176101344
+lock root shared lock inode 176101313
+11501 RELEASED
+11501 exit 0 PASS
+11499 RELEASED
+11499 exit 0 PASS
+CLEANUP children [(11492, 0), (11493, 0), (11494, 0), (11495, 0), (11496, 0), (11497, 0), (11498, -9), (11499, 0), (11500, 0), (11501, 0)]

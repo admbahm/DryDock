@@ -4,7 +4,7 @@ Authority: [PRD](DryDock_PRD_v0.1.1.docx), [decisions](decisions.md), and
 [December amendment](requirements-2026-12-08.md). Increment IDs refer to the
 [roadmap](roadmap.md); CR-A IDs refer to the [reference contract](reference-workload.md).
 Isolated I2 implementation and remediation exist with local synthetic test
-observations; independent verification of this candidate is outstanding. I2 is
+observations and independent macOS verification. I2 is
 UNACCEPTED and M0 remains UNQUALIFIED. This is requirement-to-proof traceability,
 not a duplicate actionable issue list. Detailed test names and observations for
 the five defects/DD-E09 live in the [I2 trace](i2-correctness-remediation.md#requirement-to-test-trace).
@@ -12,7 +12,7 @@ the five defects/DD-E09 live in the [I2 trace](i2-correctness-remediation.md#req
 | Requirement | Existing PRD anchors | Increment and planned acceptance evidence | Current evidence / limitation |
 | --- | --- | --- | --- |
 | CM1 serial bounded task | §§1–4; AC01, AC04–09, AC12 | I2–I6: submit, disconnect, delegate, persist, independently inspect and review exact candidate; fake and live results identified separately | `cmd/drydock/main.go:run` supports only preflight; no service/task loop |
-| DD-E01 ledger/capsules | §§2–4; AC07, AC09 | I2/I4: fault at intent/completion boundaries; committed IDs never replay; unknown effects block; capsule retains findings, hashes and budgets | I2 storage/controller and pinned SQLite driver exist; transaction/recovery unit tests recorded. No worker or evidence-capsule execution path; independent verification pending |
+| DD-E01 ledger/capsules | §§2–4; AC07, AC09 | I2/I4: fault at intent/completion boundaries; committed IDs never replay; unknown effects block; capsule retains findings, hashes and budgets | I2 storage/controller and pinned SQLite driver exist; transaction/recovery unit tests recorded. No worker or evidence-capsule execution path; Linux verification pending |
 | DD-E02 resources | §§3,5; AC05, AC06, AC11 | I2/I3/I6/I7: preserve usage provenance, reserve inspection budget, deny unbounded cost, no quota bypass; compare eligible routes only | I2 integer reservation/settlement/attempt regressions recorded, including zero settlements and task-wide overruns; no actual resource enforcement/provider proof |
 | DD-E03 reuse | §4; AC04, AC09 | I4: change input/candidate/tool/policy/scope/invariant individually; invalidate affected evidence and acceptance, keep historical records; valid committed records retained | Historical manifests exist; no task evidence reuse/invalidation engine |
 | DD-E04 authorization | §§2–4; AC05, AC08, AC12 | I2/I3/I5: stale precondition/hash, expanded effect, extra retry and late lease rejected; discovery/dry run never grants execution | I2 revision and review-binding tests recorded; no execution or acceptance authority/approval manifests supplied |
@@ -20,7 +20,7 @@ the five defects/DD-E09 live in the [I2 trace](i2-correctness-remediation.md#req
 | DD-E06 scheduling | §§3,5; AC06–08 | I2: generic immutable outcomes and attempt/request budgets only. I6/I7: applicable provider cooldown/backoff, bounded retry and negative-cache expiry/invalidation persist across restart/worker changes | Generic I2 accounting/outcomes implemented and tested locally; no provider scheduler or negative cache |
 | DD-E07 review | §§4–5; AC04, AC09, AC12 | I4/I5: Python timeout-parser alone supports fake proof, provenance/exclusions and stale/duplicate acceptance denial. Separate reference proof adds scratch-state checks and CR-A08 | Synthetic trusted inspection attestations and review gates tested; no actual check executor or human acceptance implementation |
 | DD-E08 domain policy | §§2,4; AC04, AC11 | I0/I6 reference target (I4 verifier reused): external pinned profile owns CR-A01–08, identity and validation rules; no domain logic in DryDock | Reference contract defined; fixture/schema/checks unavailable |
-| DD-E09 bounded I2 correctness | §§3–4; AC06/07/09; B3–B7 | Preserve intent ordering, mandatory attempts, overrun barriers, exactly-once usage and bound inspection evidence; unknown usage permits read-only review but no spending/resume/acceptance | [Permanent regression trace](i2-correctness-remediation.md#requirement-to-test-trace); [local observations](evidence/i2-remediation-001/README.md); independent verification outstanding, no I2 acceptance |
+| DD-E09 bounded I2 correctness | §§3–4; AC06/07/09; B3–B7 | Preserve intent ordering, mandatory attempts, overrun barriers, exactly-once usage and bound inspection evidence; unknown usage permits read-only review but no spending/resume/acceptance | [Permanent regression trace](i2-correctness-remediation.md#requirement-to-test-trace); [local observations](evidence/i2-remediation-001/README.md); verified on tested macOS paths, no I2 acceptance |
 | DD-E10 lifecycle, inspection and schema | DD-E09, B3–B8 | [002 tests and results](evidence/i2-remediation-002/README.md) cover active attempt authority, independent observations and rejection without writes. |
 | Commercial measurements | §5 metrics | I2 onward captures raw samples; I6 comparison protocol freezes equivalent manual baseline and reports failures/unknowns | No comparative measurements or savings evidence |
 
@@ -70,5 +70,7 @@ through F-3. The [002 packet](evidence/i2-remediation-002/README.md) distinguish
 current synthetic checks from independent observations. The unchanged historical
 suite has eight failures on attempt-free requests. Its adjusted companion passes.
 The [compatibility decision](decisions.md#i2-schema-compatibility--current-schema-only)
-defers migration and export. Independent verification of 002, complete B1–B9
-coverage, Linux qualification and owner acceptance are outstanding.
+defers migration and export. Verification 002 classified the eight failures as
+fixture incompatibilities. For B3/B8, [verification 003](evidence/i2-independent-verification-003/README.md)
+covers #20 on macOS. Q02/Q03, complete B1–B9 coverage, Linux qualification
+and owner acceptance are outstanding.

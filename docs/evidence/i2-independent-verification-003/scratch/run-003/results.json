@@ -1,0 +1,60 @@
+{
+  "current": {
+    "argv": [
+      "go",
+      "test",
+      "-count=1",
+      "-v",
+      "./internal/contract",
+      "./internal/storage",
+      "./internal/controller"
+    ],
+    "exit_code": 0
+  },
+  "ownership_repeat": {
+    "argv": [
+      "go",
+      "test",
+      "-race",
+      "-count=20",
+      "-run",
+      "^TestOwnershipIdentity$",
+      "./internal/storage"
+    ],
+    "exit_code": 0
+  },
+  "ctrl_repeat": {
+    "argv": [
+      "go",
+      "test",
+      "-race",
+      "-count=20",
+      "-run",
+      "^TestAmendment2ControllerOwnershipRejectsSecondController$",
+      "./internal/controller"
+    ],
+    "exit_code": 0
+  },
+  "race": {
+    "argv": [
+      "go",
+      "test",
+      "-race",
+      "-count=1",
+      "./internal/contract",
+      "./internal/storage",
+      "./internal/controller"
+    ],
+    "exit_code": 0
+  },
+  "vet": {
+    "argv": [
+      "go",
+      "vet",
+      "./internal/contract",
+      "./internal/storage",
+      "./internal/controller"
+    ],
+    "exit_code": 0
+  }
+}

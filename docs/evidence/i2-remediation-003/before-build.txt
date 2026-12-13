@@ -1,0 +1,8 @@
+go version go1.24.5 darwin/arm64
+darwin
+arm64
+Darwin 27.2.0
+# ./internal/storage
+open <home>/Library/Caches/go-build/76/76b576984ad25f832a4c6b462fa784cb471ac6534affffbcee78b979d5bbd9ab-d: operation not permitted
+FAIL	./internal/storage [setup failed]
+FAIL

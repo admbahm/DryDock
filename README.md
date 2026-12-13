@@ -27,10 +27,10 @@ universal correctness. Passing inspection means `AWAITING_REVIEW`, not `ACCEPTED
 **M0 runtime remains UNQUALIFIED; I2 remains UNACCEPTED.** The feature-branch
 candidate implements isolated Go contract, SQLite ledger and controller APIs with
 synthetic regression tests. Antigravity verified five fixes on tested paths in 001.
-Remediation 002 addresses attempt lifecycle, inspection records and schema
-rejection. Independent verification remains open. Eight unchanged adversarial
-tests fail at attempt-free setup. Separate adjusted fixtures pass. See [current handoff](docs/HANDOFF.md) for the exact candidate,
-authorization and Antigravity review instructions.
+Verification 002 classified eight historical failures as incompatible
+attempt-free fixtures. The adjusted tests passed. [Verification 003](docs/evidence/i2-independent-verification-003/README.md)
+confirmed the ownership correction on macOS. Linux and further qualification
+remain open. See the [current handoff](docs/HANDOFF.md).
 
 The CLI still reports prerequisites only. There is no task dispatch, engineering
 worker, independent check executor, provider integration, TUI or human acceptance

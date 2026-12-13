@@ -1,49 +1,46 @@
-# Current handoff — Antigravity review of I2 remediation 002
+# Current handoff — I2 remediation 003 checkpoint
 
-**I2 UNACCEPTED. M0/Linux UNQUALIFIED. Stop at the owner review gate.**
-Branch `feat/i2-persistent-control-plane`, base
-`e44f9bd17ffdc4761c0c7a0312a627b1418e8bb3` plus unstaged and untracked
-candidate files. HEAD alone omits both remediation rounds.
+**I2 UNACCEPTED · M0 UNQUALIFIED.** Antigravity recommends **READY FOR
+REMAINING QUALIFICATION** on the [reviewed 003 source](evidence/i2-independent-verification-003/README.md).
+The local checkpoint on `feat/i2-persistent-control-plane` is the direct child of
+`2228ca70c26f9e9cf4a7ed44f2d417c6bdd1fd53` containing this record. Confirm its
+SHA against [tracker #9](https://github.com/admbahm/DryDock/issues/9) before use.
 
-## Review packet
+[Q01 #10](https://github.com/admbahm/DryDock/issues/10) and
+[defect #20](https://github.com/admbahm/DryDock/issues/20) stay open. The
+original distinct-TMPDIR failure is preserved. Antigravity verified the
+correction on darwin/arm64. Linux OFD exclusion, descriptor lifetime, alias
+handling, process death and SQLite interaction still need runtime evidence.
 
-1. Verify the [candidate](evidence/i2-remediation-002/candidate.sha256) and
-   [packet](evidence/i2-remediation-002/manifest.sha256) using
-   [development instructions](development.md#i2-independent-verification).
-   Compare [status](evidence/i2-remediation-002/working-tree.txt). Exclude only
-   the four unrelated files identified in the packet, plus hash-list self references.
-2. Read the unchanged [PRD](DryDock_PRD_v0.1.1.docx), [revision 4 including
-   DD-E09 and DD-E10](requirements-2026-12-08.md), [decisions](decisions.md)
-   and [B1–B9](work-package-i2.md). Explicit amendments control their deltas.
-   Current v2 only. Preserve unsupported ledgers. Migration and export deferred.
-3. Compare [Antigravity's 001 report](evidence/i2-remediation-002/original/i2-independent-review.md)
-   with the [002 trace and local observations](evidence/i2-remediation-002/README.md).
-   The earlier five passed independent tested paths on 001 only. Recheck F-1
-   through F-3 and regressions independently on 002 when authorized. Investigate
-   all eight unchanged suite failures and assess the separate adjusted fixtures.
-4. Preserve fresh evidence outside closed records. Report expected versus
-   observed behavior, tests, environment, coverage gaps and disposition by
-   requirement. Stop for owner approval. No fixes, database reset, migration,
-   worker, campaign, provider, publication, commit, push, merge or tag authority
-   follows from this handoff.
+## Next proposed unit — Q02
 
-## Outstanding limits
+Follow Qualification Planning 001 and [issue #11](https://github.com/admbahm/DryDock/issues/11).
+The owner must authorize execution and disposition the pending Linux dependency.
+On disposable state, use synchronized trusted processes to check a writer opened
+before ownership, acquisition during Open, stale writes after release, live-work
+recovery fencing and diagnostic sidecar hard links. Include legitimate owner
+writes and successor recovery after process death. Record lease history,
+interleavings, ledger changes and integrity. Stop on unauthorized writes,
+premature recovery or damage. Preserve new evidence separately and return to
+the owner. Q03 preflight consistency is a separate unit. No Q02 run or host
+contact was authorized for this checkpoint.
 
-- Earlier static ownership concerns were outside five-defect remediation: writable
-  handles opened before lease acquisition, TMPDIR/path lock identity, and a
-  diagnostic-sidecar hard-link truncation scenario. Direct storage admission of
-  caller-constructed ParsedContract values and capability/trusted-profile binding
-  also remain outside this disposition. These are prior suspicions, not newly
-  reproduced failures on this candidate.
-- The complete B1–B9 acceptance coverage is not established by suite names: effective
-  schema constraints, disk-full/commit faults, some recovery/provenance assertions
-  and other earlier review gaps require independent assessment. No power-loss
-  durability or full PRD release-gate proof is claimed.
-- Linux runtime qualification, actual independent candidate inspection, workers,
-  providers and human acceptance remain later gates. No live host/provider/GitHub
-  state was queried here. The original separate I2 authorization/numbered ownership
-  amendment remains unavailable; it was not reconstructed from source comments.
-- The historical Issue #1 transfer-overwrite uncertainty remains unresolved.
+## Intended Linux control-plane environment
+
+The owner identified a dedicated VM on Foundry. Historical configuration was
+Proxmox VM 204, `drydock-exec`, SSH endpoint `adam@192.168.50.99`, Ubuntu
+24.04 LTS, 4 vCPU, 8 GB RAM and 100 GB storage. Availability, power state,
+identity and configuration are unverified. Before any separately authorized
+Linux checks, verify the endpoint, guest, kernel, filesystem and mount options,
+capacity, toolchain and candidate. Keep [Q07](https://github.com/admbahm/DryDock/issues/17)
+separate from [I1/M0 runtime qualification](https://github.com/admbahm/DryDock/issues/3).
+No worker, provider, campaign, remediation, integration or publication authority
+follows from this record.
+
+Remaining limits include B8 disk-full and commit faults, residual B1–B9
+coverage, admission trust and the missing original numbered ownership amendment.
+Power-loss proof remains unestablished and deferral is proposed. The historical
+Issue #1 transfer uncertainty remains open.
 
 # Historical handoff — December 8 baseline
 

@@ -324,3 +324,15 @@ preflight schema validation. Migration and export are deferred. See the
 including eight failures on unmodified independent fixtures. A separate overlay
 with authorized attempts passed. No integration, owner acceptance, independent
 002 verdict or supported runtime qualification follows.
+
+## Local checkpoint after independent verification 003 — 2026-12-13
+
+Verification 002 recommended remaining qualification. Q01 reproduced #20 on
+`2228ca70c26f9e9cf4a7ed44f2d417c6bdd1fd53`. Remediation 003 replaced
+temporary-root-dependent ownership with an inode-bound open-file-description
+lock. [Antigravity](evidence/i2-independent-verification-003/README.md) verified
+the tested macOS paths and reported no new confirmed defect. Linux remains
+inconclusive. Keep #10 and #20 open. The administrative checkpoint preserved
+the reviewed source and evidence without rerunning suites, executing Q02 or
+contacting Foundry. See [HANDOFF](HANDOFF.md) for the proposed next unit.
+I2 remains unaccepted and M0 unqualified.

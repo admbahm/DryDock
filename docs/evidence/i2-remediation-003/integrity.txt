@@ -1,0 +1,17 @@
+docs/evidence/i2-remediation-001/manifest.sha256 24 OK
+docs/evidence/i2-remediation-001/original-focused/manifest.sha256 8 OK
+docs/evidence/i2-review-preparation-001/manifest.sha256 11 OK
+docs/evidence/m0-001/manifest.sha256 3 OK
+docs/evidence/m0-002/manifest.sha256 5 OK
+docs/evidence/m0-003/manifest.sha256 4 OK
+docs/evidence/m0-004/manifest.sha256 61 OK
+docs/investigations/issue-2/run-86a56976e3cf/manifest.sha256 12 OK
+docs/investigations/issue-2/run-e8a097595a56/manifest.sha256 12 OK
+docs/evidence/i2-remediation-002/manifest.sha256 29 OK
+docs/evidence/i2-remediation-003/harness/manifest.sha256 3 OK
+Q01 archive 1bc8cf8d9043ce37d5d522e52d999ffd245a6ebef9a234498032d8c05202b788 and three preserved harness files OK
+Base 2228ca70c26f9e9cf4a7ed44f2d417c6bdd1fd53 prior 229 candidate entries: 228 match, intentional ownership.go delta below
+4 previous unrelated exclusions unchanged. No staged files.
+internal/storage/ownership.go b13a09374b05bf28a4f0ae2e1d6da3caa081f1ffef793ade3fae0952213750fd -> c9259382edb73ab45b77988983c661f5e310724de2fc58f91486ce4d769389da
+internal/storage/ownership_test.go new -> 6d614c6660e9cd31de6e3431701258fabf67a4c724c1f9d719e488d2772bf62b
+Candidate 232 entries 6cf66ef4c8cc0154ec1ffeb2f418bc898de41482611d11491886c918ccedd4fa

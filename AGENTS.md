@@ -59,8 +59,9 @@ implementation, migration, database reset or campaign permission.
 
 Linux is the supported execution platform. Rootless Docker is only a candidate.
 Reactor is a future inference host, not an assumed controller/execution host.
-`drydock-exec` is the current qualification host; deployment architecture must
-not hard-code that host, address, username, UID or paths. Current M0 scripts are
+Treat the Linux target in `docs/HANDOFF.md` as historical until separately
+authorized checks establish current availability and configuration. Never
+hard-code the host, address, username, UID or paths in deployment code. Current M0 scripts are
 historical prototype tooling with such assumptions, not reusable runtime APIs.
 
 Fail closed when required isolation, limits, authorization or evidence cannot be
@@ -121,3 +122,8 @@ from completion callers. Never credit a self-attestation as a check. Use new
 disposable current-schema databases and preserve unsupported files and sidecars.
 Migration and export are deferred. Run preserved tests unchanged when authorized.
 Report incompatible fixtures separately from any adapted overlay results.
+
+For qualification checkpoints, distinguish the independently reviewed tree from
+later administrative edits. Preserve original hash lists and account for each
+difference in a separate record. Keep ownership checks on one lock protocol per
+ledger. macOS results and Linux cross-builds cannot qualify Linux locking.

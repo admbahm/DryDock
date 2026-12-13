@@ -1,0 +1,6 @@
+=== RUN   Test003IndependentSQLiteCompatAndDescriptorLifetime
+--- PASS: Test003IndependentSQLiteCompatAndDescriptorLifetime (0.01s)
+=== RUN   Test003IndependentFailClosedTargetsAndInodeReplacement
+--- PASS: Test003IndependentFailClosedTargetsAndInodeReplacement (0.00s)
+PASS
+ok  	drydock/internal/storage	0.132s

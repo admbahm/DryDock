@@ -1,0 +1,9 @@
+build	0	go test -c -overlay=/private/tmp/i2-003.OGvdgqDI/q01.json -o /private/tmp/i2-003.OGvdgqDI/q01.test ./internal/storage
+q01	0	python3 -u /private/tmp/i2-003.OGvdgqDI/evidence/run.py
+current	0	go test -count=1 -v ./internal/contract ./internal/storage ./internal/controller
+adjusted	0	go test -count=1 -v -overlay=/private/tmp/i2-003.OGvdgqDI/adjusted.json -run ^TestIndependent ./internal/contract ./internal/storage ./internal/controller
+probes	0	go test -count=1 -v -overlay=/private/tmp/i2-003.OGvdgqDI/probes.json -run ^TestProbe ./internal/storage
+race	0	go test -race -count=1 ./internal/contract ./internal/storage ./internal/controller
+repeat	0	go test -v -race -count=20 -overlay=/private/tmp/i2-003.OGvdgqDI/adjusted.json -run ^(TestOwnershipIdentity|TestIndependentConcurrentHandles|TestReconciledUsageConflictAndConcurrentLateCompletion|TestAmendment2ControllerOwnershipRejectsSecondController)$ ./internal/storage ./internal/controller
+vet	0	go vet ./internal/storage ./internal/controller
+linux_compile	0	env GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go test -c -o /private/tmp/i2-003.OGvdgqDI/storage-linux.test ./internal/storage

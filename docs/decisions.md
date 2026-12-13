@@ -40,7 +40,7 @@ implemented. Minimal CLI digest-bound human review now precedes the live CM1 pro
 under the December amendment; full TUI/parity and release acceptance gates remain in M4.
 
 Current gate: M0 runtime UNQUALIFIED; isolated I2 remediation is implemented but
-UNACCEPTED, awaiting independent verification. This does not authorize general M1
+UNACCEPTED, pending remaining qualification. This does not authorize general M1
 implementation, workers or campaigns. Public GitHub ownership/administration
 remains with admbahm. [HANDOFF](HANDOFF.md) is the current continuation record.
 
@@ -64,7 +64,10 @@ clarifies unknown-settlement gates. The remediation's local test observations ar
 recorded in [its trace](i2-correctness-remediation.md); independent verification of
 001 found the five paths correct as tested and raised three further issues.
 The owner authorized only those issues and associated verification in 002.
-[Independent review of 002](HANDOFF.md) remains outstanding. No acceptance, worker dispatch,
+Verification 002 recommended further qualification. Q01 then exposed #20.
+The owner authorized bounded correction and a local 003 checkpoint.
+[Verification 003](evidence/i2-independent-verification-003/README.md) supports
+the tested macOS correction. Remaining qualification is open. No acceptance, worker dispatch,
 campaign, provider, production, commit, push, merge or tag authority follows.
 
 The dated entries below retain earlier decision/authorization context. Their

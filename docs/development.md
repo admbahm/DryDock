@@ -30,8 +30,14 @@ above are not authorization to run campaigns or expand the active task.
 
 ## I2 independent verification
 
-For authorized local verification of [002](evidence/i2-remediation-002/README.md),
-start from the working tree in [HANDOFF](HANDOFF.md), including untracked files.
+For the [003 checkpoint](evidence/i2-independent-verification-003/README.md),
+verify the reviewed source, the recorded documentation differences and both
+evidence packets using the checkpoint procedure. Follow [HANDOFF](HANDOFF.md)
+for the next gate. Use only cooperating binaries with the same ownership
+protocol on a given ledger.
+
+The following historical procedure applies to [002](evidence/i2-remediation-002/README.md)
+at `2228ca70c26f9e9cf4a7ed44f2d417c6bdd1fd53`.
 Verify both hash lists before and after. Use disposable databases only. Do not
 run the archived scratch runner, install dependencies, contact providers, dispatch
 workers, alter evidence or repair failures as part of independent review.

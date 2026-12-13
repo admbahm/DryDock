@@ -43,7 +43,9 @@ never silently sanitize or regenerate the historical manifest.
 | --- | --- |
 | [i2-remediation-001](i2-remediation-001/README.md) | Closed local synthetic correctness verification on Go 1.24.5 darwin/arm64, with original focused failures and unchanged independent assertions. Tests passed on the remediation candidate; no acceptance or Linux runtime qualification. |
 | [i2-review-preparation-001](i2-review-preparation-001/README.md) | Historical 001 documentation and candidate hashes reviewed by Antigravity. |
-| [i2-remediation-002](i2-remediation-002/README.md) | Antigravity findings on 001, DD-E10 trace, local results including eight unchanged suite failures, and 002 candidate hashes. Independent review of 002 outstanding. |
+| [i2-remediation-002](i2-remediation-002/README.md) | Antigravity findings on 001, DD-E10 trace, local results including eight unchanged suite failures, and 002 candidate hashes. Verification 002 classified the eight failures as fixture incompatibilities. |
+| [i2-remediation-003](i2-remediation-003/README.md) | Q01 baseline failure, ownership change and local replay. |
+| [i2-independent-verification-003](i2-independent-verification-003/README.md) | Independent macOS verification, original observations and checkpoint comparison. Linux remains outstanding. |
 
 Closed I2 and investigation records receive the same preservation discipline as
 M0 specimens. Keep their manifests and findings unchanged. A new candidate with

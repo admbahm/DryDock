@@ -1,0 +1,6 @@
+go version go1.24.5 darwin/arm64
+darwin
+arm64
+Darwin 27.2.0
+b860e6f361406a88663321163e008c0a9ff51307b21b9f802262b2943f41be2d  /private/tmp/i2-003.OGvdgqDI/q01.test
+62b693bda3da17cefaacdcabfd957307317abbaf3d3b35a9e85827a855025f95  /private/tmp/i2-003.OGvdgqDI/evidence/q01_test.go.txt

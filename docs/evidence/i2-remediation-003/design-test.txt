@@ -1,0 +1,14 @@
+=== RUN   TestB8PersistenceFailuresOwnershipAndLockTimeout
+=== RUN   TestB8PersistenceFailuresOwnershipAndLockTimeout/unsupported_schema_version
+=== RUN   TestB8PersistenceFailuresOwnershipAndLockTimeout/bounded_busy_timeout
+=== RUN   TestB8PersistenceFailuresOwnershipAndLockTimeout/exclusive_ownership_and_independent_handle_safety
+--- PASS: TestB8PersistenceFailuresOwnershipAndLockTimeout (1.04s)
+    --- PASS: TestB8PersistenceFailuresOwnershipAndLockTimeout/unsupported_schema_version (0.00s)
+    --- PASS: TestB8PersistenceFailuresOwnershipAndLockTimeout/bounded_busy_timeout (1.02s)
+    --- PASS: TestB8PersistenceFailuresOwnershipAndLockTimeout/exclusive_ownership_and_independent_handle_safety (0.02s)
+PASS
+ok  	drydock/internal/storage	1.169s
+=== RUN   TestAmendment2ControllerOwnershipRejectsSecondController
+--- PASS: TestAmendment2ControllerOwnershipRejectsSecondController (0.01s)
+PASS
+ok  	drydock/internal/controller	0.135s

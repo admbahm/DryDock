@@ -1,0 +1,466 @@
+diff --git a/internal/storage/ownership.go b/internal/storage/ownership.go
+index 4ae6060..132ebe7 100644
+--- a/internal/storage/ownership.go
++++ b/internal/storage/ownership.go
+@@ -7,6 +7,7 @@ import (
+ 	"fmt"
+ 	"os"
+ 	"path/filepath"
++	"runtime"
+ 	"sync"
+ 	"syscall"
+ 	"time"
+@@ -21,23 +22,24 @@ var (
+ 	ErrLiveWorkActive = errors.New("cannot run startup recovery on active work owned by the current live controller session")
+ )
+ 
+-// OwnershipLease represents an OS-enforced exclusive flock keyed by the
+-// canonical (device, inode) of the database file itself, stored in a private
+-// mode-0700 lock directory separate from SQLite's own file locks.
++// OwnershipLease holds a nonblocking open-file-description (OFD) lock on
++// byte zero of the database inode. This advisory lock changes no bytes, even
++// on an empty file. SQLite's main-file locking range starts at 0x40000000.
++// Closing a different descriptor cannot release this ownership lock.
+ //
+ // Properties:
+ //   - Symlink and hardlink aliases to the same database resolve to the same
+-//     (dev, ino) and contend on the exact same flock.
++//     (dev, ino) and contend on the exact same lock.
+ //   - Deleting a sibling diagnostic file (<dbPath>.owner.lock) does not release
+-//     the authoritative inode-keyed flock.
++//     the authoritative inode-keyed lock.
+ //   - A symlink planted at <dbPath>.owner.lock is rejected via O_NOFOLLOW and
+ //     can never truncate or overwrite the database.
+-//   - Process death (including SIGKILL) causes the OS kernel to release the flock.
++//   - Process death (including SIGKILL) causes the OS kernel to release the lock.
+ //
+ // Filesystem trust boundary: assumes a single-host, non-hostile-admin Linux or
+ // macOS environment where DryDock controller processes honor this lock protocol.
+ // It does not defend against an unrestricted privileged actor unlinking/replacing
+-// the database file, modifying the lock directory, or bypassing advisory locks.
++// the database file or bypassing advisory locks.
+ type OwnershipLease struct {
+ 	mu          sync.Mutex
+ 	lockFile    *os.File
+@@ -50,7 +52,7 @@ type OwnershipLease struct {
+ 	active      bool
+ }
+ 
+-// AcquireControllerOwnership acquires an exclusive non-blocking flock keyed by
++// AcquireControllerOwnership acquires an exclusive non-blocking lock keyed by
+ // the database file's canonical (dev, ino). Fails closed with ErrControllerOwned
+ // if another live controller owns the database via any path alias.
+ func AcquireControllerOwnership(dbPath, ownerID string) (*OwnershipLease, error) {
+@@ -70,34 +72,33 @@ func AcquireControllerOwnership(dbPath, ownerID string) (*OwnershipLease, error)
+ 		}
+ 	}
+ 
+-	// Resolve canonical (dev, ino) of the database file without ever writing to it.
+-	dev, ino, err := ensureRegularDBInode(absDB)
++	// Keep the descriptor used to identify the database for the full lease.
++	// No path-based sidecar can represent all hard-link aliases.
++	lf, err := os.OpenFile(absDB, os.O_CREATE|os.O_RDWR|syscall.O_NONBLOCK, 0o600)
+ 	if err != nil {
+-		return nil, err
++		return nil, fmt.Errorf("open ownership target: %w", err)
+ 	}
+-
+-	lockPath, err := inodeLockPath(dev, ino)
++	fi, err := lf.Stat()
+ 	if err != nil {
++		lf.Close()
+ 		return nil, err
+ 	}
+-
+-	// Open authoritative inode-keyed lockfile without following symlinks.
+-	lf, err := os.OpenFile(lockPath, os.O_CREATE|os.O_RDWR|syscall.O_NOFOLLOW, 0o600)
+-	if err != nil {
+-		return nil, fmt.Errorf("open inode lockfile: %w", err)
+-	}
+-
+-	if err := syscall.Flock(int(lf.Fd()), syscall.LOCK_EX|syscall.LOCK_NB); err != nil {
+-		_ = lf.Close()
+-		if errors.Is(err, syscall.EWOULDBLOCK) || errors.Is(err, syscall.EAGAIN) {
+-			return nil, fmt.Errorf("%w: %s", ErrControllerOwned, absDB)
++	dev, ino, ok := fileDevIno(fi)
++	if !ok || !fi.Mode().IsRegular() {
++		lf.Close()
++		return nil, errors.New("ownership requires a regular database inode")
++	}
++	held, err := databaseLock(lf, true)
++	if err != nil || held {
++		lf.Close()
++		if err != nil {
++			return nil, err
+ 		}
+-		return nil, fmt.Errorf("acquire ownership flock: %w", err)
++		return nil, fmt.Errorf("%w: %s", ErrControllerOwned, absDB)
+ 	}
+ 
+ 	sid, err := newSessionID(ownerID)
+ 	if err != nil {
+-		_ = syscall.Flock(int(lf.Fd()), syscall.LOCK_UN)
+ 		_ = lf.Close()
+ 		return nil, err
+ 	}
+@@ -109,7 +110,6 @@ func AcquireControllerOwnership(dbPath, ownerID string) (*OwnershipLease, error)
+ 			ownerID, sid, os.Getpid(), time.Now().UTC().Format(time.RFC3339Nano))
+ 		_ = sf.Close()
+ 	} else if errors.Is(err, syscall.ELOOP) {
+-		_ = syscall.Flock(int(lf.Fd()), syscall.LOCK_UN)
+ 		_ = lf.Close()
+ 		return nil, fmt.Errorf("refusing to follow symlink at %s: %w", sidecarPath, err)
+ 	}
+@@ -126,72 +126,56 @@ func AcquireControllerOwnership(dbPath, ownerID string) (*OwnershipLease, error)
+ 	}, nil
+ }
+ 
+-// probeOwnershipHeld reports whether another live controller currently holds
+-// the exclusive inode-keyed flock for dbPath.
++// probeOwnershipHeld queries the same byte as acquisition without taking a
++// competing lock. Open uses this snapshot to select observer mode.
+ func probeOwnershipHeld(dbPath string) (bool, error) {
+-	fi, err := os.Stat(dbPath)
+-	if err != nil {
+-		if errors.Is(err, os.ErrNotExist) {
+-			return false, nil
+-		}
+-		return false, err
+-	}
+-	if !fi.Mode().IsRegular() {
+-		return false, fmt.Errorf("database path %q is not a regular file", dbPath)
+-	}
+-	dev, ino, ok := fileDevIno(fi)
+-	if !ok {
+-		return false, errors.New("unsupported filesystem stat metadata")
+-	}
+-	lockPath, err := inodeLockPath(dev, ino)
+-	if err != nil {
+-		return false, err
++	f, err := os.OpenFile(dbPath, os.O_RDONLY|syscall.O_NONBLOCK, 0)
++	if errors.Is(err, os.ErrNotExist) {
++		return false, nil
+ 	}
+-	lf, err := os.OpenFile(lockPath, os.O_RDONLY|syscall.O_NOFOLLOW, 0)
+ 	if err != nil {
+-		if errors.Is(err, os.ErrNotExist) {
+-			return false, nil
+-		}
+-		return false, err
+-	}
+-	defer lf.Close()
+-
+-	if err := syscall.Flock(int(lf.Fd()), syscall.LOCK_EX|syscall.LOCK_NB); err != nil {
+-		if errors.Is(err, syscall.EWOULDBLOCK) || errors.Is(err, syscall.EAGAIN) {
+-			return true, nil
+-		}
+ 		return false, err
+ 	}
+-	_ = syscall.Flock(int(lf.Fd()), syscall.LOCK_UN)
+-	return false, nil
+-}
+-
+-func ensureRegularDBInode(absDB string) (uint64, uint64, error) {
+-	f, err := os.OpenFile(absDB, os.O_CREATE|os.O_RDONLY, 0o600)
+-	if err != nil {
+-		return 0, 0, fmt.Errorf("open database for inode resolution: %w", err)
+-	}
+ 	defer f.Close()
+ 	fi, err := f.Stat()
+ 	if err != nil {
+-		return 0, 0, fmt.Errorf("stat database: %w", err)
++		return false, err
+ 	}
+ 	if !fi.Mode().IsRegular() {
+-		return 0, 0, fmt.Errorf("database path %q is not a regular file", absDB)
++		return false, errors.New("expected regular database file")
+ 	}
+-	dev, ino, ok := fileDevIno(fi)
+-	if !ok {
+-		return 0, 0, errors.New("unsupported filesystem stat metadata")
+-	}
+-	return dev, ino, nil
++	return databaseLock(f, false)
+ }
+ 
+-func inodeLockPath(dev, ino uint64) (string, error) {
+-	dir := filepath.Join(os.TempDir(), fmt.Sprintf("drydock-locks-%d", os.Getuid()))
+-	if err := os.MkdirAll(dir, 0o700); err != nil {
+-		return "", fmt.Errorf("create lock dir: %w", err)
++// databaseLock reports contention. With acquire=true, a false result and nil
++// error mean f owns the lock. Never fall back to process-scoped F_SETLK:
++// two independent stores in one process must also exclude each other.
++func databaseLock(f *os.File, acquire bool) (bool, error) {
++	// F_OFD_GETLK and F_OFD_SETLK from the platform fcntl headers.
++	// The frozen Go syscall package lacks these names on amd64 and arm64.
++	var get, set int
++	switch runtime.GOOS {
++	case "darwin":
++		get, set = 92, 90
++	case "linux":
++		get, set = 36, 37
++	default:
++		return false, errors.New("unsupported ownership lock platform")
++	}
++	cmd := get
++	if acquire {
++		cmd = set
++	}
++	lk := syscall.Flock_t{Type: syscall.F_WRLCK, Whence: 0, Start: 0, Len: 1}
++	err := syscall.FcntlFlock(f.Fd(), cmd, &lk)
++	runtime.KeepAlive(f)
++	if err != nil {
++		if acquire && (errors.Is(err, syscall.EAGAIN) || errors.Is(err, syscall.EACCES)) {
++			return true, nil
++		}
++		return false, fmt.Errorf("database ownership lock: %w", err)
+ 	}
+-	return filepath.Join(dir, fmt.Sprintf("dev-%d-ino-%d.lock", dev, ino)), nil
++	return !acquire && lk.Type != syscall.F_UNLCK, nil
+ }
+ 
+ // Active reports whether this lease is still held and still matches the inode
+@@ -244,17 +228,10 @@ func (l *OwnershipLease) Release() error {
+ 		return nil
+ 	}
+ 	l.active = false
+-	var firstErr error
+-	if l.lockFile != nil {
+-		if err := syscall.Flock(int(l.lockFile.Fd()), syscall.LOCK_UN); err != nil && firstErr == nil {
+-			firstErr = err
+-		}
+-		if err := l.lockFile.Close(); err != nil && firstErr == nil {
+-			firstErr = err
+-		}
+-		l.lockFile = nil
+-	}
+-	return firstErr
++	// Closing the lease descriptor drops its OFD lock, as does process exit.
++	err := l.lockFile.Close()
++	l.lockFile = nil
++	return err
+ }
+ 
+ func fileDevIno(fi os.FileInfo) (uint64, uint64, bool) {
+diff --git a/internal/storage/ownership_test.go b/internal/storage/ownership_test.go
+new file mode 100644
+index 0000000..3883116
+--- /dev/null
++++ b/internal/storage/ownership_test.go
+@@ -0,0 +1,216 @@
++package storage
++
++import (
++	"bufio"
++	"bytes"
++	"context"
++	"errors"
++	"fmt"
++	"os"
++	"os/exec"
++	"path/filepath"
++	"syscall"
++	"testing"
++	"time"
++)
++
++// The parent supplies a disposable directory as cwd. Signal readiness only
++// once a writable store is live, then hold the lease until the parent acts.
++func TestOwnershipHolderProcess(t *testing.T) {
++	if os.Getenv("DRYDOCK_TEST_Q01_HOLDER") == "" {
++		return
++	}
++	cwd, err := os.Getwd()
++	if err != nil || cwd != os.Getenv("DRYDOCK_TEST_Q01_HOLDER") {
++		t.Fatal("expected isolated holder directory")
++	}
++	ctx := t.Context()
++	s, err := OpenOwned(ctx, "ledger.db", "holder")
++	if err != nil {
++		t.Fatal(err)
++	}
++	defer s.Close()
++	if !s.Lease().Active("ledger.db") || s.IsReadOnly() {
++		t.Fatal("not a writable owner")
++	}
++	if err := s.CheckIntegrity(ctx); err != nil {
++		t.Fatal(err)
++	}
++	fmt.Println("ready")
++	if !bufio.NewScanner(os.Stdin).Scan() {
++		t.Fatal("lost parent")
++	}
++	if err := s.Close(); err != nil {
++		t.Fatal(err)
++	}
++	if s.Lease().Active("ledger.db") {
++		t.Fatal("still active after close")
++	}
++}
++
++func TestOwnershipIdentity(t *testing.T) {
++	ctx := t.Context()
++	dir := t.TempDir()
++	shared, distinct := t.TempDir(), t.TempDir()
++	db := filepath.Join(dir, "ledger.db")
++	t.Setenv("TMPDIR", shared)
++	// Close the seed store so even a hard link without WAL sidecars sees v2.
++	seed, err := OpenOwned(ctx, db, "seed")
++	if err != nil {
++		t.Fatal(err)
++	}
++	if _, err := seed.AdmitContract(ctx, makeParsedContract(t, "q01", 1, nil), "admit", time.Now()); err != nil {
++		t.Fatal(err)
++	}
++	if err := seed.Close(); err != nil {
++		t.Fatal(err)
++	}
++	cwd, err := os.Getwd()
++	if err != nil {
++		t.Fatal(err)
++	}
++	relative, err := filepath.Rel(cwd, db)
++	if err != nil {
++		t.Fatal(err)
++	}
++	sym, hard := filepath.Join(dir, "sym"), filepath.Join(t.TempDir(), "hard")
++	if err := os.Symlink(db, sym); err != nil {
++		t.Fatal(err)
++	}
++	if err := os.Link(db, hard); err != nil {
++		t.Fatal(err)
++	}
++
++	for _, end := range []string{"close", "kill"} {
++		t.Run(end, func(t *testing.T) {
++			t.Setenv("TMPDIR", shared)
++			limit, cancel := context.WithTimeout(t.Context(), 30*time.Second)
++			defer cancel()
++			cmd := exec.CommandContext(limit, os.Args[0], "-test.run=^TestOwnershipHolderProcess$")
++			cmd.Dir = dir
++			cmd.Env = append(cmd.Environ(), "DRYDOCK_TEST_Q01_HOLDER="+dir)
++			cmd.Stderr = os.Stderr
++			in, err := cmd.StdinPipe()
++			if err != nil {
++				t.Fatal(err)
++			}
++			out, err := cmd.StdoutPipe()
++			if err != nil {
++				t.Fatal(err)
++			}
++			if err := cmd.Start(); err != nil {
++				t.Fatal(err)
++			}
++			defer func() {
++				if cmd.ProcessState == nil {
++					cmd.Process.Kill()
++					cmd.Wait()
++				}
++			}()
++			ready, err := bufio.NewReader(out).ReadString('\n')
++			if err != nil || ready != "ready\n" {
++				t.Fatalf("holder startup %q: %v", ready, err)
++			}
++			before, err := os.ReadFile(db)
++			if err != nil {
++				t.Fatal(err)
++			}
++			for _, root := range []struct{ name, path string }{{"same", shared}, {"distinct", distinct}} {
++				t.Setenv("TMPDIR", root.path)
++				for _, alias := range []struct{ name, path string }{{"absolute", db}, {"relative", relative}, {"symlink", sym}, {"hardlink", hard}} {
++					t.Run(root.name+"/"+alias.name, func(t *testing.T) {
++						held, err := probeOwnershipHeld(alias.path)
++						if err != nil || !held {
++							t.Errorf("probe held=%t err=%v", held, err)
++						}
++						lease, err := AcquireControllerOwnership(alias.path, "competitor")
++						if err == nil {
++							lease.Release()
++							t.Fatal("simultaneous lease")
++						}
++						if !errors.Is(err, ErrControllerOwned) {
++							t.Fatalf("unexpected lease error: %v", err)
++						}
++						other, err := OpenOwned(ctx, alias.path, "competitor")
++						if err == nil {
++							other.Close()
++							t.Fatal("simultaneous writable owner")
++						}
++						if !errors.Is(err, ErrControllerOwned) {
++							t.Fatalf("unexpected store error: %v", err)
++						}
++					})
++				}
++			}
++			observer, err := Open(ctx, db)
++			if err != nil {
++				t.Fatal(err)
++			}
++			if !observer.IsReadOnly() {
++				t.Error("observer writable")
++			}
++			if err := observer.Close(); err != nil {
++				t.Fatal(err)
++			}
++			after, err := os.ReadFile(db)
++			if err != nil || !bytes.Equal(before, after) {
++				t.Fatalf("main file changed or unreadable: %v", err)
++			}
++			if end == "kill" {
++				if err := cmd.Process.Kill(); err != nil {
++					t.Fatal(err)
++				}
++				err := cmd.Wait()
++				var exit *exec.ExitError
++				if !errors.As(err, &exit) || exit.Sys().(syscall.WaitStatus).Signal() != syscall.SIGKILL {
++					t.Fatalf("unexpected termination: %v", err)
++				}
++			} else {
++				if _, err := fmt.Fprintln(in, "close"); err != nil {
++					t.Fatal(err)
++				}
++				if err := cmd.Wait(); err != nil {
++					t.Fatal(err)
++				}
++			}
++			// Reacquire from the other temporary root after a confirmed child exit.
++			next, err := OpenOwned(ctx, db, "successor")
++			if err != nil {
++				t.Fatal(err)
++			}
++			defer next.Close()
++			task, err := next.GetTask(ctx, "q01")
++			if err != nil || task.State != TaskStateQueued || task.StateVersion != 1 {
++				t.Fatalf("lost task: %+v %v", task, err)
++			}
++			if _, err := next.AdmitContract(ctx, makeParsedContract(t, "next-"+end, 1, nil), "admit-"+end, time.Now()); err != nil {
++				t.Fatal(err)
++			}
++			// Other descriptors in the same process must neither inherit nor
++			// release the lease when the observer or a failed contender closes.
++			observer, err = Open(ctx, db)
++			if err != nil {
++				t.Fatal(err)
++			}
++			if !observer.IsReadOnly() {
++				t.Error("same-process observer writable")
++			}
++			if err := observer.Close(); err != nil {
++				t.Fatal(err)
++			}
++			for _, path := range []string{db, hard} {
++				lease, err := AcquireControllerOwnership(path, "local")
++				if err == nil {
++					lease.Release()
++					t.Fatal("duplicate local lease")
++				}
++				if !errors.Is(err, ErrControllerOwned) {
++					t.Fatal(err)
++				}
++			}
++			if err := next.CheckIntegrity(ctx); err != nil {
++				t.Fatal(err)
++			}
++		})
++	}
++}
