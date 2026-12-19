@@ -1,0 +1,54 @@
+{
+  "candidate": "ecfc0e5004d780156f4c25be1798c59a1641cd08",
+  "tree": "cf0cef6039ac9cb0ff062deecfc6cd9eac29bc13",
+  "stage": "independent harness review only",
+  "execution_authorized": false,
+  "platform": "darwin/arm64",
+  "order": "serial, stop on first FAIL or INCONCLUSIVE",
+  "selections": [
+    {
+      "schedule": "S1",
+      "parent": "TestQ02PreopenedObservers",
+      "subtests": [
+        "TestQ02PreopenedObservers/same_process",
+        "TestQ02PreopenedObservers/separate_process"
+      ]
+    },
+    {
+      "schedule": "S2",
+      "parent": "TestQ02ObserverOpenOverlap",
+      "subtests": [
+        "TestQ02ObserverOpenOverlap/same_process",
+        "TestQ02ObserverOpenOverlap/separate_process"
+      ]
+    },
+    {
+      "schedule": "S3",
+      "parent": "TestQ02Transfer",
+      "subtests": [
+        "TestQ02Transfer/release_commit",
+        "TestQ02Transfer/release_rollback",
+        "TestQ02Transfer/close_commit",
+        "TestQ02Transfer/close_rollback"
+      ]
+    },
+    {
+      "schedule": "S4",
+      "parent": "TestQ02Recovery",
+      "subtests": [
+        "TestQ02Recovery/live",
+        "TestQ02Recovery/confirmed_death"
+      ]
+    },
+    {
+      "schedule": "S5",
+      "parent": "TestQ02DiagnosticIntegrity",
+      "subtests": [
+        "TestQ02DiagnosticIntegrity/normal",
+        "TestQ02DiagnosticIntegrity/sentinel",
+        "TestQ02DiagnosticIntegrity/ledger"
+      ]
+    }
+  ],
+  "credit": "Exactly one RUN and PASS per listed parent and subtest in a complete run. Helpers have separate ledgers and no behavioral credit. No selection has run."
+}

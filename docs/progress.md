@@ -425,3 +425,12 @@ implementation responsibility transitions back to Codex with Antigravity resumin
 independent reviewer role. #23, #22, #11, and #9 remain **OPEN**; Q02 remains **SUSPENDED**
 (`i2-macos-q02-003` unused); Schedule 5 has **NO FORMAL QUALIFICATION RESULT**; Linux
 runtime confirmation remains outstanding; I2 remains **UNACCEPTED** and M0 remains **UNQUALIFIED**.
+
+## 2026-12-19 — Q02 macOS 003 accepted within macOS scope
+
+Supersedes the pending status above. The owner accepted [Q02 macOS 003](evidence/i2-macos-q02-003-disposition.md)
+on `ecfc0e5` after Antigravity Evidence Review 001. All five schedules and 13
+subtests passed in one attempt. The sealed packet and external launcher records
+are preserved separately. No race-detector qualification was performed. Q01 remains
+accepted. macOS 001 remains INCONCLUSIVE and 002 remains FAIL. Linux Q02 planning
+is next. #9, #11, #22 and #23 stay open. I2 UNACCEPTED · M0 UNQUALIFIED.

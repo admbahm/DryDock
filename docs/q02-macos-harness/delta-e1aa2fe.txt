@@ -1,0 +1,7 @@
+ internal/storage/correctness_test.go |   16 +-
+ internal/storage/open.go             |  111 +--
+ internal/storage/ownership.go        |  132 +++-
+ internal/storage/ownership_test.go   | 1383 +++++++++++++++++++++++++++++++++-
+ internal/storage/review002_test.go   |   13 +-
+ internal/storage/store_test.go       |   69 +-
+ 6 files changed, 1619 insertions(+), 105 deletions(-)

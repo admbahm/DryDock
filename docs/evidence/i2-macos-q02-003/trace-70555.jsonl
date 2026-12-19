@@ -1,0 +1,6 @@
+{"data":["early",70545,70545,"/private/tmp/dd-q02-vbnvbd1b/fixtures/TestQ02PreopenedObserversseparate_process937067611/001/ledger.db"],"elapsed_ns":75875,"kind":"helper","pid":70555,"utc":"2026-12-19T22:47:27.304887Z"}
+{"data":[true,true,"store:31f8eef6a4082b8086cefe88cb263e56","16777234:177790997"],"elapsed_ns":2302583,"kind":"observer","pid":70555,"utc":"2026-12-19T22:47:27.307113Z"}
+{"data":[true,true,"store:31f8eef6a4082b8086cefe88cb263e56","16777234:177790997"],"elapsed_ns":10509958,"kind":"observer","pid":70555,"utc":"2026-12-19T22:47:27.315321Z"}
+{"data":["/private/tmp/dd-q02-vbnvbd1b/fixtures/TestQ02PreopenedObserversseparate_process937067611/001/ledger.db",true],"elapsed_ns":10570083,"kind":"held","pid":70555,"utc":"2026-12-19T22:47:27.315381Z"}
+{"data":["exclusive controller ownership lease is required","exclusive controller ownership lease is required"],"elapsed_ns":10606291,"kind":"denial","pid":70555,"utc":"2026-12-19T22:47:27.315417Z"}
+{"data":["*errors.errorString","exclusive controller ownership lease is required"],"elapsed_ns":10635208,"kind":"error-chain","pid":70555,"utc":"2026-12-19T22:47:27.315446Z"}

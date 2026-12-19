@@ -128,8 +128,14 @@ Following Antigravity's implementation, bounded corrections,
 implementation verification + offline Linux amd64 compile-only cross-compile), and Codex
 Independent Review 002 (**PASS WITH NON-BLOCKING OBSERVATIONS** `OBS-01`–`OBS-03`), the
 owner accepted Remediation 005 within bounded implementation scope
-([disposition](evidence/i2-remediation-005-disposition.md)). Formal Q02 (including Schedule 5),
-Linux runtime confirmation, #23/#22/#11/#9 closure, I2 acceptance, and M0 qualification remain open.
+([disposition](evidence/i2-remediation-005-disposition.md)).
+
+## Q02 macOS 003 disposition
+
+The owner accepted [Q02 macOS 003](evidence/i2-macos-q02-003-disposition.md) on `ecfc0e5` for all five macOS schedules.
+The original 001 INCONCLUSIVE and 002 FAIL outcomes stand. Linux planning only is
+authorized. Linux confirmation, #23/#22/#11/#9 disposition, I2 acceptance and M0
+qualification remain open.
 
 ## Historical scope interpretation (2026-11-08)
 

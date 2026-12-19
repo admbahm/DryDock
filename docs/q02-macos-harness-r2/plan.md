@@ -1,0 +1,27 @@
+# Frozen harness proposal • evidence contract
+
+[Original plan](../q02-macos-review/plan.md) and [evidence requirements](../q02-macos-review/evidence.md) apply in full. This proposal incorporates Plan Review 001. Only local macOS arm64 APFS, offline Go 1.24.5, modernc.org/sqlite v1.38.2 and new synthetic fixtures are in scope for a future authorized attempt. The fixture contracts supply data only. No application worker or verification command from a contract is dispatched.
+
+## Review dispositions
+
+- **F-01.** S5 requires the specific unsafe-target error, no retained ownership after each rejection and valid subsequent acquisition. The normal record must have mode 0600, one link, the active owner and session IDs, the actual PID and a parseable nonzero RFC3339Nano timestamp. See qNormal and TestQ02DiagnosticIntegrity.
+- **F-02.** S2 records read-only and nil lease before readback and again before admission. S4 includes the suggested stale normal completion after repeated recovery and before late settlement. It uses the original RUNNING v2 expectation and requires ErrStaleState with identical logical state. This order avoids conflating stale rejection and idempotent completion replay.
+- **F-03.** Prior sandbox process enumeration failed. No reliance on pgrep or ps. Each matrix command starts a new session. Check helper membership, direct waits, process-group disappearance after each command and again at cleanup. Only ESRCH proves absence. Check the existing internal sources and the overlay for Setsid/Setpgid before start. The Python launcher creates the intended groups. A string scan alone cannot establish group membership. The bounded preflight uses one inert pipe reader to check both presence and absence under the actual permissions.
+
+## Candidate and freeze
+
+The reviewed plan's 57 pins include 19 Go sources plus go.mod and go.sum. The two delta summaries compare the candidate to accepted Q01 and historical Q02 sources. Six storage files changed across Remediations 004 and 005. The relevant changes are observer-only opens, explicit owned initialization and transaction fencing, diagnostic integrity and corresponding fixtures. Historical tests supply no formal credit.
+
+The freeze covers the test-only source, exact overlay mapping, expected selections, helper acknowledgments, command plan, runner, reconciler, all checklists and pin lists. The two historical issue-2 manifests outside docs/evidence are included in the 28 historical lists. The preserve list also covers the original plan package and four unrelated files. Refuse drift, unexpected Go inputs, a virtual-file collision, a dirty tracked tree or an occupied future output path.
+
+The future authorization is an external owner record binding candidate, frozen (SHA-256 of frozen.sha256), macos_one_attempt=true, packet, review_reference and owner_reference. Its fields are audit metadata, not authentication. A human must verify the actual approvals and candidate before launch. Do not create this record now. The proposed overlay mapping and matrix identify only a future destination. Reconfirm its availability before starting. No packet is allocated at preparation time.
+
+## Command and artifact protocol
+
+The 14 ordered matrix commands cover host facts, filesystem identification, toolchain, cached module integrity, transitive inventory, one overlay build and five serial schedule invocations. The matrix contains literal arguments with work and packet substitutions. Baseline reads, preflight, file operations, waits and offline reconciliation are administrative checks outside the 14 commands. Commands use isolated cache and temporary paths. Keep home private. Confirm the effective sandbox, offline module availability, filesystem and cleanup support before attempting qualification. The host and toolchain observations must agree with the approved environment.
+
+A future packet retains the frozen inputs, overlay identity, environment and status records, command logs, executions.jsonl, processes.jsonl, selections.jsonl, binary.json, trace files, cleanup and runner status, reconciliation and a final file inventory. Retain the outer launcher's actual exit and printed manifest digest separately, including any exception or sealing failure. The expected exit inside the packet cannot prove the outer exit. A missing seal, failed final check or discrepancy precludes PASS. Preserve a stopped packet and any external stop record unchanged.
+
+One trace per process records ordered observations with UTC, elapsed nanoseconds and PID. Join by command group, child PID, role, fixture path, case and ordered pipe exchanges. Parent send/ack pairs are causal markers. Never compare relative clocks from different processes to infer order. The Go test binary is identical for parents and children. Parent binary identity is checked before and after each schedule. Child selection is a separate anchored helper entrypoint with zero behavioral credit. Child output is captured with its parent. Confirm the identity of each helper by the pid-specific trace. The eight expected helper launches include seven normal waits and one designated abnormal wait.
+
+The reconciliation script checks mechanical completeness. Independent review must also compare raw rows, errors, control eligibility, source semantics, ordering and expected event deltas. It must not infer a qualification verdict from successful automation alone. No Linux or Q03 credit. No tracker or acceptance changes.

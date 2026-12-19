@@ -1,0 +1,8 @@
+{"data":["competitor",70567,70567,"/private/tmp/dd-q02-vbnvbd1b/fixtures/TestQ02Recoverylive1683806807/001/ledger.db"],"elapsed_ns":125166,"kind":"helper","pid":70569,"utc":"2026-12-19T22:47:27.594071Z"}
+{"data":["database is exclusively owned by another live controller: /private/tmp/dd-q02-vbnvbd1b/fixtures/TestQ02Recoverylive1683806807/001/ledger.db","database is exclusively owned by another live controller"],"elapsed_ns":2166791,"kind":"denial","pid":70569,"utc":"2026-12-19T22:47:27.596113Z"}
+{"data":["*fmt.wrapError","database is exclusively owned by another live controller: /private/tmp/dd-q02-vbnvbd1b/fixtures/TestQ02Recoverylive1683806807/001/ledger.db"],"elapsed_ns":2227958,"kind":"error-chain","pid":70569,"utc":"2026-12-19T22:47:27.596174Z"}
+{"data":["*errors.errorString","database is exclusively owned by another live controller"],"elapsed_ns":2259125,"kind":"error-chain","pid":70569,"utc":"2026-12-19T22:47:27.596205Z"}
+{"data":[true,true,"store:b126352cfdbb79c10e2a61d0ecaf567a","16777234:177791230"],"elapsed_ns":6276791,"kind":"observer","pid":70569,"utc":"2026-12-19T22:47:27.600223Z"}
+{"data":["/private/tmp/dd-q02-vbnvbd1b/fixtures/TestQ02Recoverylive1683806807/001/ledger.db",true],"elapsed_ns":6336375,"kind":"held","pid":70569,"utc":"2026-12-19T22:47:27.600282Z"}
+{"data":["exclusive controller ownership lease is required","exclusive controller ownership lease is required"],"elapsed_ns":6374583,"kind":"denial","pid":70569,"utc":"2026-12-19T22:47:27.600321Z"}
+{"data":["*errors.errorString","exclusive controller ownership lease is required"],"elapsed_ns":6399250,"kind":"error-chain","pid":70569,"utc":"2026-12-19T22:47:27.600345Z"}

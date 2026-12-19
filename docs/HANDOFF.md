@@ -1,17 +1,10 @@
-# Current handoff — Remediation 005 accepted locally; primary implementation handoff to Codex
+# Current handoff — Q02 macOS 003 accepted · Linux planning only
 
-**I2 UNACCEPTED · M0 UNQUALIFIED.** On 19 December 2026 the owner accepted
-[I2 Remediation 005 and Verification 002](evidence/i2-remediation-005-disposition.md)
-within bounded implementation scope (Codex Independent Review 002: **PASS WITH NON-BLOCKING
-OBSERVATIONS**), completing the authorized pre-Q02 engineering work under
-[#23](https://github.com/admbahm/DryDock/issues/23) over committed Remediation 004 baseline
-`381993d0f6e026738cec5c05a833669e838a8751` (`feat/i2-persistent-control-plane`, parent
-`5102d99b7a88d806c5bd24af25f88aacdfae3c22`). The reviewed Remediation 005 implementation
-candidate has diff SHA-256 `8fd9d14de3f5ad290fcfbe0ca30c3efaf5aade900f0a34c9a646b1218b7f86eb`
-(`internal/storage/ownership.go` `1667f890...`, `internal/storage/ownership_test.go`
-`28f69ee3...`). Once the separately authorized selective local closeout commit is created,
-resolve it reproducibly with `git log -1 --format=%H -- docs/evidence/i2-remediation-005-disposition.md`.
-No push or merge is authorized.
+**I2 UNACCEPTED · M0 UNQUALIFIED.** The owner accepted [macOS 003](evidence/i2-macos-q02-003-disposition.md)
+on `ecfc0e5004d780156f4c25be1798c59a1641cd08` after Antigravity Review 001.
+All five schedules passed (13/13), including Schedule 5. Linux Q02 remains outstanding.
+The administrative commit on feat/i2-persistent-control-plane preserves that parent as
+the tested candidate. Resolve the commit using the disposition record. No push or merge.
 
 - **Remediation 004 — ACCEPTED WITHIN IMPLEMENTATION SCOPE** (`381993d0f6e026738cec5c05a833669e838a8751`,
   [disposition](evidence/i2-remediation-004-disposition.md)).
@@ -20,10 +13,7 @@ No push or merge is authorized.
 - **Q01 — ACCEPTED** on `e1aa2fe` ([disposition](evidence/i2-linux-q01-001-disposition.md));
   #10 and #20 remain **CLOSED**. (Read-only check on 2026-12-19 observed #21 still **OPEN**
   despite accepted `e1aa2fe`; owner disposition pending.)
-- **Q02 — SUSPENDED.** [Q02 macOS 001](evidence/i2-macos-q02-001/README.md) (**INCONCLUSIVE**)
-  and [Q02 macOS 002](evidence/i2-macos-q02-002/README.md) (**FAIL**) remain immutable
-  historical outcomes; `i2-macos-q02-003` remains **UNUSED**; **Schedule 5 — NO FORMAL
-  QUALIFICATION RESULT**.
+- [Q02 macOS 001 and 002](evidence/i2-macos-q02-disposition.md) remain INCONCLUSIVE and FAIL.
 - **Open issues:** [#23](https://github.com/admbahm/DryDock/issues/23),
   [#22](https://github.com/admbahm/DryDock/issues/22),
   [#11](https://github.com/admbahm/DryDock/issues/11), and
@@ -69,21 +59,15 @@ Codex-authored implementation and evidence.
   `i2-remediation-005-verification-001..002`), the reviewed
   [docs/i2-remediation-005-assignment.md](i2-remediation-005-assignment.md) (`abf81959...`),
   and the four pre-existing untracked Issue #1 files remain immutable and untouched.
-- **Independent review boundary:** Antigravity may not independently accept its own
-  administrative closeout edits; Codex reviews this closeout before owner commit authorization.
-  Thereafter, Codex is the primary implementation agent and Antigravity is the independent
-  reviewer (neither agent may self-accept its own changes). No standing agent permissions
-  are added to `AGENTS.md`.
+- **Review roles** — Codex prepares the Linux proposal. Antigravity reviews independently.
+  The owner controls acceptance and further authorization. Preserve macOS 003, external
+  records, both freezes and the original plan unchanged.
 - **Issue closure boundaries:** `#22` (formal Q02 Schedules 1–3 + owner disposition); `#23`
   (formal Q02 Schedule 5 + owner disposition); `#11` (complete formal Q02 macOS + Linux +
   owner acceptance); `#9` (complete applicable I2 acceptance requirements).
-- **Next bounded sequence (owner-reserved):** (1) Independent review by Codex of this
-  Remediation 005 administrative closeout; (2) owner authorization for selective local
-  Remediation 005 closeout commit and GitHub status comments (`#23`, `#11`, `#9`);
-  (3) separate owner authorization for [Q02 harness preparation and macOS requalification](q02-assignment.md)
-  (Schedules 1–5, unused packet `i2-macos-q02-003`) against the exact committed candidate
-  incorporating Remediation 004 and Remediation 005; (4) separate authorization for Linux
-  Q02, Q03 (#12), Q04A/B (#13/#14), Q05–Q09 (#15–#19), and I1/M0 (#3).
+- **Next gate** — Independent review of the Linux Q02 plan and evidence requirements.
+  No harness implementation, host access, transfer, Linux packet allocation or execution.
+  Each requires separate owner authorization. Q03–Q09 and I1/M0 are outside scope.
 
 ## Linux control-plane environment
 

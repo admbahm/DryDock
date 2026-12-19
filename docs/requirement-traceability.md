@@ -96,8 +96,10 @@ and on 2026-12-19 accepted Remediation 005 within implementation scope based on 
 [Verification 002](evidence/i2-remediation-005-verification-002/README.md) (offline Linux
 amd64 cross-compile compile-only) and Codex Independent Review 002
 ([disposition](evidence/i2-remediation-005-disposition.md), tracking `OBS-01`–`OBS-03`).
-#23 and #22 remain open pending formal Q02 confirmation; Schedule 5 has no formal
-qualification result; Q02 remains suspended pending administrative closeout and separate
-authorization for [macOS requalification](q02-assignment.md) (`i2-macos-q02-003` unused).
-B6 live recovery, B8 remaining checks, Q03, complete B1–B9 coverage, Linux Q02/Q07 and
-owner acceptance remain outstanding.
+
+The owner accepted [Q02 macOS 003](evidence/i2-macos-q02-003-disposition.md) on `ecfc0e5` for macOS only.
+B3 and the ledger boundary have S1–3 observer, transfer and stale-write evidence.
+S4 supplies bounded B6 live/death recovery and DD-E09/DD-E10 accounting evidence.
+S5 confirms fresh diagnostic creation and both linked fixtures. Linux Q02 remains
+required for #22, #23 and #11. B8 remaining checks, Q03, complete B1–B9 coverage,
+Linux Q02/Q07 and I2 owner acceptance remain outstanding.

@@ -1,0 +1,8 @@
+=== RUN   TestQ02PreopenedObservers
+=== RUN   TestQ02PreopenedObservers/same_process
+=== RUN   TestQ02PreopenedObservers/separate_process
+PASS
+--- PASS: TestQ02PreopenedObservers (0.05s)
+    --- PASS: TestQ02PreopenedObservers/same_process (0.02s)
+    --- PASS: TestQ02PreopenedObservers/separate_process (0.03s)
+PASS

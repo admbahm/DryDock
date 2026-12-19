@@ -1,0 +1,172 @@
+internal/goarch 
+unsafe 
+internal/abi 
+internal/unsafeheader 
+internal/cpu 
+internal/bytealg 
+internal/byteorder 
+internal/chacha8rand 
+internal/coverage/rtcov 
+internal/godebugs 
+internal/goexperiment 
+internal/goos 
+internal/profilerecord 
+internal/runtime/atomic 
+internal/runtime/exithook 
+internal/asan 
+internal/msan 
+internal/race 
+internal/runtime/math 
+internal/runtime/sys 
+internal/runtime/maps 
+internal/stringslite 
+runtime 
+internal/reflectlite 
+errors 
+sync/atomic 
+internal/sync 
+sync 
+internal/bisect 
+internal/godebug 
+math/bits 
+internal/itoa 
+internal/oserror 
+syscall 
+time 
+context 
+io 
+hash 
+math 
+unicode/utf8 
+strconv 
+crypto 
+iter 
+unicode 
+bytes 
+crypto/internal/fips140deps/godebug 
+strings 
+crypto/internal/fips140 
+crypto/internal/fips140/alias 
+crypto/internal/fips140deps/byteorder 
+crypto/internal/fips140deps/cpu 
+crypto/internal/impl 
+crypto/internal/fips140/sha256 
+crypto/internal/fips140/subtle 
+crypto/internal/fips140/sha3 
+crypto/internal/fips140/sha512 
+crypto/internal/fips140/hmac 
+crypto/internal/fips140/check 
+crypto/internal/fips140/aes 
+internal/syscall/unix 
+path 
+cmp 
+slices 
+io/fs 
+internal/filepathlite 
+internal/poll 
+internal/syscall/execenv 
+internal/testlog 
+os 
+crypto/internal/sysrand 
+crypto/internal/entropy 
+math/rand/v2 
+crypto/internal/randutil 
+crypto/internal/fips140/drbg 
+crypto/internal/fips140/aes/gcm 
+crypto/internal/fips140only 
+crypto/subtle 
+crypto/cipher 
+crypto/internal/boring/sig 
+crypto/internal/boring 
+reflect 
+internal/fmtsort 
+fmt 
+math/rand 
+math/big 
+crypto/rand 
+crypto/sha256 
+database/sql/driver 
+maps 
+database/sql 
+encoding/hex 
+encoding 
+encoding/binary 
+encoding/base64 
+unicode/utf16 
+encoding/json 
+drydock/internal/contract drydock  
+sort 
+golang.org/x/sys/unix golang.org/x/sys v0.34.0 h1:H5Y5sJ2L2JRdyv7ROF1he/lPdvFsd0mJHFw2ThKHxLA=
+bufio 
+regexp/syntax 
+regexp 
+github.com/dustin/go-humanize github.com/dustin/go-humanize v1.0.1 h1:GzkhY7T5VNhEkwH0PVJgjz+fX1rhBrR7pRT3mDkpeCY=
+crypto/md5 
+crypto/sha1 
+vendor/golang.org/x/net/dns/dnsmessage 
+vendor/golang.org/x/net/route 
+internal/nettrace 
+internal/singleflight 
+weak 
+unique 
+net/netip 
+net 
+github.com/google/uuid github.com/google/uuid v1.6.0 h1:NIvaJDMOsjHA8n1jAhLSgzrAzy1Hgr+hNrb57e+94F0=
+github.com/mattn/go-isatty github.com/mattn/go-isatty v0.0.20 h1:xfD0iDuEKnDkl03q4limB+vH+GxLEtL/jb4xVJSWWEY=
+github.com/ncruces/go-strftime github.com/ncruces/go-strftime v0.1.9 h1:bY0MQC28UADQmHmaF5dgpLmImcShSi2kHU9XLdhx/f4=
+golang.org/x/exp/constraints golang.org/x/exp v0.0.0-20250620022241-b7579e27df2b h1:M2rDM6z3Fhozi9O7NWsxAkg/yqS/lQJ6PmkyIV3YP+o=
+modernc.org/libc/errno modernc.org/libc v1.66.3 h1:cfCbjTUcdsKyyZZfEUKfoHcP3S0Wkvz3jgSzByEWVCQ=
+modernc.org/libc/fcntl modernc.org/libc v1.66.3 h1:cfCbjTUcdsKyyZZfEUKfoHcP3S0Wkvz3jgSzByEWVCQ=
+modernc.org/libc/fts modernc.org/libc v1.66.3 h1:cfCbjTUcdsKyyZZfEUKfoHcP3S0Wkvz3jgSzByEWVCQ=
+modernc.org/libc/grp modernc.org/libc v1.66.3 h1:cfCbjTUcdsKyyZZfEUKfoHcP3S0Wkvz3jgSzByEWVCQ=
+io/ioutil 
+modernc.org/libc/honnef.co/go/netdb modernc.org/libc v1.66.3 h1:cfCbjTUcdsKyyZZfEUKfoHcP3S0Wkvz3jgSzByEWVCQ=
+modernc.org/libc/langinfo modernc.org/libc v1.66.3 h1:cfCbjTUcdsKyyZZfEUKfoHcP3S0Wkvz3jgSzByEWVCQ=
+modernc.org/libc/limits modernc.org/libc v1.66.3 h1:cfCbjTUcdsKyyZZfEUKfoHcP3S0Wkvz3jgSzByEWVCQ=
+modernc.org/libc/netdb modernc.org/libc v1.66.3 h1:cfCbjTUcdsKyyZZfEUKfoHcP3S0Wkvz3jgSzByEWVCQ=
+modernc.org/libc/netinet/in modernc.org/libc v1.66.3 h1:cfCbjTUcdsKyyZZfEUKfoHcP3S0Wkvz3jgSzByEWVCQ=
+modernc.org/libc/poll modernc.org/libc v1.66.3 h1:cfCbjTUcdsKyyZZfEUKfoHcP3S0Wkvz3jgSzByEWVCQ=
+modernc.org/libc/pthread modernc.org/libc v1.66.3 h1:cfCbjTUcdsKyyZZfEUKfoHcP3S0Wkvz3jgSzByEWVCQ=
+modernc.org/libc/pwd modernc.org/libc v1.66.3 h1:cfCbjTUcdsKyyZZfEUKfoHcP3S0Wkvz3jgSzByEWVCQ=
+modernc.org/libc/signal modernc.org/libc v1.66.3 h1:cfCbjTUcdsKyyZZfEUKfoHcP3S0Wkvz3jgSzByEWVCQ=
+modernc.org/libc/stdio modernc.org/libc v1.66.3 h1:cfCbjTUcdsKyyZZfEUKfoHcP3S0Wkvz3jgSzByEWVCQ=
+modernc.org/libc/stdlib modernc.org/libc v1.66.3 h1:cfCbjTUcdsKyyZZfEUKfoHcP3S0Wkvz3jgSzByEWVCQ=
+modernc.org/libc/sys/socket modernc.org/libc v1.66.3 h1:cfCbjTUcdsKyyZZfEUKfoHcP3S0Wkvz3jgSzByEWVCQ=
+modernc.org/libc/sys/stat modernc.org/libc v1.66.3 h1:cfCbjTUcdsKyyZZfEUKfoHcP3S0Wkvz3jgSzByEWVCQ=
+modernc.org/libc/sys/types modernc.org/libc v1.66.3 h1:cfCbjTUcdsKyyZZfEUKfoHcP3S0Wkvz3jgSzByEWVCQ=
+modernc.org/libc/termios modernc.org/libc v1.66.3 h1:cfCbjTUcdsKyyZZfEUKfoHcP3S0Wkvz3jgSzByEWVCQ=
+modernc.org/libc/time modernc.org/libc v1.66.3 h1:cfCbjTUcdsKyyZZfEUKfoHcP3S0Wkvz3jgSzByEWVCQ=
+modernc.org/libc/unistd modernc.org/libc v1.66.3 h1:cfCbjTUcdsKyyZZfEUKfoHcP3S0Wkvz3jgSzByEWVCQ=
+modernc.org/libc/utime modernc.org/libc v1.66.3 h1:cfCbjTUcdsKyyZZfEUKfoHcP3S0Wkvz3jgSzByEWVCQ=
+modernc.org/libc/uuid/uuid modernc.org/libc v1.66.3 h1:cfCbjTUcdsKyyZZfEUKfoHcP3S0Wkvz3jgSzByEWVCQ=
+modernc.org/libc/wctype modernc.org/libc v1.66.3 h1:cfCbjTUcdsKyyZZfEUKfoHcP3S0Wkvz3jgSzByEWVCQ=
+github.com/remyoudompheng/bigfft github.com/remyoudompheng/bigfft v0.0.0-20230129092748-24d4a6f8daec h1:W09IVJc94icq4NjY3clb7Lk8O1qJ8BdBEF8z0ibU0rE=
+modernc.org/mathutil modernc.org/mathutil v1.7.1 h1:GCZVGXdaN8gTqB1Mf/usp1Y/hSqgI2vAGGP4jZMCxOU=
+modernc.org/memory modernc.org/memory v1.11.0 h1:o4QC8aMQzmcwCK3t3Ux/ZHmwFPzE6hf2Y5LbkRs+hbI=
+path/filepath 
+os/exec 
+os/signal 
+runtime/debug 
+modernc.org/libc modernc.org/libc v1.66.3 h1:cfCbjTUcdsKyyZZfEUKfoHcP3S0Wkvz3jgSzByEWVCQ=
+modernc.org/sqlite/lib modernc.org/sqlite v1.38.2 h1:Aclu7+tgjgcQVShZqim41Bbw9Cho0y/7WzYptXqkEek=
+net/url 
+modernc.org/sqlite modernc.org/sqlite v1.38.2 h1:Aclu7+tgjgcQVShZqim41Bbw9Cho0y/7WzYptXqkEek=
+drydock/internal/storage drydock  
+flag 
+internal/sysinfo 
+runtime/trace 
+testing 
+go/token 
+go/scanner 
+go/ast 
+go/build/constraint 
+go/parser 
+internal/fuzz 
+compress/flate 
+hash/crc32 
+compress/gzip 
+text/tabwriter 
+runtime/pprof 
+testing/internal/testdeps 
+drydock/internal/storage [drydock/internal/storage.test] drydock  
+drydock/internal/storage.test drydock  

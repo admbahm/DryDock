@@ -1,0 +1,48 @@
+HEAD ecfc0e5004d780156f4c25be1798c59a1641cd08
+HEAD^{tree} cf0cef6039ac9cb0ff062deecfc6cd9eac29bc13
+HEAD^ 381993d0f6e026738cec5c05a833669e838a8751
+## feat/i2-persistent-control-plane
+?? docs/investigations/issue-1/independent-local-pipe.json
+?? docs/investigations/issue-1/local-pipe.json
+?? docs/investigations/issue-1/local-pipe.py
+?? docs/q02-macos-harness-r2/
+?? docs/q02-macos-harness/
+?? docs/q02-macos-review/
+?? tools/m0probe/reproduce_backpressure.py
+e0081a902cd1f65f86b3c7bdce88a50da26bae72288e430d0d88fc5d404fd795
+docs/q02-macos-harness/frozen.sha256 15 OK
+0224138bbebe0600e798dfee9272d9a55863d4d34492318d4dc76bc9a673a4b0
+docs/q02-macos-harness-r2/frozen.sha256 17 OK
+docs/q02-macos-harness-r2/candidate.sha256 57 OK
+docs/q02-macos-harness-r2/preserve.sha256 38 OK
+docs/q02-macos-harness-r2/source.sha256 21 OK
+docs/evidence/i2-independent-verification-003/manifest.sha256 13 OK
+docs/evidence/i2-linux-q01-001/manifest.sha256 12 OK
+docs/evidence/i2-macos-q02-001/frozen.sha256 5 OK
+docs/evidence/i2-macos-q02-001/manifest.sha256 14 OK
+docs/evidence/i2-macos-q02-002/frozen.sha256 5 OK
+docs/evidence/i2-macos-q02-002/manifest.sha256 14 OK
+docs/evidence/i2-remediation-001/manifest.sha256 24 OK
+docs/evidence/i2-remediation-001/original-focused/manifest.sha256 8 OK
+docs/evidence/i2-remediation-002/manifest.sha256 29 OK
+docs/evidence/i2-remediation-003/harness/manifest.sha256 3 OK
+docs/evidence/i2-remediation-003/manifest.sha256 29 OK
+docs/evidence/i2-remediation-004-local/manifest.sha256 3 OK
+docs/evidence/i2-remediation-004-verification-001/manifest.sha256 40 OK
+docs/evidence/i2-remediation-004-verification-002/frozen.sha256 14 OK
+docs/evidence/i2-remediation-004-verification-002/manifest.sha256 43 OK
+docs/evidence/i2-remediation-004-verification-003/frozen.sha256 15 OK
+docs/evidence/i2-remediation-004-verification-003/manifest.sha256 89 OK
+docs/evidence/i2-remediation-005-verification-001/frozen.sha256 8 OK
+docs/evidence/i2-remediation-005-verification-001/manifest.sha256 63 OK
+docs/evidence/i2-remediation-005-verification-002/frozen.sha256 10 OK
+docs/evidence/i2-remediation-005-verification-002/manifest.sha256 65 OK
+docs/evidence/i2-review-preparation-001/manifest.sha256 11 OK
+docs/evidence/m0-001/manifest.sha256 3 OK
+docs/evidence/m0-002/manifest.sha256 5 OK
+docs/evidence/m0-003/manifest.sha256 4 OK
+docs/evidence/m0-004/manifest.sha256 61 OK
+docs/investigations/issue-2/run-86a56976e3cf/manifest.sha256 12 OK
+docs/investigations/issue-2/run-e8a097595a56/manifest.sha256 12 OK
+Integrity OK 2026-12-19 22:47:06.971443+00:00
+Destination unused

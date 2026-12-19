@@ -1,0 +1,510 @@
+{
+  "repo": "/Users/adam/dev/cross/DryDock",
+  "branch": "feat/i2-persistent-control-plane",
+  "candidate": "ecfc0e5004d780156f4c25be1798c59a1641cd08",
+  "tree": "cf0cef6039ac9cb0ff062deecfc6cd9eac29bc13",
+  "future_packet": "i2-macos-q02-003",
+  "virtual": "internal/storage/zz_q02_macos_test.go",
+  "environment": {
+    "GOOS": "darwin",
+    "GOARCH": "arm64",
+    "CGO_ENABLED": "0",
+    "GOENV": "off",
+    "GOWORK": "off",
+    "GOTOOLCHAIN": "local",
+    "GOPROXY": "off",
+    "GOSUMDB": "off",
+    "GOTELEMETRY": "off",
+    "GOFLAGS": "",
+    "TZ": "UTC"
+  },
+  "tables": [
+    "schema_migrations",
+    "contract_revisions",
+    "tasks",
+    "attempts",
+    "operation_intents",
+    "operation_completions",
+    "budget_accounts",
+    "budget_reservations",
+    "events",
+    "findings",
+    "artifact_refs"
+  ],
+  "commands": [
+    {
+      "id": "os",
+      "argv": [
+        "/usr/bin/sw_vers"
+      ],
+      "seconds": 30
+    },
+    {
+      "id": "kernel",
+      "argv": [
+        "/usr/bin/uname",
+        "-smr"
+      ],
+      "seconds": 30
+    },
+    {
+      "id": "volume",
+      "argv": [
+        "/bin/df",
+        "-P",
+        "{work}"
+      ],
+      "seconds": 30
+    },
+    {
+      "id": "filesystem",
+      "argv": [
+        "/sbin/mount"
+      ],
+      "seconds": 30
+    },
+    {
+      "id": "version",
+      "argv": [
+        "/opt/homebrew/bin/go",
+        "version"
+      ],
+      "seconds": 30
+    },
+    {
+      "id": "toolchain",
+      "argv": [
+        "/opt/homebrew/bin/go",
+        "env",
+        "GOOS",
+        "GOARCH",
+        "CGO_ENABLED",
+        "GOVERSION",
+        "GOPROXY",
+        "GOTOOLCHAIN"
+      ],
+      "seconds": 30
+    },
+    {
+      "id": "modules",
+      "argv": [
+        "/opt/homebrew/bin/go",
+        "mod",
+        "verify"
+      ],
+      "seconds": 120
+    },
+    {
+      "id": "dependencies",
+      "argv": [
+        "/opt/homebrew/bin/go",
+        "list",
+        "-deps",
+        "-test",
+        "-mod=readonly",
+        "-overlay={packet}/overlay.json",
+        "-f",
+        "{{.ImportPath}} {{with .Module}}{{.Path}} {{.Version}} {{.Sum}}{{end}}",
+        "./internal/storage"
+      ],
+      "seconds": 180
+    },
+    {
+      "id": "build",
+      "argv": [
+        "/opt/homebrew/bin/go",
+        "test",
+        "-mod=readonly",
+        "-trimpath",
+        "-buildvcs=false",
+        "-overlay={packet}/overlay.json",
+        "-c",
+        "-o",
+        "{work}/storage.test",
+        "./internal/storage"
+      ],
+      "seconds": 600
+    },
+    {
+      "id": "S1",
+      "argv": [
+        "{work}/storage.test",
+        "-test.v",
+        "-test.failfast",
+        "-test.parallel=1",
+        "-test.count=1",
+        "-test.timeout=180s",
+        "-test.run=^TestQ02PreopenedObservers$"
+      ],
+      "seconds": 195
+    },
+    {
+      "id": "S2",
+      "argv": [
+        "{work}/storage.test",
+        "-test.v",
+        "-test.failfast",
+        "-test.parallel=1",
+        "-test.count=1",
+        "-test.timeout=180s",
+        "-test.run=^TestQ02ObserverOpenOverlap$"
+      ],
+      "seconds": 195
+    },
+    {
+      "id": "S3",
+      "argv": [
+        "{work}/storage.test",
+        "-test.v",
+        "-test.failfast",
+        "-test.parallel=1",
+        "-test.count=1",
+        "-test.timeout=180s",
+        "-test.run=^TestQ02Transfer$"
+      ],
+      "seconds": 195
+    },
+    {
+      "id": "S4",
+      "argv": [
+        "{work}/storage.test",
+        "-test.v",
+        "-test.failfast",
+        "-test.parallel=1",
+        "-test.count=1",
+        "-test.timeout=180s",
+        "-test.run=^TestQ02Recovery$"
+      ],
+      "seconds": 195
+    },
+    {
+      "id": "S5",
+      "argv": [
+        "{work}/storage.test",
+        "-test.v",
+        "-test.failfast",
+        "-test.parallel=1",
+        "-test.count=1",
+        "-test.timeout=180s",
+        "-test.run=^TestQ02DiagnosticIntegrity$"
+      ],
+      "seconds": 195
+    }
+  ],
+  "helpers": {
+    "S1": [
+      [
+        "separate_process",
+        "early"
+      ]
+    ],
+    "S2": [
+      [
+        "separate_process",
+        "overlap"
+      ]
+    ],
+    "S3": [
+      [
+        "release_commit",
+        "contender"
+      ],
+      [
+        "release_rollback",
+        "contender"
+      ],
+      [
+        "close_commit",
+        "contender"
+      ],
+      [
+        "close_rollback",
+        "contender"
+      ]
+    ],
+    "S4": [
+      [
+        "live",
+        "competitor"
+      ],
+      [
+        "confirmed_death",
+        "death"
+      ]
+    ],
+    "S5": []
+  },
+  "checkpoints": {
+    "S1": {
+      "same_process": [
+        "control-before",
+        "control-after",
+        "eligible",
+        "denied",
+        "owner-write"
+      ],
+      "separate_process": [
+        "control-before",
+        "control-after",
+        "eligible",
+        "denied",
+        "owner-write"
+      ]
+    },
+    "S2": {
+      "same_process": [
+        "seed",
+        "owner-write",
+        "readback",
+        "control-before",
+        "control-after",
+        "before-admission",
+        "after-admission"
+      ],
+      "separate_process": [
+        "seed",
+        "owner-write",
+        "readback",
+        "control-before",
+        "control-after",
+        "before-admission",
+        "after-admission"
+      ]
+    },
+    "S3": {
+      "release_commit": [
+        "queued",
+        "resolved",
+        "after-stale",
+        "successor-write"
+      ],
+      "release_rollback": [
+        "queued",
+        "resolved",
+        "after-stale",
+        "successor-write"
+      ],
+      "close_commit": [
+        "queued",
+        "resolved",
+        "after-stale",
+        "successor-write"
+      ],
+      "close_rollback": [
+        "queued",
+        "resolved",
+        "after-stale",
+        "successor-write"
+      ]
+    },
+    "S4": {
+      "live": [
+        "live-ready",
+        "live-denied",
+        "live-recover",
+        "live-self"
+      ],
+      "confirmed_death": [
+        "before-death",
+        "before-recovery",
+        "recovered",
+        "recovered-repeat",
+        "after-stale-completion",
+        "settled",
+        "settled-repeat"
+      ]
+    },
+    "S5": {
+      "normal": [
+        "seed",
+        "before-normal",
+        "normal"
+      ],
+      "sentinel": [
+        "seed",
+        "before-normal",
+        "normal"
+      ],
+      "ledger": [
+        "seed",
+        "before-normal",
+        "normal"
+      ]
+    }
+  },
+  "equal": {
+    "S1": {
+      "same_process": [
+        [
+          "eligible",
+          "denied"
+        ]
+      ],
+      "separate_process": [
+        [
+          "eligible",
+          "denied"
+        ]
+      ]
+    },
+    "S2": {
+      "same_process": [
+        [
+          "owner-write",
+          "readback"
+        ],
+        [
+          "owner-write",
+          "before-admission"
+        ],
+        [
+          "owner-write",
+          "after-admission"
+        ]
+      ],
+      "separate_process": [
+        [
+          "owner-write",
+          "readback"
+        ],
+        [
+          "owner-write",
+          "before-admission"
+        ],
+        [
+          "owner-write",
+          "after-admission"
+        ]
+      ]
+    },
+    "S3": {
+      "release_commit": [
+        [
+          "resolved",
+          "after-stale"
+        ]
+      ],
+      "release_rollback": [
+        [
+          "resolved",
+          "after-stale"
+        ],
+        [
+          "queued",
+          "resolved"
+        ]
+      ],
+      "close_commit": [
+        [
+          "resolved",
+          "after-stale"
+        ]
+      ],
+      "close_rollback": [
+        [
+          "resolved",
+          "after-stale"
+        ],
+        [
+          "queued",
+          "resolved"
+        ]
+      ]
+    },
+    "S4": {
+      "live": [
+        [
+          "live-ready",
+          "live-denied"
+        ],
+        [
+          "live-ready",
+          "live-recover"
+        ],
+        [
+          "live-ready",
+          "live-self"
+        ]
+      ],
+      "confirmed_death": [
+        [
+          "before-death",
+          "before-recovery"
+        ],
+        [
+          "recovered",
+          "recovered-repeat"
+        ],
+        [
+          "recovered",
+          "after-stale-completion"
+        ],
+        [
+          "settled",
+          "settled-repeat"
+        ]
+      ]
+    },
+    "S5": {
+      "normal": [
+        [
+          "seed",
+          "before-normal"
+        ],
+        [
+          "seed",
+          "normal"
+        ]
+      ],
+      "sentinel": [
+        [
+          "seed",
+          "before-normal"
+        ],
+        [
+          "seed",
+          "normal"
+        ]
+      ],
+      "ledger": [
+        [
+          "seed",
+          "before-normal"
+        ],
+        [
+          "seed",
+          "normal"
+        ]
+      ]
+    }
+  },
+  "replies": {
+    "early": [
+      "READY",
+      "rejected",
+      "closed"
+    ],
+    "overlap": [
+      "PRECONNECT",
+      "READY",
+      "rejected",
+      "closed"
+    ],
+    "contender": [
+      "READY",
+      "DENIED",
+      "DENIED",
+      "ACQUIRED",
+      "closed"
+    ],
+    "competitor": [
+      "READY",
+      "DENIED",
+      "rejected",
+      "closed"
+    ],
+    "death": [
+      "READY"
+    ]
+  }
+}

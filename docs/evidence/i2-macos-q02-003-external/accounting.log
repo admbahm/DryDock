@@ -1,0 +1,45 @@
+os 70049 0 True
+kernel 70050 0 True
+volume 70051 0 True
+filesystem 70052 0 True
+version 70053 0 True
+toolchain 70057 0 True
+modules 70060 0 True
+dependencies 70085 0 True
+build 70094 0 True
+S1 70545 0 True
+S2 70556 0 True
+S3 70561 0 True
+S4 70567 0 True
+S5 70575 0 True
+helper early ['TestQ02PreopenedObservers/separate_process', 70555, 0, -1, False]
+TestQ02PreopenedObservers/same_process PASS ['control-before', 'control-after', 'eligible', 'denied', 'owner-write']
+TestQ02PreopenedObservers/separate_process PASS ['control-before', 'control-after', 'eligible', 'denied', 'owner-write']
+helper overlap ['TestQ02ObserverOpenOverlap/separate_process', 70558, 0, -1, False]
+TestQ02ObserverOpenOverlap/same_process PASS ['seed', 'owner-write', 'readback', 'control-before', 'control-after', 'before-admission', 'after-admission']
+TestQ02ObserverOpenOverlap/separate_process PASS ['seed', 'owner-write', 'readback', 'control-before', 'control-after', 'before-admission', 'after-admission']
+helper contender ['TestQ02Transfer/release_commit', 70562, 0, -1, False]
+helper contender ['TestQ02Transfer/release_rollback', 70563, 0, -1, False]
+helper contender ['TestQ02Transfer/close_commit', 70564, 0, -1, False]
+helper contender ['TestQ02Transfer/close_rollback', 70565, 0, -1, False]
+TestQ02Transfer/release_commit PASS ['queued', 'resolved', 'after-stale', 'successor-write']
+TestQ02Transfer/release_rollback PASS ['queued', 'resolved', 'after-stale', 'successor-write']
+TestQ02Transfer/close_commit PASS ['queued', 'resolved', 'after-stale', 'successor-write']
+TestQ02Transfer/close_rollback PASS ['queued', 'resolved', 'after-stale', 'successor-write']
+helper competitor ['TestQ02Recovery/live', 70569, 0, -1, False]
+helper death ['TestQ02Recovery/confirmed_death', 70573, -1, 9, True]
+TestQ02Recovery/live PASS ['live-ready', 'live-denied', 'live-recover', 'live-self']
+TestQ02Recovery/confirmed_death PASS ['before-death', 'before-recovery', 'recovered', 'recovered-repeat', 'after-stale-completion', 'settled', 'settled-repeat']
+recovered budget_accounts [{}, {}, {}, {}, {}, {}, {}]
+recovered budget_reservations [{'amount': '1', 'status': 'HELD_AMBIGUOUS'}, {'amount': '10', 'status': 'HELD_AMBIGUOUS'}]
+recovered tasks [{'state': 'BLOCKED', 'state_version': '3'}]
+recovered attempts [{'state': 'INCONCLUSIVE'}]
+settled budget_accounts [{}, {}, {}, {}, {}, {}, {}]
+settled budget_reservations [{'amount': '1', 'status': 'SETTLED'}, {'amount': '10', 'status': 'SETTLED'}]
+settled tasks [{'state': 'BLOCKED', 'state_version': '3'}]
+settled attempts [{'state': 'INCONCLUSIVE'}]
+TestQ02DiagnosticIntegrity/normal PASS ['seed', 'before-normal', 'normal']
+TestQ02DiagnosticIntegrity/sentinel PASS ['seed', 'before-normal', 'normal']
+TestQ02DiagnosticIntegrity/ledger PASS ['seed', 'before-normal', 'normal']
+snapshots 61 equality pairs 27
+scratch absent /private/tmp/dd-q02-vbnvbd1b

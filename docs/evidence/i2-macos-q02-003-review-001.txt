@@ -1,0 +1,100 @@
+Ran verify Q02 macOS 003 workspace manifests and pins
+Ran inspect external Q02 macOS 003 execution records · Exited with code 1
+Ran inspect external Q02 macOS 003 execution records
+Ran independently audit execution provenance and cleanup
+Ran independently audit all 13 subtests from raw traces
+
+### Overall verdict
+**PASS** (independent read-only evidence review of Q02 macOS 003 within its defined macOS qualification scope).
+Every manifest, external launcher record, 14-command execution/process pair, 5 schedule raw logs, 13 raw trace files (5 parents + 8 helpers), 61 logical snapshots (all 11 schema-v2 tables + `PRAGMA integrity_check` / `foreign_key_check`), 27 equality pairs, and cleanup record was independently verified without executing or importing harness code. Zero defects or misclassifications were found. Stopping at the independent review gate.
+
+- **Q01 — ACCEPTED.**
+- **Q02 macOS 001 — INCONCLUSIVE · Q02 macOS 002 — FAIL · Q02 macOS 003 — AWAITS OWNER DISPOSITION.**
+- **I2 — UNACCEPTED · M0 — UNQUALIFIED.**
+
+---
+
+### 1. Exact verified identities and manifest counts
+- **Repository & branch:** `/Users/adam/dev/cross/DryDock`, `feat/i2-persistent-control-plane` (tracked tree & index clean; all 4 pre-existing Issue #1 files untouched).
+- **Candidate:** `HEAD` = `ecfc0e5004d780156f4c25be1798c59a1641cd08`; Git tree = `cf0cef6039ac9cb0ff062deecfc6cd9eac29bc13`.
+- **Harness freezes:** r1 `docs/q02-macos-harness/frozen.sha256` = `e0081a902cd1f65f86b3c7bdce88a50da26bae72288e430d0d88fc5d404fd795` (unchanged); r2 `docs/q02-macos-harness-r2/frozen.sha256` = `0224138bbebe0600e798dfee9272d9a55863d4d34492318d4dc76bc9a673a4b0` (**17 / 17** frozen files in `i2-macos-q02-003` match r2 byte-for-byte).
+- **Evidence packet ([docs/evidence/i2-macos-q02-003/manifest.sha256](file:///Users/adam/dev/cross/DryDock/docs/evidence/i2-macos-q02-003/manifest.sha256)):** `116511f087604ad3ee4a662b73fdad2fb32c6aac10ba8b6ff8b100fc50f872df` — **59** entries + `manifest.sha256` = **60** files (flat, 0 subdirectories, 0 extras, 0 symlinks).
+- **External execution records (`/Users/adam/Documents/ChatGPT/DryDockUpdate/q02-macos-003-external/manifest.sha256`):** `ee76c257122f4de3565c7d96f90b4058cf9f317e974e66615cfe3fbe60f02628` — **9** entries + `manifest.sha256` = **10** files.
+- **Root-relative pins & history:** `candidate.sha256` (**57 / 57**), `source.sha256` (**21 / 21**), `preserve.sha256` (**38 / 38**), and all **28** historical manifests (**614 / 614** entries, including `original-focused` `.txt` mapping) verified `PASS`.
+
+---
+
+### 2. Execution provenance assessment
+- **External launcher & authorization:** `launch.json` ran `/opt/homebrew/opt/python@3.14/bin/python3.14 -B docs/q02-macos-harness-r2/runner.py .../approval.json` at `2026-12-19T22:47:20.485527+00:00`; `exit.json` recorded `exit: 0` at `2026-12-19T22:47:27.903885+00:00` (matches `runner-status.json` `expected_exit: 0`); `stderr.log` empty; `stdout.log` printed `manifest 116511f087604ad3ee4a662b73fdad2fb32c6aac10ba8b6ff8b100fc50f872df` (exact match). `authorization.json` binds exact candidate, r2 frozen SHA-256, `macos_one_attempt: true`, `packet: "i2-macos-q02-003"`, and review/owner references.
+- **Environment & toolchain:** macOS `27.2.1` (`26B131`), `Darwin 27.2.0 arm64`, APFS (`/dev/disk3s5 on /System/Volumes/Data (apfs, local, journaled, nobrowse, protect, root data)`), offline `go version go1.24.5 darwin/arm64` (`CGO_ENABLED=0`, `GOPROXY=off`, `GOTOOLCHAIN=local`), `go mod verify` = `all modules verified`, `dependencies.log` pins `modernc.org/sqlite v1.38.2` (`h1:Aclu7+tgjgcQVShZqim41Bbw9Cho0y/7WzYptXqkEek=`).
+- **Overlay & binary provenance:** `overlay.json` (`59d81726...`) maps only `internal/storage/zz_q02_macos_test.go` -> `docs/evidence/i2-macos-q02-003/overlay.go.txt`. `binary.json` records `storage.test` SHA-256 `75f928780d0cda8b8f6a6f773a0941d039e7584936cbb07b8fd0601bc2c52a43`, matched identically at `build`, `before`, and `after` all 5 schedule invocations (`S1`–`S5`). Temporary binary removal during prescribed scratch cleanup is expected and provenance is adequately bound by `source.sha256`, `overlay.go.txt`, `dependencies.log`, `build.log`, and before/after digests.
+- **Command & selection discipline:** Exact 14 matrix commands in order, all exit `0`, all 14 raw `.log` SHA-256s verified; `S1.log`–`S5.log` contain exact `5` parents and `13` subtests (`18` `RUN`/`PASS` pairs), zero retries, zero skips, zero data races, zero panics, and no `STOP.txt` or `cleanup-error.json`.
+
+---
+
+### 3. Thirteen-row subtest verdict matrix
+| Schedule | Subtest | Verdict | Independently verified raw-trace & log evidence |
+| --- | --- | --- | --- |
+| **S1** | `TestQ02PreopenedObservers/same_process` | **PASS** | Distinct control inode (`control-before` -> `control-after` `RUNNING v2`); contested `QUEUED v1` (0 active attempts); pre-opened `Open` observer denied (`ErrOwnershipRequired`); `eligible == denied` (11 tables); post-denial owner `CommitIntent` -> `RUNNING v2`. |
+| **S1** | `TestQ02PreopenedObservers/separate_process` | **PASS** | `early` helper (PID `70555`, exit `0`) sent `READY` before `OpenOwned`; denied (`ErrOwnershipRequired`) in `trace-70555.jsonl`; `eligible == denied`; post-denial owner write -> `RUNNING v2`. |
+| **S2** | `TestQ02ObserverOpenOverlap/same_process` | **PASS** | `PRECONNECT` -> owner `AdmitContract("task-new")` -> `continue`; parent trace confirms `observer < readback < denial`; matched `task-denied` control; `ErrOwnershipRequired`; `owner-write == readback == before-admission == after-admission`. |
+| **S2** | `TestQ02ObserverOpenOverlap/separate_process` | **PASS** | `overlap` helper (PID `70558`, exit `0`) `PRECONNECT` -> `READY` -> `rejected` -> `closed`; child trace confirms `observer < readback < denial`; `ErrOwnershipRequired`; all 4 checkpoints equal. |
+| **S3** | `TestQ02Transfer/release_commit` | **PASS** | `before_commit` -> contender (PID `70562`, exit `0`) `DENIED` -> `TryRLock refused` -> `DENIED` -> commit (`RUNNING v2`) -> `ACQUIRED` -> distinct successor -> stale `ErrOwnershipRequired` (`resolved == after-stale`) -> valid successor admission. |
+| **S3** | `TestQ02Transfer/release_rollback` | **PASS** | Same barriers with contender (PID `70563`, exit `0`); controlled rollback preserves `queued == resolved == after-stale` (`QUEUED v1`, 0 partial writes); stale `ErrOwnershipRequired`; successor admission succeeds. |
+| **S3** | `TestQ02Transfer/close_commit` | **PASS** | `before_commit` -> contender (PID `70564`, exit `0`) `DENIED` -> `live context: sql: database is closed` -> `DENIED` -> commit (`RUNNING v2`) -> `ACQUIRED` -> distinct successor -> stale `ErrOwnershipRequired` (`resolved == after-stale`) -> successor admission. |
+| **S3** | `TestQ02Transfer/close_rollback` | **PASS** | Same barriers with contender (PID `70565`, exit `0`); rollback preserves `queued == resolved == after-stale`; stale `ErrOwnershipRequired`; successor admission succeeds. |
+| **S4** | `TestQ02Recovery/live` | **PASS** | Funded `RUNNING v2` live owner; `competitor` helper (PID `70569`, exit `0`) denied `OpenOwned` (`ErrControllerOwned`) and observer `ReconcileInterrupted` (`ErrOwnershipRequired`); live owner self-recovery denied (`ErrLiveWorkActive`); `live-ready == live-denied == live-recover == live-self`. |
+| **S4** | `TestQ02Recovery/confirmed_death` | **PASS** | `death` helper (PID `70573`) committed funded work (`death-ready == before-death`), killed via designated `SIGKILL` (`signal=9`, `exit=-1`, `death=true`); new successor session recovered (`INCONCLUSIVE` domain attempt state, `BLOCKED v3` + `cleanup_required=1`, 2 `HELD_AMBIGUOUS` reservations, 1 `CLEANUP_OBLIGATION` finding, 1 `INTERRUPTED_WORK_BLOCKED` event, 0 prior charge); repeated recovery unchanged (`recovered == recovered-repeat`); stale `CommitCompletion` denied (`ErrStaleState`, `recovered == after-stale-completion`); `RecordLateCompletion` settled once (`local_attempts=1`, `task_wall_seconds=7`, 2 `SETTLED` reservations, 1 completion, 1 `LATE_OPERATION_COMPLETION_RECORDED` event); repeated late settlement returned `AlreadyCompleted=true` (`settled == settled-repeat`). |
+| **S5** | `TestQ02DiagnosticIntegrity/normal` | **PASS** | Fresh `0600`, `Links=1`, 4-field metadata (`owner_id="normal"`, `session_id`, `pid=70575`, valid RFC3339Nano `acquired_at`); `seed == before-normal == normal`; `released` quiescent with `held=false`. |
+| **S5** | `TestQ02DiagnosticIntegrity/sentinel` | **PASS** | Hard-linked sentinel (`Links=2`, `target != ledger`); both `OpenOwned` and `AcquireControllerOwnership` rejected (`ErrUnsafeDiagnosticSidecar`), `held=false`, full 7-field target/ledger/alias equality across `before`/`OpenOwned`/`AcquireControllerOwnership`; alias removed -> normal `0600` acquisition succeeds (`seed == before-normal == normal`). |
+| **S5** | `TestQ02DiagnosticIntegrity/ledger` | **PASS** | Hard-linked ledger (`Links=2`, `target == ledger`); both APIs rejected (`ErrUnsafeDiagnosticSidecar`), `held=false`, full 7-field ledger/alias equality across all checkpoints; alias removed -> normal `0600` acquisition succeeds (`seed == before-normal == normal`, SQLite integrity/FK clean). |
+
+---
+
+### 4. Five-schedule summary
+- **S1 (Pre-existing observers):** **PASS** (2/2 subtests, 10 snapshots, 1 helper).
+- **S2 (Observer-open overlap):** **PASS** (2/2 subtests, 14 snapshots, 1 helper).
+- **S3 (Ownership transfer):** **PASS** (4/4 subtests, 16 snapshots, 4 helpers).
+- **S4 (Recovery & confirmed death):** **PASS** (2/2 subtests, 11 parent + 1 helper snapshots, 2 helpers).
+- **S5 (Diagnostic integrity):** **PASS** (3/3 subtests, 9 snapshots, 0 helpers).
+
+---
+
+### 5. Storage and accounting reconciliation
+- **Schema & integrity:** All **61** snapshots (60 parent + 1 `death-ready` helper) cover all **11** schema-v2 tables with valid column widths; **100%** returned `PRAGMA integrity_check == [["ok"]]` and `PRAGMA foreign_key_check == []`; all **27** required equality pairs matched identically.
+- **DD-E09 / DD-E10 accounting (S4):** Confirmed directly from `trace-70567.jsonl` and `budget.log` that post-recovery `budget_accounts` had `(worker_consumed=0, verification_consumed=0)` across all 7 resource kinds, and post-late-settlement `budget_accounts` charged exactly `local_attempts=(1, 0)` and `task_wall_seconds=(7, 0)` with all other 5 resources `(0, 0)`, zero duplicate charges on repeat, and unchanged `attempts`, `tasks`, `operation_intents`, and `findings` tables. The attempt's expected domain state (`INCONCLUSIVE`) is properly distinguished from the qualification verdict (`PASS`).
+- **S5 target & metadata checks:** All 3 `normal` metadata records validated (4 fields, `0600`, `Links=1`); all 6 `target` records and closed `files` records independently confirmed zero byte/metadata mutation of hard-linked sentinel or ledger.
+
+---
+
+### 6. Process and cleanup reconciliation
+- **14 / 14** `executions.jsonl` and `processes.jsonl` pairs matched 1:1 on `id`, `pid`, `pgid`, `exit=0`, `gone=true`, `interrupted=false`, `first=null`, `action=null`, `cleanup_errors=[]`, `recording_errors=[]` (14 distinct PIDs, all `pid == pgid`).
+- **8 / 8** helper launches correlated 1:1 with `trace-<pid>.jsonl` files (5 parents + 8 helpers = 13 trace files, zero extras), all belonging to their parent's process group (`pg == pid`): **7** normal exit-0 waits and **1** designated `SIGKILL` wait (`death`, PID `70573`, `exit=-1`, `signal=9`).
+- **Cleanup:** `capability.json` confirmed live presence & `ESRCH` absence (`pid=70043`); `cleanup.json` verified `remaining=[]`, `fixtures=[]`, `removed=true`, `completed=true`; external `accounting.log` confirmed `scratch absent /private/tmp/dd-q02-vbnvbd1b`; external `exit.json` (`0`) matches `runner-status.json` (`expected_exit: 0`).
+
+---
+
+### 7. Evidence integrity, preservation, and prior-finding assessment
+- **Preservation:** All **28** historical manifests (**614** entries), both harness freezes (`r1` and `r2`), and all 4 pre-existing Issue #1 files verified byte-identical before and after execution.
+- **Prior findings:**
+  - `F-01`–`F-03`, `H-01` (`live`/`quiescent` verified across all 13 traces), `H-02` (independent S5 target/alias/ledger comparison), and `H-03` (fresh `0600` normal S5 scope) were all directly exercised and satisfied.
+  - `C-01`: Normal paired-ledger recording and strict reconciler checks were directly exercised (`14/14` clean); C-01's exceptional timeout/interruption/survivor-`SIGKILL` stop branches were **not** triggered during this clean run (expected for a passing attempt).
+
+---
+
+### 8. Findings
+**None.** Zero findings (`0` BLOCKER, `0` MAJOR, `0` MINOR).
+
+---
+
+### 9. Remaining uncertainties
+1. **Platform scope:** Q02 macOS 003 demonstrates macOS `27.2.1` arm64 APFS only; Linux runtime behavior (ext4, Linux kernel `F_OFD_SETLK`/`F_OFD_GETLK`, Q02 Linux / Q07) remains unverified until separately authorized Linux qualification.
+2. **Ephemeral binary retention:** `storage.test` (`75f92878...`) was removed during prescribed scratch cleanup; provenance rests on the frozen source/overlay/dependency/build/before/after records rather than an archived executable.
+3. **Unexercised stop branches:** C-01's timeout/interruption/survivor-`SIGKILL` fault-stop branches were statically reviewed but not triggered in this clean run.
+4. **Remaining I2/M0 gates:** Q03 (`#12`), Q04A/B (`#13`/`#14`), Q05–Q09 (`#15`–`#19`), Linux Q02/Q07, and I1/M0 (`#3`) remain open.
+
+---
+
+### 10. Explicit recommendation
+- **Owner disposition:** **YES — the owner should accept Q02 macOS 003 (`docs/evidence/i2-macos-q02-003/`, manifest `116511f087604ad3ee4a662b73fdad2fb32c6aac10ba8b6ff8b100fc50f872df`) as PASS within its defined macOS qualification scope** on candidate `ecfc0e5004d780156f4c25be1798c59a1641cd08` (preserving Q02 macOS 001 `INCONCLUSIVE` and Q02 macOS 002 `FAIL` as immutable historical records, and keeping `#11`, `#22`, `#23`, and `#9` open until Linux Q02 and applicable remaining gates complete).
+- **Linux preparation readiness:** **No remaining finding blocks subsequent separately authorized preparation for Linux Q02 qualification.** Stopping at the independent review gate.

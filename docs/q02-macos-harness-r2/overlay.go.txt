@@ -1,0 +1,878 @@
+// Test-only overlay for DryDock ecfc0e5. Synthetic, runner-owned fixtures only.
+package storage
+
+import (
+	"bufio"
+	"context"
+	"crypto/sha256"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"reflect"
+	"strings"
+	"syscall"
+	"testing"
+	"time"
+)
+
+const qTask = "task-q02"
+
+var qStart = time.Now()
+
+func qLog(kind string, data any) {
+	b, e := json.Marshal(map[string]any{"kind": kind, "data": data, "pid": os.Getpid(), "utc": time.Now().UTC(), "elapsed_ns": time.Since(qStart).Nanoseconds()})
+	if e != nil {
+		panic(e)
+	}
+	f, e := os.OpenFile(filepath.Join(os.Getenv("DD_Q02_TRACE"), fmt.Sprintf("trace-%d.jsonl", os.Getpid())), os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0600)
+	if e != nil {
+		panic(e)
+	}
+	_, e = fmt.Fprintln(f, string(b))
+	if e != nil {
+		panic(e)
+	}
+	if err := f.Close(); err != nil {
+		panic(err)
+	}
+}
+func qMust(t *testing.T, e error) {
+	t.Helper()
+	if e != nil {
+		t.Fatalf("INCONCLUSIVE %v", e)
+	}
+}
+func qAssert(t *testing.T, ok bool, why string) {
+	t.Helper()
+	if !ok {
+		t.Fatalf("FAIL %s", why)
+	}
+}
+func qReject(t *testing.T, e, want error) {
+	t.Helper()
+	qLog("denial", []string{fmt.Sprint(e), want.Error()})
+	for cur := e; cur != nil; cur = errors.Unwrap(cur) {
+		qLog("error-chain", []string{fmt.Sprintf("%T", cur), cur.Error()})
+	}
+	qAssert(t, e != nil, "forbidden operation succeeded")
+	if !errors.Is(e, want) {
+		t.Fatalf("INCONCLUSIVE wrong denial %v, expected %v", e, want)
+	}
+}
+func qPath(t *testing.T) string {
+	t.Helper()
+	if os.Getenv("DD_Q02_TRACE") == "" || os.Getenv("DD_Q02_ROOT") == "" || os.Getenv("TMPDIR") != os.Getenv("DD_Q02_ROOT") {
+		t.Fatal("INCONCLUSIVE isolated root required")
+	}
+	p := filepath.Join(t.TempDir(), "ledger.db")
+	qLog("fixture", []string{t.Name(), p})
+	return p
+}
+func qOwner(t *testing.T, path, id string) *Store {
+	t.Helper()
+	s, e := OpenOwned(t.Context(), path, id)
+	qMust(t, e)
+	t.Cleanup(func() { qMust(t, s.Close()) })
+	qAssert(t, s.Lease() != nil && s.Lease().Active(path) && !s.IsReadOnly(), "invalid owner")
+	qLog("database", s.Info())
+	qLog("owner", []string{id, s.Lease().SessionID(), path, ownershipFileID(t, path)})
+	return s
+}
+func qAdmit(t *testing.T, s *Store, id string) error {
+	contract := makeParsedContract(t, id, 1, nil)
+	qLog("admission", []any{id, contract})
+	_, e := s.AdmitContract(t.Context(), contract, "admit-"+id, time.Now().UTC())
+	return e
+}
+func qSeed(t *testing.T, path string) {
+	s := qOwner(t, path, "seed")
+	qMust(t, qAdmit(t, s, qTask))
+	qMust(t, s.Close())
+}
+func qRequest() IntentRequest {
+	r := ownershipIntentRequest(qTask)
+	r.Reservations = []ReservationRequest{
+		{ReservationID: "r-attempt", ResourceKind: ResourceLocalAttempts, Purpose: PurposeWorker, Amount: 1},
+		{ReservationID: "r-wall", ResourceKind: ResourceTaskWallSeconds, Purpose: PurposeWorker, Amount: 10}}
+	return r
+}
+func qWrite(t *testing.T, s *Store) {
+	r := qRequest()
+	qLog("request", r)
+	_, e := s.CommitIntent(t.Context(), r)
+	qMust(t, e)
+}
+func qHeld(t *testing.T, p string, want bool) {
+	h, e := probeOwnershipHeld(p)
+	qMust(t, e)
+	qLog("held", []any{p, h})
+	qAssert(t, h == want, "unexpected ownership probe")
+}
+
+type qFile struct {
+	Exists          bool
+	Dev, Ino, Links uint64
+	Size            int64
+	Mode            string
+	Digest          string
+}
+
+func qStat(t *testing.T, p string) qFile {
+	fi, e := os.Lstat(p)
+	if os.IsNotExist(e) {
+		return qFile{}
+	}
+	qMust(t, e)
+	if !fi.Mode().IsRegular() {
+		t.Fatal("INCONCLUSIVE unexpected file type")
+	}
+	dev, ino, ok := fileDevIno(fi)
+	n, nok := fileNlink(fi)
+	if !ok || !nok {
+		t.Fatal("INCONCLUSIVE missing file identity")
+	}
+	b, e := os.ReadFile(p)
+	qMust(t, e)
+	after, e := os.Lstat(p)
+	qMust(t, e)
+	if !os.SameFile(fi, after) || !fi.ModTime().Equal(after.ModTime()) || int64(len(b)) != fi.Size() {
+		t.Fatal("INCONCLUSIVE unstable file")
+	}
+	return qFile{true, dev, ino, n, fi.Size(), fmt.Sprintf("%04o", fi.Mode().Perm()), fmt.Sprintf("%x", sha256.Sum256(b))}
+}
+func qFiles(t *testing.T, path, label, phase string) {
+	files := map[string]qFile{}
+	for _, suffix := range []string{"", "-wal", "-shm", ".owner.lock"} {
+		files["main"+suffix] = qStat(t, path+suffix)
+	}
+	qLog("files", []any{t.Name(), label, path, files, phase})
+}
+
+type qTable struct {
+	Columns []string
+	Rows    [][][]string
+}
+type qState map[string]qTable
+
+func qSnap(t *testing.T, s *Store, label string) qState {
+	t.Helper()
+	ctx := t.Context()
+	tx, e := s.db.BeginTx(ctx, nil)
+	qMust(t, e)
+	defer tx.Rollback()
+	result := qState{}
+	for _, tbl := range allSchemaV2Tables {
+		rows, e := tx.QueryContext(ctx, "SELECT rowid,* FROM "+tbl+" ORDER BY rowid")
+		qMust(t, e)
+		cols, e := rows.Columns()
+		qMust(t, e)
+		table := qTable{Columns: cols, Rows: [][][]string{}}
+		for rows.Next() {
+			vals := make([]any, len(cols))
+			ptrs := make([]any, len(cols))
+			for i := range vals {
+				ptrs[i] = &vals[i]
+			}
+			qMust(t, rows.Scan(ptrs...))
+			row := [][]string{}
+			for _, v := range vals {
+				value := fmt.Sprint(v)
+				if b, ok := v.([]byte); ok {
+					value = fmt.Sprintf("%x", b)
+				}
+				row = append(row, []string{fmt.Sprintf("%T", v), value})
+			}
+			table.Rows = append(table.Rows, row)
+		}
+		qMust(t, rows.Err())
+		qMust(t, rows.Close())
+		result[tbl] = table
+	}
+	qMust(t, tx.Rollback())
+	qLog("snapshot", []any{t.Name(), label, s.DBPath(), result})
+	qAssert(t, len(result) == 11, "schema snapshot incomplete")
+	for _, sql := range []string{"PRAGMA integrity_check", "PRAGMA foreign_key_check"} {
+		rows, err := s.db.QueryContext(ctx, sql)
+		qMust(t, err)
+		checks := [][]any{}
+		cols, err := rows.Columns()
+		qMust(t, err)
+		for rows.Next() {
+			values := make([]any, len(cols))
+			ptrs := make([]any, len(cols))
+			for i := range values {
+				ptrs[i] = &values[i]
+			}
+			qMust(t, rows.Scan(ptrs...))
+			checks = append(checks, values)
+		}
+		qMust(t, rows.Err())
+		qMust(t, rows.Close())
+		qLog("pragma", []any{label, sql, checks})
+		if sql == "PRAGMA integrity_check" {
+			qAssert(t, len(checks) == 1 && len(checks[0]) == 1 && fmt.Sprint(checks[0][0]) == "ok", "integrity check")
+		} else {
+			qAssert(t, len(checks) == 0, "foreign key violation")
+		}
+	}
+	qLog("integrity", []any{label, "ok", 0})
+	qFiles(t, s.DBPath(), label, "live")
+	return result
+}
+func qSame(t *testing.T, a, b qState) {
+	t.Helper()
+	qAssert(t, reflect.DeepEqual(a, b), "unexpected logical change")
+}
+func qCount(t *testing.T, s *Store, query string, want int) {
+	var n int
+	qMust(t, s.db.QueryRowContext(t.Context(), query).Scan(&n))
+	qLog("scalar", []any{query, n, want})
+	qAssert(t, n == want, query)
+}
+func qPhase(t *testing.T, s *Store, active bool) {
+	r := snapshotOwnershipState(t, s, qTask)
+	qLog("task", r)
+	if active {
+		var aID, iID string
+		qMust(t, s.db.QueryRowContext(t.Context(), "SELECT a.owner_session_id,i.owner_session_id FROM attempts a JOIN operation_intents i USING(attempt_id) WHERE a.state='ACTIVE'").Scan(&aID, &iID))
+		qLog("funded-session", []string{aID, iID})
+		qAssert(t, aID != "" && aID == iID, "attempt and operation session mismatch")
+		if !s.IsReadOnly() {
+			qAssert(t, s.Lease().SessionID() == aID || s.Lease().OwnerID() == "successor", "wrong owning session")
+		}
+	}
+	if !active {
+		if r.Task.State != TaskStateQueued || r.Task.StateVersion != 1 || r.Attempts+r.Intents+r.Reservations+r.Completions != 0 {
+			t.Fatal("INCONCLUSIVE ineligible target")
+		}
+		qCount(t, s, "SELECT count(*) FROM attempts WHERE state='ACTIVE'", 0)
+		return
+	}
+	qAssert(t, r.Task.State == TaskStateRunning && r.Task.StateVersion == 2 && r.Attempts == 1 && r.Intents == 1 && r.Reservations == 2 && r.Completions == 0, "wrong funded transition")
+	qCount(t, s, "SELECT count(*) FROM attempts WHERE state='ACTIVE'", 1)
+	qCount(t, s, "SELECT count(*) FROM budget_reservations WHERE status='ACTIVE' AND purpose='WORKER' AND ((resource_kind='local_attempts' AND amount=1) OR (resource_kind='task_wall_seconds' AND amount=10))", 2)
+	qCount(t, s, "SELECT count(*) FROM events WHERE event_type='OPERATION_INTENT_COMMITTED'", 1)
+}
+func qObserver(t *testing.T, s *Store) {
+	qLog("observer", []any{s.IsReadOnly(), s.Lease() == nil, s.sessionID, ownershipFileID(t, s.DBPath())})
+	qAssert(t, s.IsReadOnly() && s.Lease() == nil, "observer has authority")
+}
+func qRead(t *testing.T, s *Store) {
+	qObserver(t, s)
+	task, e := s.GetTask(t.Context(), "task-new")
+	qMust(t, e)
+	qAssert(t, task.State == TaskStateQueued && task.StateVersion == 1, "owner readback")
+	qLog("readback", task)
+}
+func qDenied(t *testing.T, s *Store, op string) {
+	qObserver(t, s)
+	qHeld(t, s.DBPath(), true)
+	var err error
+	switch op {
+	case "intent":
+		_, err = s.CommitIntent(t.Context(), qRequest())
+	case "admit":
+		err = qAdmit(t, s, "task-denied")
+	case "recover":
+		_, err = s.ReconcileInterrupted(t.Context(), nil, time.Now())
+	default:
+		t.Fatal("unknown observer request")
+	}
+	qReject(t, err, ErrOwnershipRequired)
+}
+
+// The test protocol uses stdin and fd 3. Go test output remains in the raw log.
+type qChild struct {
+	cmd   *exec.Cmd
+	input io.WriteCloser
+	reply *bufio.Reader
+	pipe  *os.File
+	done  bool
+}
+
+func qSpawn(t *testing.T, path, role string) *qChild {
+	cmd := exec.Command(ownershipTestExecutable(t), "-test.run=^TestQ02Helper$", "-test.timeout=55s")
+	cmd.Dir = filepath.Dir(path)
+	cmd.Env = append(os.Environ(), "DD_Q02_ROLE="+role, "DD_Q02_DB="+path)
+	cmd.Stdout = os.Stderr
+	cmd.Stderr = os.Stderr
+	r, w, e := os.Pipe()
+	qMust(t, e)
+	cmd.ExtraFiles = []*os.File{w}
+	in, e := cmd.StdinPipe()
+	qMust(t, e)
+	qMust(t, cmd.Start())
+	c := &qChild{cmd, in, bufio.NewReader(r), r, false}
+	t.Cleanup(func() {
+		if !c.done {
+			_ = c.input.Close()
+			_ = c.cmd.Process.Kill()
+			err := c.cmd.Wait()
+			_ = c.pipe.Close()
+			t.Errorf("INCONCLUSIVE emergency helper cleanup %v", err)
+		}
+	})
+	qLog("spawn", []any{t.Name(), role, cmd.Process.Pid, path, syscall.Getpgrp()})
+	qMust(t, w.Close())
+	return c
+}
+func (c *qChild) send(t *testing.T, msg string) {
+	qLog("send", []any{c.cmd.Process.Pid, msg})
+	_, e := fmt.Fprintln(c.input, msg)
+	qMust(t, e)
+}
+func (c *qChild) expect(t *testing.T, msg string) {
+	qMust(t, c.pipe.SetReadDeadline(time.Now().Add(15*time.Second)))
+	line, e := c.reply.ReadString('\n')
+	qMust(t, e)
+	qLog("ack", []any{c.cmd.Process.Pid, strings.TrimSpace(line)})
+	if line != msg+"\n" {
+		t.Fatalf("INCONCLUSIVE got %q want %q", line, msg)
+	}
+}
+func (c *qChild) finish(t *testing.T, death bool) {
+	if death {
+		qLog("designated-death", c.cmd.Process.Pid)
+		qMust(t, c.cmd.Process.Kill())
+	} else {
+		c.send(t, "close")
+		c.expect(t, "closed")
+	}
+	err := c.cmd.Wait()
+	c.done = true
+	_ = c.input.Close()
+	_ = c.pipe.Close()
+	ws, ok := c.cmd.ProcessState.Sys().(syscall.WaitStatus)
+	if !ok {
+		t.Fatal("INCONCLUSIVE no wait status")
+	}
+	qLog("wait", []any{t.Name(), c.cmd.Process.Pid, ws.ExitStatus(), int(ws.Signal()), death})
+	if death {
+		if err == nil || !ws.Signaled() || ws.Signal() != syscall.SIGKILL {
+			t.Fatal("INCONCLUSIVE missing designated SIGKILL")
+		}
+	} else {
+		qMust(t, err)
+	}
+}
+func TestQ02Helper(t *testing.T) {
+	role := os.Getenv("DD_Q02_ROLE")
+	if role == "" || os.Getenv("DD_Q02_TRACE") == "" {
+		return
+	}
+	path := os.Getenv("DD_Q02_DB")
+	cwd, e := os.Getwd()
+	qMust(t, e)
+	if path != filepath.Join(cwd, "ledger.db") || !strings.HasPrefix(cwd, os.Getenv("DD_Q02_ROOT")+"/") {
+		t.Fatal("invalid fixture")
+	}
+	pipe := os.NewFile(3, "reply")
+	defer pipe.Close()
+	ack := func(msg string) { _, e := fmt.Fprintln(pipe, msg); qMust(t, e) }
+	scan := bufio.NewScanner(os.Stdin)
+	next := func() string {
+		if !scan.Scan() {
+			t.Fatal("INCONCLUSIVE parent disconnected")
+		}
+		return scan.Text()
+	}
+	qLog("helper", []any{role, os.Getppid(), syscall.Getpgrp(), path})
+	ctx := t.Context()
+	var s *Store
+	switch role {
+	case "early":
+		s, e = Open(ctx, path)
+		qMust(t, e)
+		qObserver(t, s)
+	case "overlap":
+		s, e = openObserver(ctx, path, func() {
+			ack("PRECONNECT")
+			if next() != "continue" {
+				t.Fatal("barrier")
+			}
+		})
+		qMust(t, e)
+		qRead(t, s)
+	case "death":
+		s = qOwner(t, path, "child-owner")
+		qWrite(t, s)
+		qPhase(t, s, true)
+		qSnap(t, s, "death-ready")
+	case "competitor", "contender":
+	default:
+		t.Fatal("invalid role")
+	}
+	ack("READY " + ownershipFileID(t, path))
+	for {
+		op := next()
+		switch op {
+		case "close":
+			if s != nil {
+				qMust(t, s.Close())
+			}
+			ack("closed")
+			return
+		case "denied":
+			other, err := OpenOwned(ctx, path, "competitor")
+			if other != nil {
+				_ = other.Close()
+			}
+			qReject(t, err, ErrControllerOwned)
+			ack("DENIED")
+		case "acquire":
+			other := qOwner(t, path, "intermediate")
+			qMust(t, other.Close())
+			ack("ACQUIRED")
+		case "recover":
+			s, e = Open(ctx, path)
+			qMust(t, e)
+			qDenied(t, s, op)
+			ack("rejected")
+		case "intent", "admit":
+			qDenied(t, s, op)
+			ack("rejected")
+		default:
+			t.Fatal("unknown message")
+		}
+	}
+}
+
+func TestQ02PreopenedObservers(t *testing.T) {
+	for _, name := range []string{"same_process", "separate_process"} {
+		t.Run(name, func(t *testing.T) {
+			p, k := qPath(t), qPath(t)
+			qSeed(t, p)
+			qSeed(t, k)
+			if ownershipFileID(t, p) == ownershipFileID(t, k) {
+				t.Fatal("INCONCLUSIVE shared control")
+			}
+			var c *qChild
+			var o *Store
+			if name == "same_process" {
+				var err error
+				o, err = Open(t.Context(), p)
+				qMust(t, err)
+				defer func() { qMust(t, o.Close()) }()
+				qObserver(t, o)
+				qLog("ready", o.sessionID)
+			} else {
+				c = qSpawn(t, p, "early")
+				c.expect(t, "READY "+ownershipFileID(t, p))
+			}
+			s := qOwner(t, p, "controller")
+			control := qOwner(t, k, "controller")
+			qPhase(t, control, false)
+			qSnap(t, control, "control-before")
+			qWrite(t, control)
+			qPhase(t, control, true)
+			qSnap(t, control, "control-after")
+			qPhase(t, s, false)
+			qHeld(t, p, true)
+			a := qSnap(t, s, "eligible")
+			if c != nil {
+				c.send(t, "intent")
+				c.expect(t, "rejected")
+			} else {
+				qDenied(t, o, "intent")
+			}
+			qSame(t, a, qSnap(t, s, "denied"))
+			qHeld(t, p, true)
+			qAssert(t, s.Lease().Active(p), "owner lost")
+			if c != nil {
+				c.finish(t, false)
+			}
+			qWrite(t, s)
+			qPhase(t, s, true)
+			qSnap(t, s, "owner-write")
+		})
+		if t.Failed() {
+			return
+		}
+	}
+}
+
+func TestQ02ObserverOpenOverlap(t *testing.T) {
+	for _, name := range []string{"same_process", "separate_process"} {
+		t.Run(name, func(t *testing.T) {
+			p := qPath(t)
+			qSeed(t, p)
+			baseline, e := Open(t.Context(), p)
+			qMust(t, e)
+			qPhase(t, baseline, false)
+			qSnap(t, baseline, "seed")
+			qMust(t, baseline.Close())
+			var c *qChild
+			type reply struct {
+				s *Store
+				e error
+			}
+			res := make(chan reply, 1)
+			paused := make(chan struct{})
+			resume := make(chan struct{})
+			ctx, cancel := context.WithTimeout(t.Context(), 25*time.Second)
+			defer cancel()
+			if name == "same_process" {
+				go func() {
+					o, e := openObserver(ctx, p, func() {
+						close(paused)
+						select {
+						case <-resume:
+						case <-ctx.Done():
+						}
+					})
+					res <- reply{o, e}
+				}()
+				select {
+				case <-paused:
+					qLog("barrier", "PRECONNECT")
+				case <-ctx.Done():
+					t.Fatal("INCONCLUSIVE no preconnect")
+				}
+			} else {
+				c = qSpawn(t, p, "overlap")
+				c.expect(t, "PRECONNECT")
+			}
+			s := qOwner(t, p, "concurrent")
+			qMust(t, qAdmit(t, s, "task-new"))
+			a := qSnap(t, s, "owner-write")
+			var o *Store
+			if c != nil {
+				c.send(t, "continue")
+				c.expect(t, "READY "+ownershipFileID(t, p))
+			} else {
+				qLog("barrier", "continue")
+				close(resume)
+				select {
+				case r := <-res:
+					qMust(t, r.e)
+					o = r.s
+					defer func() { qMust(t, o.Close()) }()
+					qRead(t, o)
+				case <-ctx.Done():
+					t.Fatal("INCONCLUSIVE no observer")
+				}
+			}
+			qSame(t, a, qSnap(t, s, "readback"))
+			k := qPath(t)
+			qSeed(t, k)
+			ctrl := qOwner(t, k, "concurrent")
+			qMust(t, qAdmit(t, ctrl, "task-new"))
+			qSnap(t, ctrl, "control-before")
+			qMust(t, qAdmit(t, ctrl, "task-denied"))
+			qSnap(t, ctrl, "control-after")
+			qCount(t, ctrl, "SELECT count(*) FROM tasks WHERE task_id='task-denied'", 1)
+			qSame(t, a, qSnap(t, s, "before-admission"))
+			if c != nil {
+				c.send(t, "admit")
+				c.expect(t, "rejected")
+			} else {
+				qDenied(t, o, "admit")
+			}
+			qSame(t, a, qSnap(t, s, "after-admission"))
+			if c != nil {
+				c.finish(t, false)
+			}
+		})
+		if t.Failed() {
+			return
+		}
+	}
+}
+
+func TestQ02Transfer(t *testing.T) {
+	for _, name := range []string{"release_commit", "release_rollback", "close_commit", "close_rollback"} {
+		t.Run(name, func(t *testing.T) {
+			p := qPath(t)
+			qSeed(t, p)
+			old := qOwner(t, p, "original")
+			oldID := old.Lease().SessionID()
+			qPhase(t, old, false)
+			a := qSnap(t, old, "queued")
+			c := qSpawn(t, p, "contender")
+			c.expect(t, "READY "+ownershipFileID(t, p))
+			ctx, cancel := context.WithTimeout(t.Context(), 30*time.Second)
+			defer cancel()
+			reached := make(chan struct{})
+			resume := make(chan bool, 1)
+			tx, release := make(chan error, 1), make(chan error, 1)
+			rollback := errors.New("scheduled rollback")
+			old.SetFaultHook(func(point string) error {
+				if point != "before_commit" {
+					return nil
+				}
+				close(reached)
+				select {
+				case commit := <-resume:
+					if !commit {
+						return rollback
+					}
+					return nil
+				case <-ctx.Done():
+					return ctx.Err()
+				}
+			})
+			req := qRequest()
+			qLog("request", req)
+			go func() { _, e := old.CommitIntent(ctx, req); tx <- e }()
+			select {
+			case <-reached:
+				qLog("barrier", "before_commit")
+			case err := <-tx:
+				t.Fatalf("INCONCLUSIVE early transaction %v", err)
+			case <-ctx.Done():
+				t.Fatal("INCONCLUSIVE transaction deadline")
+			}
+			c.send(t, "denied")
+			c.expect(t, "DENIED")
+			isClose := strings.HasPrefix(name, "close")
+			qLog("transfer-request", name)
+			if isClose {
+				go func() { release <- old.Close() }()
+				waitForStoreClosed(t, ctx, old.db)
+				qLog("barrier", "live context: sql: database is closed")
+			} else {
+				go func() { release <- old.Lease().Release() }()
+				waitForQueuedLeaseWriter(t, ctx, old.Lease())
+				qLog("barrier", "TryRLock refused")
+			}
+			select {
+			case e := <-release:
+				t.Fatalf("FAIL premature transfer %v", e)
+			default:
+			}
+			c.send(t, "denied")
+			c.expect(t, "DENIED")
+			select {
+			case e := <-release:
+				t.Fatalf("FAIL premature transfer %v", e)
+			default:
+			}
+			commit := strings.HasSuffix(name, "_commit")
+			qLog("resume", commit)
+			resume <- commit
+			select {
+			case e := <-tx:
+				qLog("transaction", fmt.Sprint(e))
+				if commit {
+					qMust(t, e)
+				} else {
+					qAssert(t, errors.Is(e, rollback), "missing rollback result")
+				}
+			case <-ctx.Done():
+				t.Fatal("INCONCLUSIVE resolution timeout")
+			}
+			select {
+			case err := <-release:
+				qMust(t, err)
+				qLog("transfer-result", "released")
+			case <-ctx.Done():
+				t.Fatal("INCONCLUSIVE handoff timeout")
+			}
+			c.send(t, "acquire")
+			c.expect(t, "ACQUIRED")
+			c.finish(t, false)
+			successor := qOwner(t, p, "successor")
+			qAssert(t, successor.Lease().SessionID() != oldID, "reused lease")
+			b := qSnap(t, successor, "resolved")
+			if commit {
+				qPhase(t, successor, true)
+				var session string
+				qMust(t, successor.db.QueryRowContext(t.Context(), "SELECT owner_session_id FROM operation_intents WHERE operation_id='op-ownership'").Scan(&session))
+				qAssert(t, session == oldID, "committed session mismatch")
+			} else {
+				qSame(t, a, b)
+				qPhase(t, successor, false)
+			}
+			_, err := old.CommitIntent(t.Context(), req)
+			qReject(t, err, ErrOwnershipRequired)
+			qSame(t, b, qSnap(t, successor, "after-stale"))
+			qMust(t, qAdmit(t, successor, "task-successor"))
+			qCount(t, successor, "SELECT count(*) FROM tasks WHERE task_id='task-successor'", 1)
+			qSnap(t, successor, "successor-write")
+		})
+		if t.Failed() {
+			return
+		}
+	}
+}
+
+func TestQ02Recovery(t *testing.T) {
+	if !t.Run("live", func(t *testing.T) {
+		p := qPath(t)
+		qSeed(t, p)
+		s := qOwner(t, p, "live")
+		qWrite(t, s)
+		qPhase(t, s, true)
+		a := qSnap(t, s, "live-ready")
+		c := qSpawn(t, p, "competitor")
+		c.expect(t, "READY "+ownershipFileID(t, p))
+		for _, step := range []struct{ op, ack string }{{"denied", "DENIED"}, {"recover", "rejected"}} {
+			c.send(t, step.op)
+			c.expect(t, step.ack)
+			qSame(t, a, qSnap(t, s, "live-"+step.op))
+			qAssert(t, s.Lease().Active(p), "lost live owner")
+		}
+		c.finish(t, false)
+		_, e := s.ReconcileInterrupted(t.Context(), s.Lease(), time.Now())
+		qReject(t, e, ErrLiveWorkActive)
+		qSame(t, a, qSnap(t, s, "live-self"))
+		qHeld(t, p, true)
+	}) {
+		return
+	}
+	t.Run("confirmed_death", func(t *testing.T) {
+		p := qPath(t)
+		qSeed(t, p)
+		c := qSpawn(t, p, "death")
+		c.expect(t, "READY "+ownershipFileID(t, p))
+		ctx := t.Context()
+		o, e := Open(ctx, p)
+		qMust(t, e)
+		qPhase(t, o, true)
+		qHeld(t, p, true)
+		a := qSnap(t, o, "before-death")
+		qMust(t, o.Close())
+		c.finish(t, true)
+		s := qOwner(t, p, "recovery")
+		qSame(t, a, qSnap(t, s, "before-recovery"))
+		var former string
+		qMust(t, s.db.QueryRowContext(ctx, "SELECT owner_session_id FROM attempts WHERE state='ACTIVE'").Scan(&former))
+		qAssert(t, former != "" && former != s.Lease().SessionID(), "missing session change")
+		recoverOnce := func() {
+			report, e := s.ReconcileInterrupted(ctx, s.Lease(), time.Now())
+			qMust(t, e)
+			qLog("recovery", report)
+		}
+		recoverOnce()
+		b := qSnap(t, s, "recovered")
+		qCount(t, s, "SELECT count(*) FROM attempts WHERE state='INCONCLUSIVE'", 1)
+		qCount(t, s, "SELECT count(*) FROM tasks WHERE state='BLOCKED' AND cleanup_required=1 AND state_version=3", 1)
+		qCount(t, s, "SELECT count(*) FROM budget_reservations WHERE status='HELD_AMBIGUOUS'", 2)
+		qCount(t, s, "SELECT count(*) FROM findings WHERE kind='CLEANUP_OBLIGATION' AND resolved=0", 1)
+		qCount(t, s, "SELECT count(*) FROM events WHERE event_type='INTERRUPTED_WORK_BLOCKED'", 1)
+		qCount(t, s, "SELECT sum(worker_consumed+verification_consumed) FROM budget_accounts", 0)
+		recoverOnce()
+		qSame(t, b, qSnap(t, s, "recovered-repeat"))
+		// A normal completion uses the prior RUNNING version. Test it before late settlement.
+		req := CompletionRequest{TaskID: qTask, ContractRevision: 1, OperationID: "op-ownership", AttemptID: "attempt-ownership",
+			ExpectedState: TaskStateRunning, ExpectedStateVersion: 2, NextState: TaskStateQueued,
+			OutcomeClass: OutcomeSucceeded, ResultDigest: "sha256:synthetic", EventID: "late-q02", Actor: "controller", Now: time.Now(),
+			Settlements: []UsageSettlement{{ResourceKind: ResourceTaskWallSeconds, Known: true, ActualAmount: 7, Provenance: "synthetic"}}}
+		qLog("completion-request", req)
+		_, e = s.CommitCompletion(ctx, req)
+		qReject(t, e, ErrStaleState)
+		qSame(t, b, qSnap(t, s, "after-stale-completion"))
+		r, e := s.RecordLateCompletion(ctx, req)
+		qMust(t, e)
+		qLog("settle", r)
+		qAssert(t, !r.AlreadyCompleted && !r.UnknownHeld && !r.OverrunDetected, "invalid late result")
+		settled := qSnap(t, s, "settled")
+		for _, k := range []string{"attempts", "tasks", "operation_intents", "findings"} {
+			qAssert(t, reflect.DeepEqual(b[k], settled[k]), "late state change "+k)
+		}
+		qCount(t, s, "SELECT count(*) FROM operation_completions", 1)
+		qCount(t, s, "SELECT count(*) FROM events WHERE event_type='LATE_OPERATION_COMPLETION_RECORDED'", 1)
+		qCount(t, s, "SELECT count(*) FROM budget_reservations WHERE status='SETTLED' AND ((resource_kind='local_attempts' AND settled_amount=1) OR (resource_kind='task_wall_seconds' AND settled_amount=7))", 2)
+		qCount(t, s, "SELECT count(*) FROM budget_accounts WHERE worker_consumed=CASE resource_kind WHEN 'local_attempts' THEN 1 WHEN 'task_wall_seconds' THEN 7 ELSE 0 END AND verification_consumed=0", len(settled["budget_accounts"].Rows))
+		r, e = s.RecordLateCompletion(ctx, req)
+		qMust(t, e)
+		qLog("settle-repeat", r)
+		qAssert(t, r.AlreadyCompleted, "not idempotent")
+		qSame(t, settled, qSnap(t, s, "settled-repeat"))
+	})
+}
+
+func qNormal(t *testing.T, s *Store) {
+	p := s.DBPath() + ".owner.lock"
+	meta := qStat(t, p)
+	qAssert(t, meta.Exists && meta.Mode == "0600" && meta.Links == 1, "diagnostic file properties")
+	raw, e := os.ReadFile(p)
+	qMust(t, e)
+	fields := map[string]string{}
+	for _, line := range strings.Split(strings.TrimSuffix(string(raw), "\n"), "\n") {
+		k, v, ok := strings.Cut(line, "=")
+		_, dup := fields[k]
+		qAssert(t, ok && !dup, "malformed field")
+		fields[k] = v
+	}
+	qLog("metadata", fields)
+	ts, e := time.Parse(time.RFC3339Nano, fields["acquired_at"])
+	qAssert(t, e == nil && !ts.IsZero() && len(fields) == 4 && fields["owner_id"] == s.Lease().OwnerID() && fields["session_id"] == s.Lease().SessionID() && fields["pid"] == fmt.Sprint(os.Getpid()), "diagnostic metadata")
+}
+
+func TestQ02DiagnosticIntegrity(t *testing.T) {
+	for _, name := range []string{"normal", "sentinel", "ledger"} {
+		t.Run(name, func(t *testing.T) {
+			p := qPath(t)
+			qSeed(t, p)
+			alias := p + ".owner.lock"
+			qMust(t, os.Remove(alias))
+			o, e := Open(t.Context(), p)
+			qMust(t, e)
+			before := qSnap(t, o, "seed")
+			qMust(t, o.Close())
+			if name != "normal" {
+				target := p
+				if name == "sentinel" {
+					target = filepath.Join(filepath.Dir(p), "fixture.txt")
+					qMust(t, os.WriteFile(target, []byte("Q02 disposable sentinel\n"), 0600))
+				}
+				qMust(t, os.Link(target, alias))
+				image := qStat(t, target)
+				db := qStat(t, p)
+				if !image.Exists || image.Links != 2 || image != qStat(t, alias) {
+					t.Fatal("INCONCLUSIVE alias setup")
+				}
+				qLog("target", []any{"before", image, db})
+				qFiles(t, p, "linked", "quiescent")
+				for _, api := range []string{"OpenOwned", "AcquireControllerOwnership"} {
+					qLog("call", api)
+					var err error
+					if api == "OpenOwned" {
+						var s *Store
+						s, err = OpenOwned(t.Context(), p, "fixture")
+						if s != nil {
+							_ = s.Close()
+							t.Fatal("FAIL unexpected store")
+						}
+					} else {
+						var l *OwnershipLease
+						l, err = AcquireControllerOwnership(p, "fixture")
+						if l != nil {
+							_ = l.Release()
+							t.Fatal("FAIL unexpected lease")
+						}
+					}
+					after := qStat(t, target)
+					ledger := qStat(t, p)
+					qLog("target", []any{api, after, ledger, fmt.Sprint(err)})
+					qAssert(t, image == after && db == ledger && qStat(t, alias) == image, "target changed")
+					qReject(t, err, ErrUnsafeDiagnosticSidecar)
+					qHeld(t, p, false)
+					qFiles(t, p, api, "quiescent")
+				}
+				qMust(t, os.Remove(alias))
+				if name == "sentinel" {
+					qAssert(t, qStat(t, target).Digest == image.Digest, "sentinel changed")
+				}
+			}
+			o, e = Open(t.Context(), p)
+			qMust(t, e)
+			qSame(t, before, qSnap(t, o, "before-normal"))
+			qMust(t, o.Close())
+			s := qOwner(t, p, "normal")
+			qNormal(t, s)
+			qSame(t, before, qSnap(t, s, "normal"))
+			qMust(t, s.Close())
+			qHeld(t, p, false)
+			qFiles(t, p, "released", "quiescent")
+		})
+		if t.Failed() {
+			return
+		}
+	}
+}

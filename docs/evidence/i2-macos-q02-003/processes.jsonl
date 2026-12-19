@@ -1,0 +1,14 @@
+{"action": null, "cleanup_errors": [], "exit": 0, "first": null, "gone": true, "id": "os", "interrupted": false, "pgid": 70049, "pid": 70049}
+{"action": null, "cleanup_errors": [], "exit": 0, "first": null, "gone": true, "id": "kernel", "interrupted": false, "pgid": 70050, "pid": 70050}
+{"action": null, "cleanup_errors": [], "exit": 0, "first": null, "gone": true, "id": "volume", "interrupted": false, "pgid": 70051, "pid": 70051}
+{"action": null, "cleanup_errors": [], "exit": 0, "first": null, "gone": true, "id": "filesystem", "interrupted": false, "pgid": 70052, "pid": 70052}
+{"action": null, "cleanup_errors": [], "exit": 0, "first": null, "gone": true, "id": "version", "interrupted": false, "pgid": 70053, "pid": 70053}
+{"action": null, "cleanup_errors": [], "exit": 0, "first": null, "gone": true, "id": "toolchain", "interrupted": false, "pgid": 70057, "pid": 70057}
+{"action": null, "cleanup_errors": [], "exit": 0, "first": null, "gone": true, "id": "modules", "interrupted": false, "pgid": 70060, "pid": 70060}
+{"action": null, "cleanup_errors": [], "exit": 0, "first": null, "gone": true, "id": "dependencies", "interrupted": false, "pgid": 70085, "pid": 70085}
+{"action": null, "cleanup_errors": [], "exit": 0, "first": null, "gone": true, "id": "build", "interrupted": false, "pgid": 70094, "pid": 70094}
+{"action": null, "cleanup_errors": [], "exit": 0, "first": null, "gone": true, "id": "S1", "interrupted": false, "pgid": 70545, "pid": 70545}
+{"action": null, "cleanup_errors": [], "exit": 0, "first": null, "gone": true, "id": "S2", "interrupted": false, "pgid": 70556, "pid": 70556}
+{"action": null, "cleanup_errors": [], "exit": 0, "first": null, "gone": true, "id": "S3", "interrupted": false, "pgid": 70561, "pid": 70561}
+{"action": null, "cleanup_errors": [], "exit": 0, "first": null, "gone": true, "id": "S4", "interrupted": false, "pgid": 70567, "pid": 70567}
+{"action": null, "cleanup_errors": [], "exit": 0, "first": null, "gone": true, "id": "S5", "interrupted": false, "pgid": 70575, "pid": 70575}

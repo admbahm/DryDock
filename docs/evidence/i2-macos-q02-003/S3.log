@@ -1,0 +1,15 @@
+=== RUN   TestQ02Transfer
+=== RUN   TestQ02Transfer/release_commit
+PASS
+=== RUN   TestQ02Transfer/release_rollback
+PASS
+=== RUN   TestQ02Transfer/close_commit
+PASS
+=== RUN   TestQ02Transfer/close_rollback
+PASS
+--- PASS: TestQ02Transfer (0.09s)
+    --- PASS: TestQ02Transfer/release_commit (0.02s)
+    --- PASS: TestQ02Transfer/release_rollback (0.02s)
+    --- PASS: TestQ02Transfer/close_commit (0.02s)
+    --- PASS: TestQ02Transfer/close_rollback (0.02s)
+PASS

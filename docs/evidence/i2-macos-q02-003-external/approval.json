@@ -1,0 +1,8 @@
+{
+  "candidate": "ecfc0e5004d780156f4c25be1798c59a1641cd08",
+  "frozen": "0224138bbebe0600e798dfee9272d9a55863d4d34492318d4dc76bc9a673a4b0",
+  "macos_one_attempt": true,
+  "packet": "i2-macos-q02-003",
+  "review_reference": "Antigravity Independent Harness Delta Review 002, owner accepted",
+  "owner_reference": "Direct owner authorization in Codex for exactly one Q02 macOS 003 attempt, stop on first FAIL or INCONCLUSIVE, no retries"
+}
