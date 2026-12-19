@@ -1,0 +1,24 @@
+Sat Dec 19 16:04:17 UTC 2026
+Darwin 27.2.0 arm64
+ProductName:		macOS
+ProductVersion:		27.2.1
+BuildVersion:		26B131
+device 16777234
+go version go1.24.5 darwin/arm64
+darwin
+arm64
+0
+all modules verified
+0a74ecdfa2f9d68ea268d852a9722ac4589b7b15d2483dcb5a49127d1bb4071c  overlay.json
+25207b6ce721dd963b98307780e55b06de96ed3fd47392cf3b3ceb5fb07926b2  q02.test
+q02.test: Mach-O 64-bit executable arm64
+q02.test: go1.24.5
+	path	drydock/internal/storage.test
+	mod	drydock	(devel)	
+	build	-buildmode=exe
+	build	-compiler=gc
+	build	-trimpath=true
+	build	CGO_ENABLED=0
+	build	GOARCH=arm64
+	build	GOOS=darwin
+	build	GOARM64=v8.0

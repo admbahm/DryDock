@@ -1,0 +1,23 @@
+ README.md                                      |   5 +-
+ docs/HANDOFF.md                                |  57 ++++----
+ docs/decisions.md                              |   5 +-
+ docs/evidence/README.md                        |   3 +-
+ docs/evidence/i2-linux-q01-001-disposition.md  |  64 +++++++++
+ docs/evidence/i2-linux-q01-001/README.md       |  35 +++++
+ docs/evidence/i2-linux-q01-001/attempt-1.log   | 127 +++++++++++++++++
+ docs/evidence/i2-linux-q01-001/attempt-1.sh    |  56 ++++++++
+ docs/evidence/i2-linux-q01-001/build.log       |  28 ++++
+ docs/evidence/i2-linux-q01-001/build.sh        |   8 ++
+ docs/evidence/i2-linux-q01-001/extra.go.txt    |  74 ++++++++++
+ docs/evidence/i2-linux-q01-001/identity.txt    |   8 ++
+ docs/evidence/i2-linux-q01-001/linux.log       | 181 +++++++++++++++++++++++++
+ docs/evidence/i2-linux-q01-001/manifest.sha256 |  12 ++
+ docs/evidence/i2-linux-q01-001/plan.md         |  13 ++
+ docs/evidence/i2-linux-q01-001/run.sh          |  56 ++++++++
+ docs/evidence/i2-linux-q01-001/source.sha256   |  16 +++
+ docs/evidence/i2-linux-q01-001/transfer.sha256 |   3 +
+ docs/progress.md                               |  14 ++
+ docs/q02-assignment.md                         |  48 +++++++
+ docs/requirement-traceability.md               |  12 +-
+ docs/roadmap.md                                |   4 +-
+ 22 files changed, 789 insertions(+), 40 deletions(-)

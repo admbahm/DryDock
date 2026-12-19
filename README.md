@@ -31,7 +31,8 @@ Verification 002 classified eight historical failures as incompatible
 attempt-free fixtures. The adjusted tests passed. [Verification 003](docs/evidence/i2-independent-verification-003/README.md)
 confirmed the ownership correction on macOS. The owner accepted
 [Linux Q01](docs/evidence/i2-linux-q01-001-disposition.md) on `e1aa2fe`.
-Q02 awaits authorization and full Linux Q07 remains open. See the [current handoff](docs/HANDOFF.md).
+[Q02 failed on macOS](docs/evidence/i2-macos-q02-disposition.md) and is
+suspended pending Remediation 004. Full Linux Q07 remains open. See the [current handoff](docs/HANDOFF.md).
 
 The CLI still reports prerequisites only. There is no task dispatch, engineering
 worker, independent check executor, provider integration, TUI or human acceptance

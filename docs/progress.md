@@ -350,3 +350,17 @@ rerun exception, observation limits and post-run binary checks. Manifest SHA-256
 
 [Q02](q02-assignment.md) awaits owner authorization. Q07 remains outstanding.
 I2 remains UNACCEPTED and M0 remains UNQUALIFIED.
+
+## 2026-12-19 — Q02 suspended after macOS schedule 1
+
+This entry supersedes the earlier pending Q02 status. On `db74120`, macOS 001
+was INCONCLUSIVE. The owner separately authorized 002 with an isolated positive
+control. It failed when an unleased writer committed an intent after ownership
+acquisition. The owner accepted [Antigravity's review and both results](evidence/i2-macos-q02-disposition.md).
+That record includes both manifest hashes. F-01 is confirmed. Additional F-02
+paths remain unverified. [#22](https://github.com/admbahm/DryDock/issues/22)
+blocks #11 and #9. Q01 remains accepted.
+
+[Alternative 3](decisions.md#i2-remediation-004) is approved. The
+[004 assignment](i2-remediation-004-assignment.md) awaits release. No later Q02
+schedules or Linux Q02 ran. I2 remains UNACCEPTED and M0 remains UNQUALIFIED.

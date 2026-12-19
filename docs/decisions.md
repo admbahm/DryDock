@@ -78,6 +78,29 @@ M1-not-started and documentation-only statements describe those sessions, not th
 current implementation. The original I2 authorization/numbered ownership amendment
 mentioned by the earlier review was not recovered; this update does not invent it.
 
+## I2 Remediation 004
+
+**Approved direction, 19 December 2026 — Alternative 3.** The owner accepted
+the [Q02 failure review](evidence/i2-macos-q02-disposition.md). The following
+contract supersedes any earlier allowance for unleased writes in DryDock.
+It is a requirement for the next candidate. The reviewed implementation fails it.
+
+1. Unleased handles are read-only observers of compatible existing ledgers.
+   Neither Open nor OpenReadOnly may initialize a database. Creation and
+   initialization require explicit exclusive ownership through OpenOwned.
+2. Every protected mutation requires valid exclusive authority for the same
+   ledger and session throughout the transaction, including commit or rollback.
+   Release and transfer must fence stale handles and cannot expose an unresolved
+   transaction to a successor. Preserve Q01 ownership identity and exclusion.
+3. DD-E09 and DD-E10 remain mandatory, including late accounting, unknown usage,
+   active attempt authority, independent inspection and schema compatibility.
+4. Preserve historical evidence and independent regression assertions. Adapt
+   legitimate live fixtures only with a documented old-to-new mapping and
+   equivalent or stronger assertions. Keep incompatible historical results distinct.
+
+The [assignment](i2-remediation-004-assignment.md) is a proposal. This decision
+grants no implementation, execution, integration or acceptance authority.
+
 ## Historical scope interpretation (2026-11-08)
 
 The following records the November decision state. The December deltas below

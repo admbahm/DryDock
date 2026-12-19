@@ -1,0 +1,11 @@
+plan.md: OK
+probe.go.txt: OK
+overlay.template.json: OK
+build.sh: OK
+execute.sh: OK
+q02.test: OK
+Sat Dec 19 16:07:32 UTC 2026
+test exit 1
+Sat Dec 19 16:07:32 UTC 2026
+no matching process
+fixture directory empty

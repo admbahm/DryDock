@@ -120,3 +120,12 @@ stable local files and temporary space. It is neither a backup nor protection
 against concurrent path substitution.
 Schema v2 is not backward compatible with v1; see the
 [compatibility decision](decisions.md#i2-schema-compatibility--current-schema-only).
+
+## Protected ledger writes — approved target for Remediation 004
+
+The owner selected [Alternative 3](decisions.md#i2-remediation-004) following
+[Q02 schedule 1](evidence/i2-macos-q02-disposition.md). Unleased handles may
+observe existing compatible ledgers only. An explicit owner must initialize
+the ledger and hold authority through each protected transaction and its
+resolution. Transfer must exclude stale writers. The current candidate does
+not satisfy this contract. Q01 established lease identity within its tested scope.

@@ -1,0 +1,12 @@
+# Q02 macOS 001 • frozen plan
+Candidate db741204176f5ef0f8bdec17152531152bf897b5. Owner authorized macOS only under docs/q02-assignment.md. Use the schedules below in order. This packet starts with schedule 1 only. Each later schedule requires a pass on every prerequisite. Never retry a failed or inconclusive attempt. No Linux, remediation or publication.
+
+Cooperating callers use the current public storage APIs and one lock protocol on a disposable v2 ledger. Allow Open to initialize an unowned file and read it. After another process acquires ownership, no unleased caller may commit an intent, start an attempt or reserve budget, even through an older handle. Use only the owner for legitimate task changes. No worker runs. All SQL in the overlay is observational. No production hooks.
+
+1. Child Open returns writable without a lease. Confirm readiness before parent OpenOwned on the same inode. Owner admits matched tasks and performs a valid control CommitIntent including a fresh attempt and tool reservation. Confirm durable control and queued target via owner. Trigger exactly one corresponding child CommitIntent by pipe, after the child confirms ownership is held. Check lease and kernel probe around the call. Record result, owner readback, row sets, event and reservation changes, file hashes, integrity and process exits. PASS requires ownership rejection, no protected change and valid controls. Successful competing commit or unauthorized protected change is FAIL. Unexpected unrelated error, uncertain order or missing control is INCONCLUSIVE.
+2. Pause Open after ownership sampling, acquire before writable selection, then resume. Require proven overlap and no unauthorized writes.
+3. Release then acquire a successor and attempt mutation through the stale handle. Require unchanged successor state, denial and valid successor transition.
+4. Live-work recovery must be denied without mutation. On a separate death fixture require legitimate recovery without replay or duplicate spend.
+5. Diagnostic sidecar hard links to sentinel and disposable ledger must cause no unauthorized changes. Require normal sidecar control, target identities, bytes and integrity.
+
+Each later case needs matched controls, bounded acknowledged barriers and ledger/file observations per assignment. Stop immediately on the first FAIL or INCONCLUSIVE. Only finish readback, cleanup and preservation. Record unexecuted cases separately. Use absolute executables, timeouts and isolated TMPDIR. Confirm no child or disposable fixture remains.

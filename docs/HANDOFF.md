@@ -1,25 +1,31 @@
-# Current handoff — Q01 accepted, Q02 awaits authorization
+# Current handoff — Q02 suspended, Remediation 004 awaits authorization
 
-**I2 UNACCEPTED · M0 UNQUALIFIED.** The owner accepted Q01 on
-`e1aa2febc797aef74fac76afb4206423d926e2d7` on 19 December 2026.
-The [review and disposition](evidence/i2-linux-q01-001-disposition.md)
-records the one-time F-01 exception and limits of the Linux evidence.
-[Q01 #10](https://github.com/admbahm/DryDock/issues/10) and
-[defect #20](https://github.com/admbahm/DryDock/issues/20) are resolved
-within the tested ownership scope. The macOS failure on `2228ca7` stands.
+**I2 UNACCEPTED · M0 UNQUALIFIED.** [Defect #22](https://github.com/admbahm/DryDock/issues/22)
+blocks [Q02 #11](https://github.com/admbahm/DryDock/issues/11) and
+[tracker #9](https://github.com/admbahm/DryDock/issues/9). The owner accepted
+[Antigravity's review and the two macOS outcomes](evidence/i2-macos-q02-disposition.md)
+on 19 December 2026. The tested candidate was `db741204176f5ef0f8bdec17152531152bf897b5`.
+001 remains INCONCLUSIVE. 002 failed schedule 1 when a previously opened
+unleased store committed a protected write during ownership. F-01 is a BLOCKER.
+F-02 is MAJOR and its additional paths need verification. Schedules 2–5 and
+Linux Q02 have not run. Q03 remains separate.
 
-The local closeout on `feat/i2-persistent-control-plane` adds only documentation
-and evidence to the tested candidate. Match the closeout commit against
-[tracker #9](https://github.com/admbahm/DryDock/issues/9). Leave the four
-pre-existing untracked investigation files listed below untouched.
+## Next decision
 
-## Next proposed unit — Q02
+Review the [Junie assignment](i2-remediation-004-assignment.md) against
+[Alternative 3](decisions.md#i2-remediation-004). The approved direction requires
+explicit ownership for initialization and protected writes through transaction
+resolution. Implementation and regression execution await separate approval.
+Do not resume [Q02](q02-assignment.md) until independent review and owner
+authorization. Stop on the first required FAIL or INCONCLUSIVE, clean up and
+return to the owner before any correction or retry.
 
-Review the [draft assignment](q02-assignment.md) for
-[#11](https://github.com/admbahm/DryDock/issues/11). The owner must approve
-the cooperative ownership boundary, execution scope and any host access.
-No Q02 work has run. Stop on a required FAIL or INCONCLUSIVE, clean up,
-preserve evidence and return to the owner before any retry. Q03 is separate.
+The local administrative checkpoint on `feat/i2-persistent-control-plane`
+adds evidence and documentation only. Confirm its SHA with #11. Preserve the
+four unrelated untracked investigation files listed below. The owner’s
+[Q01 acceptance](evidence/i2-linux-q01-001-disposition.md) for lease identity
+on `e1aa2fe` stands. #10 and #20 remain closed. The earlier macOS failure
+on `2228ca7` and the one-time Linux Q01 rerun exception remain historical.
 
 ## Linux control-plane environment
 

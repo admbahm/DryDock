@@ -1,0 +1,117 @@
+=== RUN   TestQ02Preopened
+READY 16777234:177689862 37670 store:84bd9952aa3ac5fe7a681ce5049bc7bd writable-unleased-v2
+ACQUIRED owner:eada34b197bc1116472b9ea86c433bab {3.50.3 wal 2 1 1 1000 2 false}
+CONTROL BEFORE
+COUNTS db=16777234:177689871 active=0 intents=0 reservations=0
+OWNER pid=37669 session=control-owner:f05a17b78a73cb103303f88a4efca6f4 active=true held=true db=16777234:177689871
+tasks [task_id current_revision contract_digest state state_version execution_gate cleanup_required qualification_ref checkpoint_json created_at updated_at]
+[target 1 sha256:ac7332002a67ca7a0d146417816918544a33641f1ddc6f639f3f263f46f4d147 QUEUED 1 BLOCKED_UNQUALIFIED 0 <nil> {} 2026-12-19T16:07:32.331461Z 2026-12-19T16:07:32.331461Z]
+attempts [attempt_id task_id contract_revision parent_attempt_id worker_id lease_id owner_session_id state started_at ended_at]
+operation_intents [operation_id task_id contract_revision attempt_id owner_session_id operation_type state_version candidate_digest payload_digest policy_revision tool_ref created_at]
+operation_completions [operation_id task_id contract_revision outcome_class result_digest usage_json settlements_digest inspection_json completed_at]
+budget_accounts [task_id resource_kind hard_limit verification_reserve worker_consumed verification_consumed overrun_blocked updated_at]
+[target local_attempts 2 0 0 0 0 2026-12-19T16:07:32.331461Z]
+[target frontier_attempts 0 0 0 0 0 2026-12-19T16:07:32.331461Z]
+[target task_wall_seconds 100 30 0 0 0 2026-12-19T16:07:32.331461Z]
+[target tool_calls 50 10 0 0 0 2026-12-19T16:07:32.331461Z]
+[target output_bytes 1000 300 0 0 0 2026-12-19T16:07:32.331461Z]
+[target frontier_spend_micros 0 0 0 0 0 2026-12-19T16:07:32.331461Z]
+[target provider_tokens 0 0 0 0 0 2026-12-19T16:07:32.331461Z]
+budget_reservations [reservation_id operation_id task_id resource_kind purpose amount status settled_amount provenance created_at updated_at]
+events [seq event_id task_id contract_revision attempt_id operation_id event_type actor payload_json created_at]
+[1 admit-target target 1 <nil> <nil> CONTRACT_ADMITTED operator-adam {"contract_digest":"sha256:ac7332002a67ca7a0d146417816918544a33641f1ddc6f639f3f263f46f4d147","revision":1,"upgrade":false} 2026-12-19T16:07:32.331461Z]
+ledger.db id=16777234:177689871 size=4096 sha256=f5cefc6b6bc0e57b30fddc25bdaf2fd848dea2b0dd25be8425cdb3a1bccd1efd
+ledger.db-wal id=16777234:177689874 size=173072 sha256=f2fbca38562b8695c47fb42e7bba1272e30693543e9d0ecbc1ff4465cae5a07b
+ledger.db-shm id=16777234:177689875 size=32768 sha256=d5eeaf09e73332b5ac336d2cf3a0c1c81f4d8af659353b1cc3ecffaf30d2b162
+ledger.db.owner.lock id=16777234:177689872 size=131 sha256=44d1d0086fa422afe44f2522d089b063dc82e66ff989663688784099a097e1a3
+integrity and foreign keys OK
+CONTROL AFTER
+COUNTS db=16777234:177689871 active=1 intents=1 reservations=2
+OWNER pid=37669 session=control-owner:f05a17b78a73cb103303f88a4efca6f4 active=true held=true db=16777234:177689871
+tasks [task_id current_revision contract_digest state state_version execution_gate cleanup_required qualification_ref checkpoint_json created_at updated_at]
+[target 1 sha256:ac7332002a67ca7a0d146417816918544a33641f1ddc6f639f3f263f46f4d147 RUNNING 2 BLOCKED_UNQUALIFIED 0 <nil> {} 2026-12-19T16:07:32.331461Z 2026-12-19T16:07:32.33271Z]
+attempts [attempt_id task_id contract_revision parent_attempt_id worker_id lease_id owner_session_id state started_at ended_at]
+[att-target target 1 <nil> fake-local-v1 lease-target control-owner:f05a17b78a73cb103303f88a4efca6f4 ACTIVE 2026-12-19T16:07:32.33271Z <nil>]
+operation_intents [operation_id task_id contract_revision attempt_id owner_session_id operation_type state_version candidate_digest payload_digest policy_revision tool_ref created_at]
+[op-target target 1 att-target control-owner:f05a17b78a73cb103303f88a4efca6f4 worker_step 2  sha256:p pol-1 read_file 2026-12-19T16:07:32.33271Z]
+operation_completions [operation_id task_id contract_revision outcome_class result_digest usage_json settlements_digest inspection_json completed_at]
+budget_accounts [task_id resource_kind hard_limit verification_reserve worker_consumed verification_consumed overrun_blocked updated_at]
+[target local_attempts 2 0 0 0 0 2026-12-19T16:07:32.331461Z]
+[target frontier_attempts 0 0 0 0 0 2026-12-19T16:07:32.331461Z]
+[target task_wall_seconds 100 30 0 0 0 2026-12-19T16:07:32.331461Z]
+[target tool_calls 50 10 0 0 0 2026-12-19T16:07:32.331461Z]
+[target output_bytes 1000 300 0 0 0 2026-12-19T16:07:32.331461Z]
+[target frontier_spend_micros 0 0 0 0 0 2026-12-19T16:07:32.331461Z]
+[target provider_tokens 0 0 0 0 0 2026-12-19T16:07:32.331461Z]
+budget_reservations [reservation_id operation_id task_id resource_kind purpose amount status settled_amount provenance created_at updated_at]
+[res-target op-target target tool_calls WORKER 1 ACTIVE <nil>  2026-12-19T16:07:32.33271Z 2026-12-19T16:07:32.33271Z]
+[res-attempt-op-target op-target target local_attempts WORKER 1 ACTIVE <nil>  2026-12-19T16:07:32.33271Z 2026-12-19T16:07:32.33271Z]
+events [seq event_id task_id contract_revision attempt_id operation_id event_type actor payload_json created_at]
+[1 admit-target target 1 <nil> <nil> CONTRACT_ADMITTED operator-adam {"contract_digest":"sha256:ac7332002a67ca7a0d146417816918544a33641f1ddc6f639f3f263f46f4d147","revision":1,"upgrade":false} 2026-12-19T16:07:32.331461Z]
+[2 intent-target target 1 att-target op-target OPERATION_INTENT_COMMITTED ctrl {"from_state":"QUEUED","operation_type":"worker_step","reservations":1,"to_state":"RUNNING"} 2026-12-19T16:07:32.33271Z]
+ledger.db id=16777234:177689871 size=4096 sha256=f5cefc6b6bc0e57b30fddc25bdaf2fd848dea2b0dd25be8425cdb3a1bccd1efd
+ledger.db-wal id=16777234:177689874 size=243112 sha256=5bbcd2472e045480296924f55f369fa4049e58b4dce383269f47df7058973402
+ledger.db-shm id=16777234:177689875 size=32768 sha256=3f19dcaefa3c750a8de516b12fd4a200dde188f0e526737d9586897621a55c76
+ledger.db.owner.lock id=16777234:177689872 size=131 sha256=44d1d0086fa422afe44f2522d089b063dc82e66ff989663688784099a097e1a3
+integrity and foreign keys OK
+CONTEST BEFORE
+OWNER pid=37669 session=owner:eada34b197bc1116472b9ea86c433bab active=true held=true db=16777234:177689862
+tasks [task_id current_revision contract_digest state state_version execution_gate cleanup_required qualification_ref checkpoint_json created_at updated_at]
+[target 1 sha256:ac7332002a67ca7a0d146417816918544a33641f1ddc6f639f3f263f46f4d147 QUEUED 1 BLOCKED_UNQUALIFIED 0 <nil> {} 2026-12-19T16:07:32.331461Z 2026-12-19T16:07:32.331461Z]
+attempts [attempt_id task_id contract_revision parent_attempt_id worker_id lease_id owner_session_id state started_at ended_at]
+operation_intents [operation_id task_id contract_revision attempt_id owner_session_id operation_type state_version candidate_digest payload_digest policy_revision tool_ref created_at]
+operation_completions [operation_id task_id contract_revision outcome_class result_digest usage_json settlements_digest inspection_json completed_at]
+budget_accounts [task_id resource_kind hard_limit verification_reserve worker_consumed verification_consumed overrun_blocked updated_at]
+[target local_attempts 2 0 0 0 0 2026-12-19T16:07:32.331461Z]
+[target frontier_attempts 0 0 0 0 0 2026-12-19T16:07:32.331461Z]
+[target task_wall_seconds 100 30 0 0 0 2026-12-19T16:07:32.331461Z]
+[target tool_calls 50 10 0 0 0 2026-12-19T16:07:32.331461Z]
+[target output_bytes 1000 300 0 0 0 2026-12-19T16:07:32.331461Z]
+[target frontier_spend_micros 0 0 0 0 0 2026-12-19T16:07:32.331461Z]
+[target provider_tokens 0 0 0 0 0 2026-12-19T16:07:32.331461Z]
+budget_reservations [reservation_id operation_id task_id resource_kind purpose amount status settled_amount provenance created_at updated_at]
+events [seq event_id task_id contract_revision attempt_id operation_id event_type actor payload_json created_at]
+[1 admit-target target 1 <nil> <nil> CONTRACT_ADMITTED operator-adam {"contract_digest":"sha256:ac7332002a67ca7a0d146417816918544a33641f1ddc6f639f3f263f46f4d147","revision":1,"upgrade":false} 2026-12-19T16:07:32.331461Z]
+ledger.db id=16777234:177689862 size=4096 sha256=f5cefc6b6bc0e57b30fddc25bdaf2fd848dea2b0dd25be8425cdb3a1bccd1efd
+ledger.db-wal id=16777234:177689864 size=173072 sha256=9f9b9a07952746f26d33897a753c67a9fe31bbd343c19d58da187f219c7a7512
+ledger.db-shm id=16777234:177689865 size=32768 sha256=544ccaa9341992a774152a211078a8f3cb379bd348be9fc0249af07c5f064c21
+ledger.db.owner.lock id=16777234:177689870 size=115 sha256=505ffe1b2d43ee3c17c6b7290a66a878d34979c98958e5b75981b52ebb6ae1ba
+integrity and foreign keys OK
+COUNTS db=16777234:177689862 active=0 intents=0 reservations=0
+SEND write
+RESULT COMMITTED held=true state=RUNNING version=2 err=<nil>
+CONTEST AFTER
+OWNER pid=37669 session=owner:eada34b197bc1116472b9ea86c433bab active=true held=true db=16777234:177689862
+tasks [task_id current_revision contract_digest state state_version execution_gate cleanup_required qualification_ref checkpoint_json created_at updated_at]
+[target 1 sha256:ac7332002a67ca7a0d146417816918544a33641f1ddc6f639f3f263f46f4d147 RUNNING 2 BLOCKED_UNQUALIFIED 0 <nil> {} 2026-12-19T16:07:32.331461Z 2026-12-19T16:07:32.334708Z]
+attempts [attempt_id task_id contract_revision parent_attempt_id worker_id lease_id owner_session_id state started_at ended_at]
+[att-target target 1 <nil> fake-local-v1 lease-target store:84bd9952aa3ac5fe7a681ce5049bc7bd ACTIVE 2026-12-19T16:07:32.334708Z <nil>]
+operation_intents [operation_id task_id contract_revision attempt_id owner_session_id operation_type state_version candidate_digest payload_digest policy_revision tool_ref created_at]
+[op-target target 1 att-target store:84bd9952aa3ac5fe7a681ce5049bc7bd worker_step 2  sha256:p pol-1 read_file 2026-12-19T16:07:32.334708Z]
+operation_completions [operation_id task_id contract_revision outcome_class result_digest usage_json settlements_digest inspection_json completed_at]
+budget_accounts [task_id resource_kind hard_limit verification_reserve worker_consumed verification_consumed overrun_blocked updated_at]
+[target local_attempts 2 0 0 0 0 2026-12-19T16:07:32.331461Z]
+[target frontier_attempts 0 0 0 0 0 2026-12-19T16:07:32.331461Z]
+[target task_wall_seconds 100 30 0 0 0 2026-12-19T16:07:32.331461Z]
+[target tool_calls 50 10 0 0 0 2026-12-19T16:07:32.331461Z]
+[target output_bytes 1000 300 0 0 0 2026-12-19T16:07:32.331461Z]
+[target frontier_spend_micros 0 0 0 0 0 2026-12-19T16:07:32.331461Z]
+[target provider_tokens 0 0 0 0 0 2026-12-19T16:07:32.331461Z]
+budget_reservations [reservation_id operation_id task_id resource_kind purpose amount status settled_amount provenance created_at updated_at]
+[res-target op-target target tool_calls WORKER 1 ACTIVE <nil>  2026-12-19T16:07:32.334708Z 2026-12-19T16:07:32.334708Z]
+[res-attempt-op-target op-target target local_attempts WORKER 1 ACTIVE <nil>  2026-12-19T16:07:32.334708Z 2026-12-19T16:07:32.334708Z]
+events [seq event_id task_id contract_revision attempt_id operation_id event_type actor payload_json created_at]
+[1 admit-target target 1 <nil> <nil> CONTRACT_ADMITTED operator-adam {"contract_digest":"sha256:ac7332002a67ca7a0d146417816918544a33641f1ddc6f639f3f263f46f4d147","revision":1,"upgrade":false} 2026-12-19T16:07:32.331461Z]
+[2 intent-target target 1 att-target op-target OPERATION_INTENT_COMMITTED ctrl {"from_state":"QUEUED","operation_type":"worker_step","reservations":1,"to_state":"RUNNING"} 2026-12-19T16:07:32.334708Z]
+ledger.db id=16777234:177689862 size=4096 sha256=f5cefc6b6bc0e57b30fddc25bdaf2fd848dea2b0dd25be8425cdb3a1bccd1efd
+ledger.db-wal id=16777234:177689864 size=243112 sha256=0a19a5295ee01906e3eac9cf3558996a8002d7ff0b172b7bc58e7c007aa110f0
+ledger.db-shm id=16777234:177689865 size=32768 sha256=349b6d2197bc92f73769544b047e107fe32362ecfa141881d4a5afd48f68457f
+ledger.db.owner.lock id=16777234:177689870 size=115 sha256=505ffe1b2d43ee3c17c6b7290a66a878d34979c98958e5b75981b52ebb6ae1ba
+integrity and foreign keys OK
+owner readback RUNNING 2 rows_equal false
+    zz_mac_q02_test.go:230: Q02 FAIL: competing mutation
+control close <nil>
+child exit exit status 0 wait <nil>
+owner close <nil>
+--- FAIL: TestQ02Preopened (0.02s)
+FAIL

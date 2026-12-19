@@ -1,0 +1,236 @@
+package storage
+
+import (
+	"bufio"
+	"context"
+	"crypto/sha256"
+	"errors"
+	"fmt"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"strings"
+	"testing"
+	"time"
+)
+
+func q02must(t *testing.T, err error) {
+	t.Helper()
+	if err != nil {
+		t.Fatal(err)
+	}
+}
+func q02id(t *testing.T, p string) string {
+	f, e := os.Stat(p)
+	q02must(t, e)
+	d, i, ok := fileDevIno(f)
+	if !ok {
+		t.Fatal("stat")
+	}
+	return fmt.Sprintf("%d:%d", d, i)
+}
+func q02write(s *Store, id string) (TaskRecord, error) {
+	return s.CommitIntent(context.Background(), IntentRequest{
+		TaskID: id, ContractRevision: 1, ExpectedState: TaskStateQueued, ExpectedStateVersion: 1,
+		NextState: TaskStateRunning, OperationID: "op-" + id, OperationType: "worker_step",
+		PayloadDigest: "sha256:p", PolicyRevision: "pol-1", ToolRef: "read_file",
+		StartAttempt: &StartAttemptSpec{AttemptID: "att-" + id, WorkerID: "fake-local-v1", LeaseID: "lease-" + id},
+		Reservations: []ReservationRequest{{ReservationID: "res-" + id, ResourceKind: ResourceToolCalls, Purpose: PurposeWorker, Amount: 1}},
+		EventID:      "intent-" + id, Actor: "ctrl", Now: time.Now()})
+}
+func TestQ02PreopenedChild(t *testing.T) {
+	p := os.Getenv("Q02_LEDGER")
+	if p == "" {
+		t.Fatal("missing fixture")
+	}
+	s, e := Open(t.Context(), p)
+	q02must(t, e)
+	if s.IsReadOnly() || s.Lease() != nil || s.Info().SchemaVersion != 2 {
+		t.Fatal("precondition")
+	}
+	fmt.Println("READY", q02id(t, p), os.Getpid(), s.ownerSessionID(), "writable-unleased-v2")
+	in := bufio.NewScanner(os.Stdin)
+	if !in.Scan() || in.Text() != "write" {
+		t.Fatal("no barrier")
+	}
+	held, e := probeOwnershipHeld(p)
+	q02must(t, e)
+	if !held {
+		t.Fatal("no owner")
+	}
+	r, err := q02write(s, "target")
+	kind := "OTHER"
+	if err == nil {
+		kind = "COMMITTED"
+	} else if errors.Is(err, ErrOwnershipRequired) {
+		kind = "DENIED"
+	}
+	fmt.Printf("RESULT %s held=%v state=%v version=%d err=%v\n", kind, held, r.State, r.StateVersion, err)
+	if !in.Scan() || in.Text() != "close" {
+		t.Fatal("lost parent")
+	}
+	q02must(t, s.Close())
+}
+func q02snap(t *testing.T, s *Store, p string) string {
+	t.Helper()
+	held, e := probeOwnershipHeld(p)
+	q02must(t, e)
+	if !held || !s.Lease().Active(p) {
+		t.Fatal("lost ownership")
+	}
+	fmt.Printf("OWNER pid=%d session=%s active=true held=true db=%s\n", os.Getpid(), s.Lease().SessionID(), q02id(t, p))
+	var b strings.Builder
+	for _, table := range []string{"tasks", "attempts", "operation_intents", "operation_completions", "budget_accounts", "budget_reservations", "events"} {
+		rows, e := s.db.Query("SELECT * FROM " + table + " ORDER BY rowid")
+		q02must(t, e)
+		cols, e := rows.Columns()
+		q02must(t, e)
+		fmt.Fprintln(&b, table, cols)
+		for rows.Next() {
+			values := make([]any, len(cols))
+			ptrs := make([]any, len(cols))
+			for i := range values {
+				ptrs[i] = &values[i]
+			}
+			q02must(t, rows.Scan(ptrs...))
+			fmt.Fprintln(&b, values)
+		}
+		q02must(t, rows.Err())
+		q02must(t, rows.Close())
+	}
+	fmt.Print(b.String())
+	for _, suffix := range []string{"", "-wal", "-shm", ".owner.lock"} {
+		raw, e := os.ReadFile(p + suffix)
+		if os.IsNotExist(e) {
+			fmt.Println("absent", suffix)
+			continue
+		}
+		q02must(t, e)
+		fmt.Printf("ledger.db%s id=%s size=%d sha256=%x\n", suffix, q02id(t, p+suffix), len(raw), sha256.Sum256(raw))
+	}
+	q02must(t, s.CheckIntegrity(t.Context()))
+	fmt.Println("integrity and foreign keys OK")
+	return b.String()
+}
+func TestQ02Preopened(t *testing.T) {
+	ctx, cancel := context.WithTimeout(t.Context(), 30*time.Second)
+	defer cancel()
+	dir := t.TempDir()
+	p := filepath.Join(dir, "ledger.db")
+	exe, e := os.Executable()
+	q02must(t, e)
+	if !filepath.IsAbs(exe) {
+		t.Fatal("executable")
+	}
+	cmd := exec.CommandContext(ctx, exe, "-test.run=^TestQ02PreopenedChild$", "-test.timeout=25s")
+	cmd.Dir = dir
+	cmd.Env = append(os.Environ(), "Q02_LEDGER="+p)
+	cmd.Stderr = os.Stderr
+	out, e := cmd.StdoutPipe()
+	q02must(t, e)
+	in, e := cmd.StdinPipe()
+	q02must(t, e)
+	q02must(t, cmd.Start())
+	var s *Store
+	defer func() {
+		_, _ = fmt.Fprintln(in, "close")
+		_ = in.Close()
+		err := cmd.Wait()
+		fmt.Println("child exit", cmd.ProcessState, "wait", err)
+		if err != nil {
+			t.Error(err)
+		}
+		if s != nil {
+			err = s.Close()
+			fmt.Println("owner close", err)
+			if err != nil {
+				t.Error(err)
+			}
+		}
+	}()
+	scan := bufio.NewScanner(out)
+	read := func() string {
+		if !scan.Scan() {
+			t.Fatal("missing acknowledgment", scan.Err())
+		}
+		fmt.Println(scan.Text())
+		return scan.Text()
+	}
+	ready := strings.Fields(read())
+	if len(ready) != 5 || ready[0] != "READY" || ready[1] != q02id(t, p) || ready[4] != "writable-unleased-v2" {
+		t.Fatal("missing precondition")
+	}
+	s, e = OpenOwned(ctx, p, "owner")
+	q02must(t, e)
+	if s.IsReadOnly() || !s.Lease().Active(p) || q02id(t, p) != ready[1] {
+		t.Fatal("invalid owner")
+	}
+	fmt.Println("ACQUIRED", s.Lease().SessionID(), s.Info())
+	controlPath := filepath.Join(dir, "control.db")
+	control, err := OpenOwned(ctx, controlPath, "control-owner")
+	q02must(t, err)
+	defer func() {
+		err := control.Close()
+		fmt.Println("control close", err)
+		if err != nil {
+			t.Error(err)
+		}
+	}()
+	if q02id(t, controlPath) == ready[1] || control.IsReadOnly() || !control.Lease().Active(controlPath) || control.Info() != s.Info() {
+		t.Fatal("invalid matched ledger")
+	}
+	parsed := makeParsedContract(t, "target", 1, nil)
+	admitted := time.Now()
+	for _, store := range []*Store{control, s} {
+		a, err := store.AdmitContract(ctx, parsed, "admit-target", admitted)
+		q02must(t, err)
+		if a.Idempotent || a.Task.State != TaskStateQueued || a.Task.StateVersion != 1 {
+			t.Fatal("admission")
+		}
+	}
+	counts := func(store *Store, active, intents, res int) {
+		var x, y, z int
+		q02must(t, store.db.QueryRowContext(ctx, "SELECT (SELECT count(*) FROM attempts WHERE state='ACTIVE'), (SELECT count(*) FROM operation_intents), (SELECT count(*) FROM budget_reservations)").Scan(&x, &y, &z))
+		fmt.Printf("COUNTS db=%s active=%d intents=%d reservations=%d\n", q02id(t, store.DBPath()), x, y, z)
+		if x != active || y != intents || z != res {
+			t.Fatal("fixture mismatch")
+		}
+	}
+	fmt.Println("CONTROL BEFORE")
+	counts(control, 0, 0, 0)
+	q02snap(t, control, controlPath)
+	r, err := q02write(control, "target")
+	q02must(t, err)
+	confirmed, err := control.GetTask(ctx, "target")
+	q02must(t, err)
+	if r.State != TaskStateRunning || r.StateVersion != 2 || confirmed.State != TaskStateRunning || confirmed.StateVersion != 2 {
+		t.Fatal("positive control")
+	}
+	fmt.Println("CONTROL AFTER")
+	counts(control, 1, 1, 2)
+	q02snap(t, control, controlPath)
+	fmt.Println("CONTEST BEFORE")
+	before := q02snap(t, s, p)
+	prior, err := s.GetTask(ctx, "target")
+	q02must(t, err)
+	if prior.State != TaskStateQueued || prior.StateVersion != 1 || q02id(t, p) != ready[1] {
+		t.Fatal("target precondition")
+	}
+	counts(s, 0, 0, 0)
+	fmt.Println("SEND write")
+	_, e = fmt.Fprintln(in, "write")
+	q02must(t, e)
+	result := read()
+	fmt.Println("CONTEST AFTER")
+	after := q02snap(t, s, p)
+	task, e := s.GetTask(ctx, "target")
+	q02must(t, e)
+	fmt.Println("owner readback", task.State, task.StateVersion, "rows_equal", before == after)
+	if strings.HasPrefix(result, "RESULT COMMITTED ") || before != after {
+		t.Fatal("Q02 FAIL: competing mutation")
+	}
+	if !strings.HasPrefix(result, "RESULT DENIED ") {
+		t.Fatal("INCONCLUSIVE: unexpected result")
+	}
+	fmt.Println("Q02 schedule 1 PASS")
+}

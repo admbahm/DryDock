@@ -76,5 +76,12 @@ covers #20 on macOS. The [Linux Q01 disposition](evidence/i2-linux-q01-001-dispo
 records accepted same-inode exclusion across temporary roots and aliases plus
 successor acquisition after close and process death on `e1aa2fe`. These checks
 do not establish stale-handle fencing or recovery of live work.
-Q02/Q03, complete B1–B9 coverage, full Linux Q07
-and owner acceptance are outstanding.
+
+For B3 and the DD-E01/05 ledger boundary, [Q02 macOS 002](evidence/i2-macos-q02-disposition.md)
+failed schedule 1 on `db74120`. The owner read back a competing intent,
+attempt and reservations. F-01 blocks acceptance. F-02 requires wider proof.
+[Alternative 3](decisions.md#i2-remediation-004) requires owned initialization
+and exclusive authority through transaction resolution and transfer. Require
+owner controls, unchanged state on denial and preserved DD-E09/10 assertions.
+Q02 remains suspended. B6 live recovery, B8 remaining checks, Q03, complete
+B1–B9 coverage, full Linux Q07 and owner acceptance remain outstanding.

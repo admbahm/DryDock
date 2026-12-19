@@ -47,6 +47,8 @@ never silently sanitize or regenerate the historical manifest.
 | [i2-remediation-003](i2-remediation-003/README.md) | Q01 baseline failure, ownership change and local replay. |
 | [i2-independent-verification-003](i2-independent-verification-003/README.md) | Independent macOS verification, original observations and checkpoint comparison. Linux was outstanding at that checkpoint. |
 | [i2-linux-q01-001](i2-linux-q01-001/README.md) | Attempt 1 INCONCLUSIVE, attempt 2 PASS on Linux ext4. See the separate [independent review summary and owner disposition](i2-linux-q01-001-disposition.md) for F-01 through F-05. |
+| [i2-macos-q02-001](i2-macos-q02-001/README.md) | INCONCLUSIVE. The control occupied the active-attempt slot. |
+| [i2-macos-q02-002](i2-macos-q02-002/README.md) | FAIL on schedule 1. See the [independent review summary and owner disposition](i2-macos-q02-disposition.md) for both outcomes and digests. |
 
 Closed I2 and investigation records receive the same preservation discipline as
 M0 specimens. Keep their manifests and findings unchanged. A new candidate with
