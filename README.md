@@ -29,8 +29,9 @@ candidate implements isolated Go contract, SQLite ledger and controller APIs wit
 synthetic regression tests. Antigravity verified five fixes on tested paths in 001.
 Verification 002 classified eight historical failures as incompatible
 attempt-free fixtures. The adjusted tests passed. [Verification 003](docs/evidence/i2-independent-verification-003/README.md)
-confirmed the ownership correction on macOS. Linux and further qualification
-remain open. See the [current handoff](docs/HANDOFF.md).
+confirmed the ownership correction on macOS. The owner accepted
+[Linux Q01](docs/evidence/i2-linux-q01-001-disposition.md) on `e1aa2fe`.
+Q02 awaits authorization and full Linux Q07 remains open. See the [current handoff](docs/HANDOFF.md).
 
 The CLI still reports prerequisites only. There is no task dispatch, engineering
 worker, independent check executor, provider integration, TUI or human acceptance

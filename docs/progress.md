@@ -336,3 +336,17 @@ inconclusive. Keep #10 and #20 open. The administrative checkpoint preserved
 the reviewed source and evidence without rerunning suites, executing Q02 or
 contacting Foundry. See [HANDOFF](HANDOFF.md) for the proposed next unit.
 I2 remains unaccepted and M0 unqualified.
+
+## 2026-12-19 — Linux Q01 accepted
+
+The owner accepted [Linux Q01 001](evidence/i2-linux-q01-001/README.md) on
+`e1aa2fe` following Antigravity's independent evidence review. This resolves
+#10 and #20 within scope and supersedes the earlier hold on those issues.
+Attempt 1 remains INCONCLUSIVE. Attempt 2 passed the 10 contests, 16 permanent
+cases, both 003 probes and a supplemental observation on Linux ext4.
+The [disposition](evidence/i2-linux-q01-001-disposition.md) records the one-time
+rerun exception, observation limits and post-run binary checks. Manifest SHA-256
+`cc8a8b8cc65197e99fedb42569a587268b8a517ae903691f202f506c71c8adf1`.
+
+[Q02](q02-assignment.md) awaits owner authorization. Q07 remains outstanding.
+I2 remains UNACCEPTED and M0 remains UNQUALIFIED.

@@ -1,0 +1,8 @@
+e1aa2febc797aef74fac76afb4206423d926e2d7
+ AGENTS.md | 52 ++++++++++++++++++++++++++++++++++++++++++++++++----
+ 1 file changed, 48 insertions(+), 4 deletions(-)
+i2-independent-verification-003/checkpoint.sha256 ['AGENTS.md']
+i2-remediation-003/candidate.sha256 ['AGENTS.md', 'README.md', 'docs/HANDOFF.md', 'docs/decisions.md', 'docs/development.md', 'docs/evidence/README.md', 'docs/progress.md', 'docs/requirement-traceability.md', 'docs/roadmap.md']
+e1aa2febc797aef74fac76afb4206423d926e2d7
+f6873291465dbdcb04ff9cf59aa9c48def1cdaff
+2228ca70c26f9e9cf4a7ed44f2d417c6bdd1fd53

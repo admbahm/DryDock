@@ -1,0 +1,74 @@
+package storage
+
+import (
+	"context"
+	"fmt"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+	"time"
+)
+
+func TestLinuxQ01Observation(t *testing.T) {
+	ctx := context.Background()
+	path := filepath.Join(t.TempDir(), "test.db")
+	s, err := OpenOwned(ctx, path, "linux")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() {
+		if err := s.Close(); err != nil {
+			t.Fatal(err)
+		}
+	}()
+	for _, name := range []string{path, path + ".owner.lock"} {
+		fi, err := os.Lstat(name)
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Log(filepath.Base(name), fi.Mode())
+		if !fi.Mode().IsRegular() || fi.Mode().Perm()&0077 != 0 {
+			t.Fatal("unexpected permissions")
+		}
+	}
+	if _, err := s.AdmitContract(ctx, makeParsedContract(t, "linux", 1, nil), "admit", time.Now()); err != nil {
+		t.Fatal(err)
+	}
+	check := func() {
+		info, err := os.ReadFile(fmt.Sprintf("/proc/self/fdinfo/%d", s.Lease().lockFile.Fd()))
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, line := range strings.Split(string(info), "\n") {
+			fields := strings.Fields(line)
+			if len(fields) == 9 && fields[2] == "OFDLCK" && fields[4] == "WRITE" && fields[7] == "0" && fields[8] == "0" {
+				t.Log(line)
+				return
+			}
+		}
+		t.Fatalf("missing expected OFD record %s", info)
+	}
+	check()
+	wal := func() int64 {
+		fi, err := os.Stat(path + "-wal")
+		if err != nil {
+			t.Fatal(err)
+		}
+		return fi.Size()
+	}
+	before := wal()
+	var busy, frames, copied int
+	if err := s.db.QueryRowContext(ctx, "PRAGMA wal_checkpoint(TRUNCATE)").Scan(&busy, &frames, &copied); err != nil {
+		t.Fatal(err)
+	}
+	after := wal()
+	t.Log("WAL bytes before/after", before, after, "checkpoint", busy, frames, copied)
+	if before <= 0 || after != 0 || busy != 0 {
+		t.Fatal("checkpoint")
+	}
+	check()
+	if err := s.CheckIntegrity(ctx); err != nil {
+		t.Fatal(err)
+	}
+}

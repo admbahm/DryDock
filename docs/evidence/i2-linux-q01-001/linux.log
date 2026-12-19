@@ -1,0 +1,181 @@
+Sat Dec 19 15:47:51 UTC 2026
+Linux 6.8.0-149-generic x86_64
+PRETTY_NAME="Ubuntu 24.04.5 LTS"
+4
+MemTotal:        3937436 kB
+ Size Avail
+  48G   38G
+ext4   rw,relatime
+Python 3.12.3
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+plan.md: OK
+q01.test: OK
+evidence/run.py: OK
+COMMAND /tmp/drydock-q01.xm6FheL6/q01.test -test.list ^(TestOwnershipIdentity|TestQ01Process|Test003Independent.*|TestLinuxQ01Observation)$
+TestOwnershipIdentity
+Test003IndependentSQLiteCompatAndDescriptorLifetime
+Test003IndependentFailClosedTargetsAndInodeReplacement
+TestLinuxQ01Observation
+TestQ01Process
+EXIT 0
+COMMAND python3 -u evidence/run.py
+START 138932 seed shared absolute
+138932 ACTIVE pid=138932 session=Q01:ed8d71ed706003968ffc0a7b0f51605e writable=true task=QUEUED version=1 events=1 integrity=ok foreign_keys=ok
+CASE shared-lease-absolute same_inode 64512 2228253 prior {'ledger.db': 'f5cefc6b6bc0e57b30fddc25bdaf2fd848dea2b0dd25be8425cdb3a1bccd1efd', 'ledger.db-wal': '1d92a06012021f885af57db387fd35ba5731f4cf62c6daf3557ccddc88c82b68'}
+138932 ACTIVE pid=138932 session=Q01:ed8d71ed706003968ffc0a7b0f51605e writable=true task=QUEUED version=1 events=1 integrity=ok foreign_keys=ok
+START 138937 alias shared absolute
+138937 DENIED ErrControllerOwned
+138937 exit 0 PASS
+138932 ACTIVE pid=138932 session=Q01:ed8d71ed706003968ffc0a7b0f51605e writable=true task=QUEUED version=1 events=1 integrity=ok foreign_keys=ok
+PASS shared-lease-absolute
+CASE shared-lease-relative same_inode 64512 2228253 prior {'ledger.db': 'f5cefc6b6bc0e57b30fddc25bdaf2fd848dea2b0dd25be8425cdb3a1bccd1efd', 'ledger.db-wal': '1d92a06012021f885af57db387fd35ba5731f4cf62c6daf3557ccddc88c82b68'}
+138932 ACTIVE pid=138932 session=Q01:ed8d71ed706003968ffc0a7b0f51605e writable=true task=QUEUED version=1 events=1 integrity=ok foreign_keys=ok
+START 138942 alias shared ledger.db
+138942 DENIED ErrControllerOwned
+138942 exit 0 PASS
+138932 ACTIVE pid=138932 session=Q01:ed8d71ed706003968ffc0a7b0f51605e writable=true task=QUEUED version=1 events=1 integrity=ok foreign_keys=ok
+PASS shared-lease-relative
+CASE shared-lease-symlink same_inode 64512 2228253 prior {'ledger.db': 'f5cefc6b6bc0e57b30fddc25bdaf2fd848dea2b0dd25be8425cdb3a1bccd1efd', 'ledger.db-wal': '1d92a06012021f885af57db387fd35ba5731f4cf62c6daf3557ccddc88c82b68'}
+138932 ACTIVE pid=138932 session=Q01:ed8d71ed706003968ffc0a7b0f51605e writable=true task=QUEUED version=1 events=1 integrity=ok foreign_keys=ok
+START 138947 alias shared sym
+138947 DENIED ErrControllerOwned
+138947 exit 0 PASS
+138932 ACTIVE pid=138932 session=Q01:ed8d71ed706003968ffc0a7b0f51605e writable=true task=QUEUED version=1 events=1 integrity=ok foreign_keys=ok
+PASS shared-lease-symlink
+CASE shared-lease-hardlink same_inode 64512 2228253 prior {'ledger.db': 'f5cefc6b6bc0e57b30fddc25bdaf2fd848dea2b0dd25be8425cdb3a1bccd1efd', 'ledger.db-wal': '1d92a06012021f885af57db387fd35ba5731f4cf62c6daf3557ccddc88c82b68'}
+138932 ACTIVE pid=138932 session=Q01:ed8d71ed706003968ffc0a7b0f51605e writable=true task=QUEUED version=1 events=1 integrity=ok foreign_keys=ok
+START 138952 alias shared hard
+138952 DENIED ErrControllerOwned
+138952 exit 0 PASS
+138932 ACTIVE pid=138932 session=Q01:ed8d71ed706003968ffc0a7b0f51605e writable=true task=QUEUED version=1 events=1 integrity=ok foreign_keys=ok
+PASS shared-lease-hardlink
+CASE shared-OpenOwned same_inode 64512 2228253 prior {'ledger.db': 'f5cefc6b6bc0e57b30fddc25bdaf2fd848dea2b0dd25be8425cdb3a1bccd1efd', 'ledger.db-wal': '1d92a06012021f885af57db387fd35ba5731f4cf62c6daf3557ccddc88c82b68'}
+138932 ACTIVE pid=138932 session=Q01:ed8d71ed706003968ffc0a7b0f51605e writable=true task=QUEUED version=1 events=1 integrity=ok foreign_keys=ok
+START 138957 store shared absolute
+138957 DENIED ErrControllerOwned
+138957 exit 0 PASS
+138932 ACTIVE pid=138932 session=Q01:ed8d71ed706003968ffc0a7b0f51605e writable=true task=QUEUED version=1 events=1 integrity=ok foreign_keys=ok
+PASS shared-OpenOwned
+138932 RELEASED
+138932 exit 0 PASS
+START 138962 store shared absolute
+138962 ACTIVE pid=138962 session=Q01:ac78dc92790deb028b1c3cb03fa287bc writable=true task=QUEUED version=1 events=1 integrity=ok foreign_keys=ok
+PASS clean reacquisition
+controlled SIGKILL reaped 138962
+START 138967 store shared absolute
+138967 ACTIVE pid=138967 session=Q01:42366c16ecb4102ba2a47b7d56e5a0ec writable=true task=QUEUED version=1 events=1 integrity=ok foreign_keys=ok
+PASS post-termination reacquisition
+CASE post-kill-shared-OpenOwned same_inode 64512 2228253 prior {'ledger.db': '56d7979ccd41913fb1722492b8053ef88b2e52ebc0dcf6e9c9467459dec07cda', 'ledger.db-wal': 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855'}
+138967 ACTIVE pid=138967 session=Q01:42366c16ecb4102ba2a47b7d56e5a0ec writable=true task=QUEUED version=1 events=1 integrity=ok foreign_keys=ok
+START 138972 store shared absolute
+138972 DENIED ErrControllerOwned
+138972 exit 0 PASS
+138967 ACTIVE pid=138967 session=Q01:42366c16ecb4102ba2a47b7d56e5a0ec writable=true task=QUEUED version=1 events=1 integrity=ok foreign_keys=ok
+PASS post-kill-shared-OpenOwned
+CASE distinct-absolute same_inode 64512 2228253 prior {'ledger.db': '56d7979ccd41913fb1722492b8053ef88b2e52ebc0dcf6e9c9467459dec07cda', 'ledger.db-wal': 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855'}
+138967 ACTIVE pid=138967 session=Q01:42366c16ecb4102ba2a47b7d56e5a0ec writable=true task=QUEUED version=1 events=1 integrity=ok foreign_keys=ok
+START 138977 store distinct absolute
+138977 DENIED ErrControllerOwned
+138977 exit 0 PASS
+138967 ACTIVE pid=138967 session=Q01:42366c16ecb4102ba2a47b7d56e5a0ec writable=true task=QUEUED version=1 events=1 integrity=ok foreign_keys=ok
+PASS distinct-absolute
+CASE distinct-relative same_inode 64512 2228253 prior {'ledger.db': '56d7979ccd41913fb1722492b8053ef88b2e52ebc0dcf6e9c9467459dec07cda', 'ledger.db-wal': 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855'}
+138967 ACTIVE pid=138967 session=Q01:42366c16ecb4102ba2a47b7d56e5a0ec writable=true task=QUEUED version=1 events=1 integrity=ok foreign_keys=ok
+START 138982 alias distinct ledger.db
+138982 DENIED ErrControllerOwned
+138982 exit 0 PASS
+138967 ACTIVE pid=138967 session=Q01:42366c16ecb4102ba2a47b7d56e5a0ec writable=true task=QUEUED version=1 events=1 integrity=ok foreign_keys=ok
+PASS distinct-relative
+CASE distinct-symlink same_inode 64512 2228253 prior {'ledger.db': '56d7979ccd41913fb1722492b8053ef88b2e52ebc0dcf6e9c9467459dec07cda', 'ledger.db-wal': 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855'}
+138967 ACTIVE pid=138967 session=Q01:42366c16ecb4102ba2a47b7d56e5a0ec writable=true task=QUEUED version=1 events=1 integrity=ok foreign_keys=ok
+START 138987 alias distinct sym
+138987 DENIED ErrControllerOwned
+138987 exit 0 PASS
+138967 ACTIVE pid=138967 session=Q01:42366c16ecb4102ba2a47b7d56e5a0ec writable=true task=QUEUED version=1 events=1 integrity=ok foreign_keys=ok
+PASS distinct-symlink
+CASE distinct-hardlink same_inode 64512 2228253 prior {'ledger.db': '56d7979ccd41913fb1722492b8053ef88b2e52ebc0dcf6e9c9467459dec07cda', 'ledger.db-wal': 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855'}
+138967 ACTIVE pid=138967 session=Q01:42366c16ecb4102ba2a47b7d56e5a0ec writable=true task=QUEUED version=1 events=1 integrity=ok foreign_keys=ok
+START 138992 alias distinct hard
+138992 DENIED ErrControllerOwned
+138992 exit 0 PASS
+138967 ACTIVE pid=138967 session=Q01:42366c16ecb4102ba2a47b7d56e5a0ec writable=true task=QUEUED version=1 events=1 integrity=ok foreign_keys=ok
+PASS distinct-hardlink
+PASS Q01 local
+138967 RELEASED
+138967 exit 0 PASS
+CLEANUP children [(138932, 0), (138937, 0), (138942, 0), (138947, 0), (138952, 0), (138957, 0), (138962, -9), (138967, 0), (138972, 0), (138977, 0), (138982, 0), (138987, 0), (138992, 0)]
+EXIT 0
+COMMAND /tmp/drydock-q01.xm6FheL6/q01.test -test.timeout=90s -test.v -test.failfast -test.run ^TestOwnershipIdentity$
+=== RUN   TestOwnershipIdentity
+=== RUN   TestOwnershipIdentity/close
+=== RUN   TestOwnershipIdentity/close/same/absolute
+=== RUN   TestOwnershipIdentity/close/same/relative
+=== RUN   TestOwnershipIdentity/close/same/symlink
+=== RUN   TestOwnershipIdentity/close/same/hardlink
+=== RUN   TestOwnershipIdentity/close/distinct/absolute
+=== RUN   TestOwnershipIdentity/close/distinct/relative
+=== RUN   TestOwnershipIdentity/close/distinct/symlink
+=== RUN   TestOwnershipIdentity/close/distinct/hardlink
+=== RUN   TestOwnershipIdentity/kill
+=== RUN   TestOwnershipIdentity/kill/same/absolute
+=== RUN   TestOwnershipIdentity/kill/same/relative
+=== RUN   TestOwnershipIdentity/kill/same/symlink
+=== RUN   TestOwnershipIdentity/kill/same/hardlink
+=== RUN   TestOwnershipIdentity/kill/distinct/absolute
+=== RUN   TestOwnershipIdentity/kill/distinct/relative
+=== RUN   TestOwnershipIdentity/kill/distinct/symlink
+=== RUN   TestOwnershipIdentity/kill/distinct/hardlink
+--- PASS: TestOwnershipIdentity (0.12s)
+    --- PASS: TestOwnershipIdentity/close (0.05s)
+        --- PASS: TestOwnershipIdentity/close/same/absolute (0.00s)
+        --- PASS: TestOwnershipIdentity/close/same/relative (0.00s)
+        --- PASS: TestOwnershipIdentity/close/same/symlink (0.00s)
+        --- PASS: TestOwnershipIdentity/close/same/hardlink (0.00s)
+        --- PASS: TestOwnershipIdentity/close/distinct/absolute (0.00s)
+        --- PASS: TestOwnershipIdentity/close/distinct/relative (0.00s)
+        --- PASS: TestOwnershipIdentity/close/distinct/symlink (0.00s)
+        --- PASS: TestOwnershipIdentity/close/distinct/hardlink (0.00s)
+    --- PASS: TestOwnershipIdentity/kill (0.05s)
+        --- PASS: TestOwnershipIdentity/kill/same/absolute (0.00s)
+        --- PASS: TestOwnershipIdentity/kill/same/relative (0.00s)
+        --- PASS: TestOwnershipIdentity/kill/same/symlink (0.00s)
+        --- PASS: TestOwnershipIdentity/kill/same/hardlink (0.00s)
+        --- PASS: TestOwnershipIdentity/kill/distinct/absolute (0.00s)
+        --- PASS: TestOwnershipIdentity/kill/distinct/relative (0.00s)
+        --- PASS: TestOwnershipIdentity/kill/distinct/symlink (0.00s)
+        --- PASS: TestOwnershipIdentity/kill/distinct/hardlink (0.00s)
+PASS
+EXIT 0
+COMMAND /tmp/drydock-q01.xm6FheL6/q01.test -test.timeout=90s -test.v -test.failfast -test.run ^Test003IndependentSQLiteCompatAndDescriptorLifetime$
+=== RUN   Test003IndependentSQLiteCompatAndDescriptorLifetime
+--- PASS: Test003IndependentSQLiteCompatAndDescriptorLifetime (0.04s)
+PASS
+EXIT 0
+COMMAND /tmp/drydock-q01.xm6FheL6/q01.test -test.timeout=90s -test.v -test.failfast -test.run ^Test003IndependentFailClosedTargetsAndInodeReplacement$
+=== RUN   Test003IndependentFailClosedTargetsAndInodeReplacement
+--- PASS: Test003IndependentFailClosedTargetsAndInodeReplacement (0.00s)
+PASS
+EXIT 0
+COMMAND /tmp/drydock-q01.xm6FheL6/q01.test -test.timeout=90s -test.v -test.failfast -test.run ^TestLinuxQ01Observation$
+=== RUN   TestLinuxQ01Observation
+    zz_linux_q01_test.go:30: test.db -rw-------
+    zz_linux_q01_test.go:30: test.db.owner.lock -rw-------
+    zz_linux_q01_test.go:46: lock:	1: OFDLCK ADVISORY  WRITE -1 fc:00:2228252 0 0
+    zz_linux_q01_test.go:66: WAL bytes before/after 173072 0 checkpoint 0 0 0
+    zz_linux_q01_test.go:46: lock:	1: OFDLCK ADVISORY  WRITE -1 fc:00:2228252 0 0
+--- PASS: TestLinuxQ01Observation (0.02s)
+PASS
+EXIT 0
+All requested checks ran
+No matching children. Remaining files:
+tmp
+last.log
+q01.test
+plan.md
+evidence
+evidence/run.py
+transfer.sha256
+Disposable directory removed. Exit 0

@@ -67,7 +67,10 @@ The owner authorized only those issues and associated verification in 002.
 Verification 002 recommended further qualification. Q01 then exposed #20.
 The owner authorized bounded correction and a local 003 checkpoint.
 [Verification 003](evidence/i2-independent-verification-003/README.md) supports
-the tested macOS correction. Remaining qualification is open. No acceptance, worker dispatch,
+the tested macOS correction. On 2026-12-19 the owner accepted
+[Q01 on Linux](evidence/i2-linux-q01-001-disposition.md) and the F-01 rerun
+as a one-time exception. Future attempts require separate authorization after
+a required FAIL or INCONCLUSIVE. No I2 acceptance, worker dispatch,
 campaign, provider, production, commit, push, merge or tag authority follows.
 
 The dated entries below retain earlier decision/authorization context. Their

@@ -45,7 +45,8 @@ never silently sanitize or regenerate the historical manifest.
 | [i2-review-preparation-001](i2-review-preparation-001/README.md) | Historical 001 documentation and candidate hashes reviewed by Antigravity. |
 | [i2-remediation-002](i2-remediation-002/README.md) | Antigravity findings on 001, DD-E10 trace, local results including eight unchanged suite failures, and 002 candidate hashes. Verification 002 classified the eight failures as fixture incompatibilities. |
 | [i2-remediation-003](i2-remediation-003/README.md) | Q01 baseline failure, ownership change and local replay. |
-| [i2-independent-verification-003](i2-independent-verification-003/README.md) | Independent macOS verification, original observations and checkpoint comparison. Linux remains outstanding. |
+| [i2-independent-verification-003](i2-independent-verification-003/README.md) | Independent macOS verification, original observations and checkpoint comparison. Linux was outstanding at that checkpoint. |
+| [i2-linux-q01-001](i2-linux-q01-001/README.md) | Attempt 1 INCONCLUSIVE, attempt 2 PASS on Linux ext4. See the separate [independent review summary and owner disposition](i2-linux-q01-001-disposition.md) for F-01 through F-05. |
 
 Closed I2 and investigation records receive the same preservation discipline as
 M0 specimens. Keep their manifests and findings unchanged. A new candidate with

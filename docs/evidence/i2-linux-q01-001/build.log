@@ -1,0 +1,28 @@
++ export GOOS=linux GOARCH=amd64 CGO_ENABLED=0 GOPROXY=off GOSUMDB=off GOTOOLCHAIN=local GOWORK=off GOCACHE=<work>/cache
++ GOOS=linux
++ GOARCH=amd64
++ CGO_ENABLED=0
++ GOPROXY=off
++ GOSUMDB=off
++ GOTOOLCHAIN=local
++ GOWORK=off
++ GOCACHE=<work>/cache
++ go version
+go version go1.24.5 darwin/arm64
++ go mod verify
+all modules verified
++ printf '{"Replace":{"%s/internal/storage/zz_linux_q01_test.go":"%s/extra.go.txt","%s/internal/storage/zz_q01_test.go":"%s/evidence/q01_test.go.txt","%s/internal/storage/zz_independent_003_probe_test.go":"%s/probe.go.txt"}}' <repo> <work> <repo> <work> <repo> <work>
++ go test -mod=readonly -trimpath -buildvcs=false -c -overlay=<work>/overlay.json -o <work>/q01.test ./internal/storage
++ go version -m <work>/q01.test
+<work>/q01.test: go1.24.5
+	path	drydock/internal/storage.test
+	mod	drydock	(devel)	
+	build	-buildmode=exe
+	build	-compiler=gc
+	build	-trimpath=true
+	build	CGO_ENABLED=0
+	build	GOARCH=amd64
+	build	GOOS=linux
+	build	GOAMD64=v1
++ file <work>/q01.test
+<work>/q01.test: ELF 64-bit LSB executable, x86-64, version 1 (SYSV), statically linked, BuildID[sha1]=27b1e8aba12bceb53133fd623b955b1fa0ac082d, with debug_info, not stripped

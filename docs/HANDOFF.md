@@ -1,38 +1,35 @@
-# Current handoff — I2 remediation 003 checkpoint
+# Current handoff — Q01 accepted, Q02 awaits authorization
 
-**I2 UNACCEPTED · M0 UNQUALIFIED.** Antigravity recommends **READY FOR
-REMAINING QUALIFICATION** on the [reviewed 003 source](evidence/i2-independent-verification-003/README.md).
-The local checkpoint on `feat/i2-persistent-control-plane` is the direct child of
-`2228ca70c26f9e9cf4a7ed44f2d417c6bdd1fd53` containing this record. Confirm its
-SHA against [tracker #9](https://github.com/admbahm/DryDock/issues/9) before use.
-
+**I2 UNACCEPTED · M0 UNQUALIFIED.** The owner accepted Q01 on
+`e1aa2febc797aef74fac76afb4206423d926e2d7` on 19 December 2026.
+The [review and disposition](evidence/i2-linux-q01-001-disposition.md)
+records the one-time F-01 exception and limits of the Linux evidence.
 [Q01 #10](https://github.com/admbahm/DryDock/issues/10) and
-[defect #20](https://github.com/admbahm/DryDock/issues/20) stay open. The
-original distinct-TMPDIR failure is preserved. Antigravity verified the
-correction on darwin/arm64. Linux OFD exclusion, descriptor lifetime, alias
-handling, process death and SQLite interaction still need runtime evidence.
+[defect #20](https://github.com/admbahm/DryDock/issues/20) are resolved
+within the tested ownership scope. The macOS failure on `2228ca7` stands.
+
+The local closeout on `feat/i2-persistent-control-plane` adds only documentation
+and evidence to the tested candidate. Match the closeout commit against
+[tracker #9](https://github.com/admbahm/DryDock/issues/9). Leave the four
+pre-existing untracked investigation files listed below untouched.
 
 ## Next proposed unit — Q02
 
-Follow Qualification Planning 001 and [issue #11](https://github.com/admbahm/DryDock/issues/11).
-The owner must authorize execution and disposition the pending Linux dependency.
-On disposable state, use synchronized trusted processes to check a writer opened
-before ownership, acquisition during Open, stale writes after release, live-work
-recovery fencing and diagnostic sidecar hard links. Include legitimate owner
-writes and successor recovery after process death. Record lease history,
-interleavings, ledger changes and integrity. Stop on unauthorized writes,
-premature recovery or damage. Preserve new evidence separately and return to
-the owner. Q03 preflight consistency is a separate unit. No Q02 run or host
-contact was authorized for this checkpoint.
+Review the [draft assignment](q02-assignment.md) for
+[#11](https://github.com/admbahm/DryDock/issues/11). The owner must approve
+the cooperative ownership boundary, execution scope and any host access.
+No Q02 work has run. Stop on a required FAIL or INCONCLUSIVE, clean up,
+preserve evidence and return to the owner before any retry. Q03 is separate.
 
-## Intended Linux control-plane environment
+## Linux control-plane environment
 
-The owner identified a dedicated VM on Foundry. Historical configuration was
-Proxmox VM 204, `drydock-exec`, SSH endpoint `adam@192.168.50.99`, Ubuntu
-24.04 LTS, 4 vCPU, 8 GB RAM and 100 GB storage. Availability, power state,
-identity and configuration are unverified. Before any separately authorized
-Linux checks, verify the endpoint, guest, kernel, filesystem and mount options,
-capacity, toolchain and candidate. Keep [Q07](https://github.com/admbahm/DryDock/issues/17)
+The dedicated Foundry guest identified historically as Proxmox VM 204
+(`drydock-exec`, SSH endpoint `adam@192.168.50.99`) reported Ubuntu 24.04.5,
+kernel 6.8.0-149-generic x86_64, ext4, four CPUs, 3,937,436 kB memory and a
+48 GiB root filesystem during Q01. These guest observations differ from the
+historical 8 GB / 100 GB plan. Go was absent from the noninteractive SSH PATH.
+The guest executed a static cross-build. Recheck identity, capacity, filesystem,
+toolchain and candidate before any separately authorized run. Keep [Q07](https://github.com/admbahm/DryDock/issues/17)
 separate from [I1/M0 runtime qualification](https://github.com/admbahm/DryDock/issues/3).
 No worker, provider, campaign, remediation, integration or publication authority
 follows from this record.
