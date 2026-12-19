@@ -1,0 +1,3 @@
+2026-12-19T19:13:13.770196+00:00 mechanism=posix_killpg_esrch pgid_count=42 alive_pgids=[] fixtures=[]
+scratch_removed=True
+runner_exit=0

@@ -112,6 +112,25 @@ sidecar hard-link concern; no formal qualification result), the owner selected O
 Diagnostic Sidecar Integrity**). Formal Q02 requalification, Linux confirmation, #22
 closure, I2 acceptance, and M0 qualification remain open.
 
+## I2 Remediation 005 — Diagnostic Sidecar Integrity
+
+**Approved direction & implementation disposition (2026-12-19, [#23](https://github.com/admbahm/DryDock/issues/23)).**
+Under Option B (pre-Q02 engineering disposition for Q02 Schedule 5), the owner approved a
+fail-closed policy for unsafe diagnostic sidecar conditions (`<dbPath>.owner.lock` symlink,
+hard link `Nlink > 1`, ledger-inode alias, or non-regular file -> release OFD lock and
+return `ErrUnsafeDiagnosticSidecar`), explicitly distinguished from ordinary non-authoritative
+diagnostic-output compatibility errors, with `0600` permissions enforced on valid fresh and
+independently pre-existing diagnostic files and the committed `OwnershipLease.Release()`
+lifecycle preserved unchanged ([assignment](i2-remediation-005-assignment.md)).
+
+Following Antigravity's implementation, bounded corrections,
+[Verification 002](evidence/i2-remediation-005-verification-002/README.md) (local macOS
+implementation verification + offline Linux amd64 compile-only cross-compile), and Codex
+Independent Review 002 (**PASS WITH NON-BLOCKING OBSERVATIONS** `OBS-01`–`OBS-03`), the
+owner accepted Remediation 005 within bounded implementation scope
+([disposition](evidence/i2-remediation-005-disposition.md)). Formal Q02 (including Schedule 5),
+Linux runtime confirmation, #23/#22/#11/#9 closure, I2 acceptance, and M0 qualification remain open.
+
 ## Historical scope interpretation (2026-11-08)
 
 The following records the November decision state. The December deltas below

@@ -396,3 +396,32 @@ owner selected Option B (pre-Q02 engineering disposition under separate work pac
 Q02 confirmation; Q02 remains suspended pending Remediation 005 and separate authorization
 for [macOS requalification](q02-assignment.md); Linux confirmation remains outstanding;
 I2 remains UNACCEPTED and M0 remains UNQUALIFIED.
+
+## 2026-12-19 — I2 Remediation 005 implementation accepted (macOS verification 002)
+
+Supersedes the pending Remediation 005 status above over committed Remediation 004 base
+`381993d0f6e026738cec5c05a833669e838a8751` (corrected candidate diff SHA-256
+`8fd9d14de3f5ad290fcfbe0ca30c3efaf5aade900f0a34c9a646b1218b7f86eb`, modifying only
+`internal/storage/ownership.go` and `internal/storage/ownership_test.go`). Under
+[#23](https://github.com/admbahm/DryDock/issues/23) and the approved
+[Remediation 005 assignment](i2-remediation-005-assignment.md) (`abf81959...`), Antigravity
+hardened diagnostic sidecar handling (`ErrUnsafeDiagnosticSidecar`, `validateExistingSidecar`,
+non-truncating `writeDiagnosticSidecar`, `sf.Chmod(0o600)`, `fileNlink`) and added
+`TestDiagnosticSidecarIntegrity` (6 subtests). [Verification 001](evidence/i2-remediation-005-verification-001/README.md)
+stopped **INCONCLUSIVE** at sandbox `pgrep` teardown (manifest `20584302...`, preserved
+immutable). Following Codex Independent Review 001 (`F-01`–`F-04`) and bounded corrections,
+[Verification 002](evidence/i2-remediation-005-verification-002/README.md) passed offline
+on macOS 27.2.1 arm64 APFS, Go 1.24.5 (manifest `eb87111e...`, 65 entries; frozen
+`cd299a26...`, 10 entries; 42/42 commands, 16/16 raw-log test invocations, 11 binaries
+incl. unexecuted Linux amd64 cross-compile, 75.5%/73.0%/78.3% race coverage, 42/42
+`ESRCH` process-group teardown).
+
+Following Codex Independent Review 002 (**PASS WITH NON-BLOCKING OBSERVATIONS** `OBS-01`–`OBS-03`),
+the owner accepted Remediation 005 within implementation scope and recorded dispositions in
+[i2-remediation-005-disposition.md](evidence/i2-remediation-005-disposition.md) (resolve
+the eventual selective local closeout commit via
+`git log -1 --format=%H -- docs/evidence/i2-remediation-005-disposition.md`). Primary
+implementation responsibility transitions back to Codex with Antigravity resuming the
+independent reviewer role. #23, #22, #11, and #9 remain **OPEN**; Q02 remains **SUSPENDED**
+(`i2-macos-q02-003` unused); Schedule 5 has **NO FORMAL QUALIFICATION RESULT**; Linux
+runtime confirmation remains outstanding; I2 remains **UNACCEPTED** and M0 remains **UNQUALIFIED**.

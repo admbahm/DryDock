@@ -1,0 +1,25 @@
+=== RUN   TestIndependentOwnership
+=== RUN   TestIndependentOwnership/symlink
+=== RUN   TestIndependentOwnership/hardlink
+=== RUN   TestIndependentOwnership/deleted_lock
+=== RUN   TestIndependentOwnership/lock_symlink_truncates
+--- PASS: TestIndependentOwnership (0.00s)
+    --- PASS: TestIndependentOwnership/symlink (0.00s)
+    --- PASS: TestIndependentOwnership/hardlink (0.00s)
+    --- PASS: TestIndependentOwnership/deleted_lock (0.00s)
+    --- PASS: TestIndependentOwnership/lock_symlink_truncates (0.00s)
+=== RUN   TestIndependentDigestBinding
+--- PASS: TestIndependentDigestBinding (0.00s)
+=== RUN   TestIndependentAttemptsAndReserve
+--- PASS: TestIndependentAttemptsAndReserve (0.00s)
+=== RUN   TestIndependentUnexpectedSchema
+--- PASS: TestIndependentUnexpectedSchema (0.00s)
+=== RUN   TestIndependentOwnershipPositiveControls
+--- PASS: TestIndependentOwnershipPositiveControls (0.00s)
+=== RUN   TestIndependentConnectionPragmas
+--- PASS: TestIndependentConnectionPragmas (0.00s)
+=== RUN   Test003IndependentSQLiteCompatAndDescriptorLifetime
+--- PASS: Test003IndependentSQLiteCompatAndDescriptorLifetime (0.01s)
+=== RUN   Test003IndependentFailClosedTargetsAndInodeReplacement
+--- PASS: Test003IndependentFailClosedTargetsAndInodeReplacement (0.00s)
+PASS

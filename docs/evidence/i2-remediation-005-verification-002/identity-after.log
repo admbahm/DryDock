@@ -1,0 +1,12 @@
+branch=feat/i2-persistent-control-plane
+head=381993d0f6e026738cec5c05a833669e838a8751
+parent=5102d99b7a88d806c5bd24af25f88aacdfae3c22
+candidate_diff_sha256=8fd9d14de3f5ad290fcfbe0ca30c3efaf5aade900f0a34c9a646b1218b7f86eb
+assignment_sha256=abf81959bc3765021325addf784ddb3a75b38f8ee121b6b39d64d81426710998
+internal_setsid_setpgid=NONE
+frozen_entries=10
+source_entries=21
+historical_manifests=21 entries=492
+historical_frozen=5 entries=47
+issue1_files=4 OK
+verification_001_empty_dir=OK

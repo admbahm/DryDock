@@ -92,7 +92,12 @@ individual direct observer-denial assertions) plus un-injected SQL rollback-comm
 failure (assigned to Q04B #14). #22 remains open pending formal confirmation; for
 Schedule 5 (diagnostic sidecar hard-link concern, no formal qualification result),
 the owner selected Option B (pre-Q02 engineering disposition under I2 Remediation 005),
-and Q02 remains suspended pending that work and separate authorization for
-[macOS requalification](q02-assignment.md). B6 live recovery,
-B8 remaining checks, Q03, complete B1–B9 coverage, Linux Q02/Q07 and owner acceptance
-remain outstanding.
+and on 2026-12-19 accepted Remediation 005 within implementation scope based on macOS
+[Verification 002](evidence/i2-remediation-005-verification-002/README.md) (offline Linux
+amd64 cross-compile compile-only) and Codex Independent Review 002
+([disposition](evidence/i2-remediation-005-disposition.md), tracking `OBS-01`–`OBS-03`).
+#23 and #22 remain open pending formal Q02 confirmation; Schedule 5 has no formal
+qualification result; Q02 remains suspended pending administrative closeout and separate
+authorization for [macOS requalification](q02-assignment.md) (`i2-macos-q02-003` unused).
+B6 live recovery, B8 remaining checks, Q03, complete B1–B9 coverage, Linux Q02/Q07 and
+owner acceptance remain outstanding.

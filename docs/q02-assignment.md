@@ -2,7 +2,8 @@
 
 **DRAFT · No execution, harness build, or host access authorized.** This revised
 assignment covers [#11](https://github.com/admbahm/DryDock/issues/11) and formal
-confirmation of [#22](https://github.com/admbahm/DryDock/issues/22) under
+confirmation of [#22](https://github.com/admbahm/DryDock/issues/22) (Schedules 1–3)
+and [#23](https://github.com/admbahm/DryDock/issues/23) (Schedule 5) under
 [#9](https://github.com/admbahm/DryDock/issues/9). It supersedes the earlier
 pre-Remediation-004 draft's writable-`Open` setup while preserving all five Q02
 qualification schedules and invariants under the approved
@@ -12,8 +13,9 @@ qualification schedules and invariants under the approved
 is accepted on `e1aa2fe`. [Q02 macOS 001](evidence/i2-macos-q02-001/README.md)
 remains **INCONCLUSIVE** and [Q02 macOS 002](evidence/i2-macos-q02-002/README.md)
 remains **FAIL** on `db741204`. [I2 Remediation 004](evidence/i2-remediation-004-disposition.md)
-is accepted within macOS implementation scope only; unit regressions in
-`Verification 003` do **not** confer formal Q02 qualification credit.
+and [I2 Remediation 005](evidence/i2-remediation-005-disposition.md) are accepted within
+macOS implementation scope only; unit regressions in `Verification 003` and
+`Verification 002` do **not** confer formal Q02 or Schedule 5 qualification credit.
 
 ---
 
@@ -22,16 +24,16 @@ is accepted within macOS implementation scope only; unit regressions in
 Q02 execution follows a strict seven-step authorization sequence (each step requires
 explicit owner approval where indicated; no step implies authority for the next):
 
-1. **Pre-Q02 engineering disposition & assignment approval:** Owner selected Option B
-   for the Schedule 5 diagnostic-sidecar concern (separate work package **I2 Remediation
-   005 — Diagnostic Sidecar Integrity**, no formal Schedule 5 result established).
-   Remediation 005 must complete independent review and owner disposition before Q02
-   resumes, alongside owner approval of this Q02 assignment.
+1. **Administrative closeout & assignment approval:** Required pre-Q02 engineering work
+   under **I2 Remediation 005 — Diagnostic Sidecar Integrity** ([#23](https://github.com/admbahm/DryDock/issues/23))
+   has completed within its approved implementation scope
+   ([disposition](evidence/i2-remediation-005-disposition.md); Schedule 5 retains
+   `NO FORMAL QUALIFICATION RESULT`). Remediation 005 administrative closeout and owner
+   approval of this Q02 assignment precede Q02 resumption.
 2. **Local committed candidate establishment:** The eventual Q02 qualification candidate
    is the exact committed, independently reviewed candidate on
-   `feat/i2-persistent-control-plane` resulting from all applicable engineering work
-   (including Remediation 004 closeout and accepted Remediation 005 changes), rather than
-   permanently binding Q02 execution to the Remediation 004 closeout commit alone.
+   `feat/i2-persistent-control-plane` incorporating both Remediation 004 (`381993d0...`)
+   and Remediation 005 closeout commits.
 3. **Qualification harness preparation authorization:** Owner separately authorizes
    authoring the isolated Q02 harness and frozen qualification plan against that
    exact committed candidate SHA.
@@ -55,8 +57,14 @@ explicit owner approval where indicated; no step implies authority for the next)
   versions, full `source.sha256` (all `internal/**/*.go`, `go.mod`, `go.sum`), transitive
   dependency inventory, executable SHA-256 at build, before use, and after use, exact
   expected/started/passed test and subtest names (rejecting `--- SKIP:` and `no tests to run`),
-  complete raw logs, child exit records, cleanup proof (`pgrep`, empty fixture dir, scratch
-  removal), and a final `manifest.sha256`.
+  complete raw logs, child exit records, cleanup proof, and a final `manifest.sha256`.
+- **Cleanup verification:** Before starting the attempt, confirm that the execution
+  environment supports the planned cleanup checks. Account for each command and its
+  helpers, record termination and wait results, and verify no run-owned processes
+  remain. Use process-group checks where group membership is established or an
+  equivalent supported method. Verify the fixture directory is empty and the scratch
+  directory has been removed. If cleanup cannot be confirmed, stop and report
+  **INCONCLUSIVE**. Preserve any earlier FAIL.
 - **Snapshot scope (all 11 schema-v2 tables):** Schema v2 (`internal/storage/schema.go`)
   declares **11** application tables: `schema_migrations`, `contract_revisions`, `tasks`,
   `attempts`, `operation_intents`, `operation_completions`, `budget_accounts`,
@@ -138,9 +146,9 @@ explicit owner approval where indicated; no step implies authority for the next)
 - **Synchronization:** Deterministic single-process/sequential setup with explicit pre-/post-call `os.Lstat`/`os.Stat` link-count (`Nlink`), inode, and SHA-256 checks.
 - **Required evidence:** Target `(dev, ino)`, `Nlink`, pre-/post-SHA-256, returned errors, and SQLite `integrity_check`/`foreign_key_check` for 5a, 5b, and 5c.
 - **Verdict:** **PASS:** Zero unauthorized truncation or modification of sentinel or ledger; normal control succeeds; integrity/FK OK; cleanup verified. **FAIL:** Any truncation, byte change, or corruption of hard-linked sentinel or ledger. **INCONCLUSIVE:** Missing pre-/post-hash or link-count verification, failed fixture setup, or incomplete cleanup.
-- **Governance note (Option B owner decision):** Existing code inspection during qualification preparation noted an unresolved concern that `ownership.go:108` opens `sidecarPath` with `O_TRUNC|O_NOFOLLOW` without checking link count or ledger identity. No formal Schedule 5 qualification result has been established, and this concern is separate from accepted Remediation 004 verification. On 19 December 2026 the owner selected **Option B** (pre-Q02 engineering disposition via **I2 Remediation 005 — Diagnostic Sidecar Integrity**). Q02 remains **SUSPENDED** pending Remediation 005 and separate owner authorization. Approved Schedule 5 acceptance criteria remain preserved unchanged.
+- **Governance note (Remediation 005 implementation accepted; formal Schedule 5 outstanding):** Required pre-Q02 engineering work under **I2 Remediation 005 — Diagnostic Sidecar Integrity** ([#23](https://github.com/admbahm/DryDock/issues/23)) completed within bounded macOS implementation scope ([disposition](evidence/i2-remediation-005-disposition.md)). **No formal Schedule 5 qualification result has been established**, and Q02 remains **SUSPENDED** pending Remediation 005 administrative closeout, local commit establishment, and separate owner authorization. Approved Schedule 5 acceptance criteria remain preserved unchanged.
 - **Cleanup & limits:** Remove disposable files only; never touch real ledgers.
-- **Relationship to permanent regressions:** **No hard-linked sidecar regression currently exists** (only planted-symlink tests exist); this schedule provides new required Q02 qualification evidence.
+- **Relationship to permanent regressions:** `TestDiagnosticSidecarIntegrity` in Remediation 005 `Verification 002` provides local macOS implementation regression evidence only; formal Q02 Schedule 5 execution on the committed candidate (macOS and separately authorized Linux) remains required before `#23` or `#11` disposition.
 
 ---
 

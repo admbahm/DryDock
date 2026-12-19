@@ -1,0 +1,2 @@
+{"GOTOOLCHAIN": "local", "GOPROXY": "off", "GOSUMDB": "off", "GOWORK": "off", "GOFLAGS": "", "GOENV": "off", "GOCACHE": "/private/tmp/dd005v2-2gwy9e6g/cache", "TMPDIR": "/private/tmp/dd005v2-2gwy9e6g/build", "GOTELEMETRY": "off"}
+['/dev/disk3s5 on /System/Volumes/Data (apfs, local, journaled, nobrowse, protect, root data)']

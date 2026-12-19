@@ -53,6 +53,8 @@ never silently sanitize or regenerate the historical manifest.
 | [i2-remediation-004-verification-001](i2-remediation-004-verification-001/README.md) | Historical stopped verification attempt (failed compile gate on undefined `sql.ErrDBClosed`; Review 002). Empty nested directory left untouched. |
 | [i2-remediation-004-verification-002](i2-remediation-004-verification-002/README.md) | Historical stopped verification attempt (Schedule 3 child contender `signal: killed` during cleanup). |
 | [i2-remediation-004-verification-003](i2-remediation-004-verification-003/README.md) | PASS on macOS 27.2.1 arm64 APFS (59 commands, 35 selections, 32 clean child exits, 10 compatible independent assertions, race/coverage, vet). See [independent review summary and owner disposition](i2-remediation-004-disposition.md). |
+| [i2-remediation-005-verification-001](i2-remediation-005-verification-001/README.md) | Historical stopped verification attempt (42/42 commands exited 0; INCONCLUSIVE at sandbox `pgrep` teardown; Codex Review 001 raised F-01–F-04). Preserved immutable. |
+| [i2-remediation-005-verification-002](i2-remediation-005-verification-002/README.md) | PASS on macOS 27.2.1 arm64 APFS (42 commands, 16 raw-log selections, 11 binaries incl. unexecuted Linux amd64 cross-compile, race/coverage, 42/42 `ESRCH` process-group teardown; Codex Review 002 PASS WITH NON-BLOCKING OBSERVATIONS). See [independent review summary and owner disposition](i2-remediation-005-disposition.md). |
 
 Closed I2 and investigation records receive the same preservation discipline as
 M0 specimens. Keep their manifests and findings unchanged. A new candidate with

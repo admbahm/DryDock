@@ -1,0 +1,575 @@
+diff --git a/internal/storage/ownership.go b/internal/storage/ownership.go
+index dacf421..46af2b7 100644
+--- a/internal/storage/ownership.go
++++ b/internal/storage/ownership.go
+@@ -20,6 +20,9 @@ var (
+ 	ErrOwnershipRequired = errors.New("exclusive controller ownership lease is required")
+ 	// ErrLiveWorkActive indicates a live controller session attempted startup recovery on its own active work.
+ 	ErrLiveWorkActive = errors.New("cannot run startup recovery on active work owned by the current live controller session")
++	// ErrUnsafeDiagnosticSidecar indicates the sibling diagnostic sidecar path is
++	// an unsafe target (symlink, hard link, database inode alias, or non-regular file).
++	ErrUnsafeDiagnosticSidecar = errors.New("unsafe diagnostic sidecar target")
+ )
+ 
+ // OwnershipLease holds a nonblocking open-file-description (OFD) lock on
+@@ -32,8 +35,9 @@ var (
+ //     (dev, ino) and contend on the exact same lock.
+ //   - Deleting a sibling diagnostic file (<dbPath>.owner.lock) does not release
+ //     the authoritative inode-keyed lock.
+-//   - A symlink planted at <dbPath>.owner.lock is rejected via O_NOFOLLOW and
+-//     can never truncate or overwrite the database.
++//   - A symlink, hard link, database-inode alias, or non-regular file planted
++//     at <dbPath>.owner.lock is rejected fail-closed without truncating or
++//     overwriting any target file.
+ //   - Process death (including SIGKILL) causes the OS kernel to release the lock.
+ //
+ // Filesystem trust boundary: assumes a single-host, non-hostile-admin Linux or
+@@ -64,12 +68,10 @@ func AcquireControllerOwnership(dbPath, ownerID string) (*OwnershipLease, error)
+ 		return nil, fmt.Errorf("resolve db path: %w", err)
+ 	}
+ 
+-	// Refuse a planted symlink at the sibling diagnostic path before touching anything.
++	// Refuse an unsafe sibling diagnostic path before touching the database.
+ 	sidecarPath := absDB + ".owner.lock"
+-	if lfi, err := os.Lstat(sidecarPath); err == nil {
+-		if lfi.Mode()&os.ModeSymlink != 0 {
+-			return nil, fmt.Errorf("refusing to follow symlink at %s", sidecarPath)
+-		}
++	if err := validateExistingSidecar(sidecarPath); err != nil {
++		return nil, err
+ 	}
+ 
+ 	// Keep the descriptor used to identify the database for the full lease.
+@@ -103,15 +105,12 @@ func AcquireControllerOwnership(dbPath, ownerID string) (*OwnershipLease, error)
+ 		return nil, err
+ 	}
+ 
+-	// Write non-authoritative diagnostic sidecar using O_NOFOLLOW so a planted
+-	// symlink can never truncate or corrupt any target file.
+-	if sf, err := os.OpenFile(sidecarPath, os.O_CREATE|os.O_WRONLY|os.O_TRUNC|syscall.O_NOFOLLOW, 0o600); err == nil {
+-		_, _ = fmt.Fprintf(sf, "owner_id=%s\nsession_id=%s\npid=%d\nacquired_at=%s\n",
+-			ownerID, sid, os.Getpid(), time.Now().UTC().Format(time.RFC3339Nano))
+-		_ = sf.Close()
+-	} else if errors.Is(err, syscall.ELOOP) {
++	// Write non-authoritative diagnostic sidecar without O_TRUNC so a symlink,
++	// hard link, database-inode alias, or non-regular target can never be
++	// truncated or overwritten.
++	if err := writeDiagnosticSidecar(sidecarPath, dev, ino, ownerID, sid); err != nil {
+ 		_ = lf.Close()
+-		return nil, fmt.Errorf("refusing to follow symlink at %s: %w", sidecarPath, err)
++		return nil, err
+ 	}
+ 
+ 	return &OwnershipLease{
+@@ -251,6 +250,69 @@ func (l *OwnershipLease) Release() error {
+ 	return err
+ }
+ 
++func validateExistingSidecar(sidecarPath string) error {
++	lfi, err := os.Lstat(sidecarPath)
++	if err != nil {
++		// Missing sidecar or ordinary non-unsafe stat errors are handled
++		// during database open or diagnostic write.
++		return nil
++	}
++	if lfi.Mode()&os.ModeSymlink != 0 {
++		return fmt.Errorf("%w: refusing to follow symlink at %s", ErrUnsafeDiagnosticSidecar, sidecarPath)
++	}
++	if !lfi.Mode().IsRegular() {
++		return fmt.Errorf("%w: refusing non-regular diagnostic sidecar at %s (%s)", ErrUnsafeDiagnosticSidecar, sidecarPath, lfi.Mode())
++	}
++	nlink, ok := fileNlink(lfi)
++	if !ok || nlink > 1 {
++		return fmt.Errorf("%w: refusing hard-linked diagnostic sidecar at %s (nlink=%d)", ErrUnsafeDiagnosticSidecar, sidecarPath, nlink)
++	}
++	return nil
++}
++
++func writeDiagnosticSidecar(sidecarPath string, dbDev, dbIno uint64, ownerID, sid string) error {
++	sf, err := os.OpenFile(sidecarPath, os.O_CREATE|os.O_WRONLY|syscall.O_NOFOLLOW|syscall.O_NONBLOCK, 0o600)
++	if err != nil {
++		switch {
++		case errors.Is(err, syscall.ELOOP):
++			return fmt.Errorf("%w: refusing to follow symlink at %s: %w", ErrUnsafeDiagnosticSidecar, sidecarPath, err)
++		case errors.Is(err, syscall.EISDIR):
++			return fmt.Errorf("%w: refusing directory diagnostic sidecar at %s: %w", ErrUnsafeDiagnosticSidecar, sidecarPath, err)
++		case errors.Is(err, syscall.ENXIO):
++			return fmt.Errorf("%w: refusing non-regular diagnostic sidecar at %s: %w", ErrUnsafeDiagnosticSidecar, sidecarPath, err)
++		default:
++			// Preserve non-authoritative diagnostic-output compatibility for
++			// ordinary non-unsafe permission or I/O errors.
++			return nil
++		}
++	}
++	defer sf.Close()
++
++	sfi, err := sf.Stat()
++	if err != nil {
++		return fmt.Errorf("%w: stat diagnostic sidecar %s: %w", ErrUnsafeDiagnosticSidecar, sidecarPath, err)
++	}
++	if !sfi.Mode().IsRegular() {
++		return fmt.Errorf("%w: refusing non-regular diagnostic sidecar at %s (%s)", ErrUnsafeDiagnosticSidecar, sidecarPath, sfi.Mode())
++	}
++	sDev, sIno, ok := fileDevIno(sfi)
++	nlink, nlinkOK := fileNlink(sfi)
++	if !ok || !nlinkOK {
++		return fmt.Errorf("%w: unable to verify diagnostic sidecar identity at %s", ErrUnsafeDiagnosticSidecar, sidecarPath)
++	}
++	if sDev == dbDev && sIno == dbIno {
++		return fmt.Errorf("%w: refusing diagnostic sidecar hard-linked to database at %s", ErrUnsafeDiagnosticSidecar, sidecarPath)
++	}
++	if nlink > 1 {
++		return fmt.Errorf("%w: refusing hard-linked diagnostic sidecar at %s (nlink=%d)", ErrUnsafeDiagnosticSidecar, sidecarPath, nlink)
++	}
++	if err := sf.Truncate(0); err == nil {
++		_, _ = fmt.Fprintf(sf, "owner_id=%s\nsession_id=%s\npid=%d\nacquired_at=%s\n",
++			ownerID, sid, os.Getpid(), time.Now().UTC().Format(time.RFC3339Nano))
++	}
++	return nil
++}
++
+ func fileDevIno(fi os.FileInfo) (uint64, uint64, bool) {
+ 	st, ok := fi.Sys().(*syscall.Stat_t)
+ 	if !ok || st == nil {
+@@ -259,6 +321,14 @@ func fileDevIno(fi os.FileInfo) (uint64, uint64, bool) {
+ 	return uint64(st.Dev), uint64(st.Ino), true
+ }
+ 
++func fileNlink(fi os.FileInfo) (uint64, bool) {
++	st, ok := fi.Sys().(*syscall.Stat_t)
++	if !ok || st == nil {
++		return 0, false
++	}
++	return uint64(st.Nlink), true
++}
++
+ func newSessionID(ownerID string) (string, error) {
+ 	var buf [16]byte
+ 	if _, err := rand.Read(buf[:]); err != nil {
+diff --git a/internal/storage/ownership_test.go b/internal/storage/ownership_test.go
+index 7608fce..d530ad5 100644
+--- a/internal/storage/ownership_test.go
++++ b/internal/storage/ownership_test.go
+@@ -4,7 +4,9 @@ import (
+ 	"bufio"
+ 	"bytes"
+ 	"context"
++	"crypto/sha256"
+ 	"database/sql"
++	"encoding/hex"
+ 	"errors"
+ 	"fmt"
+ 	"os"
+@@ -1123,3 +1125,412 @@ func runOwnershipTransferCase(t *testing.T, method string, commit bool) {
+ 	}
+ 	assertStorageIntegrity(t, next)
+ }
++
++type fileIntegritySnapshot struct {
++	dev   uint64
++	ino   uint64
++	nlink uint64
++	size  int
++	hash  string
++	raw   []byte
++}
++
++func captureFileIntegrity(t *testing.T, path string) fileIntegritySnapshot {
++	t.Helper()
++	fi, err := os.Lstat(path)
++	if err != nil {
++		t.Fatalf("lstat %s: %v", path, err)
++	}
++	dev, ino, ok := fileDevIno(fi)
++	nlink, nlinkOK := fileNlink(fi)
++	if !ok || !nlinkOK {
++		t.Fatalf("stat identity unavailable for %s", path)
++	}
++	raw, err := os.ReadFile(path)
++	if err != nil {
++		t.Fatalf("read %s: %v", path, err)
++	}
++	sum := sha256.Sum256(raw)
++	return fileIntegritySnapshot{
++		dev:   dev,
++		ino:   ino,
++		nlink: nlink,
++		size:  len(raw),
++		hash:  hex.EncodeToString(sum[:]),
++		raw:   raw,
++	}
++}
++
++func assertFileIntegrityEqual(t *testing.T, label string, before, after fileIntegritySnapshot) {
++	t.Helper()
++	if before.dev != after.dev || before.ino != after.ino || before.nlink != after.nlink ||
++		before.size != after.size || before.hash != after.hash || !bytes.Equal(before.raw, after.raw) {
++		t.Fatalf("%s modified: before=(dev=%d ino=%d nlink=%d size=%d sha256=%s) after=(dev=%d ino=%d nlink=%d size=%d sha256=%s)",
++			label, before.dev, before.ino, before.nlink, before.size, before.hash,
++			after.dev, after.ino, after.nlink, after.size, after.hash)
++	}
++}
++
++var allSchemaV2Tables = []string{
++	"schema_migrations",
++	"contract_revisions",
++	"tasks",
++	"attempts",
++	"operation_intents",
++	"operation_completions",
++	"budget_accounts",
++	"budget_reservations",
++	"events",
++	"findings",
++	"artifact_refs",
++}
++
++func snapshotAllTables(t *testing.T, s *Store) string {
++	t.Helper()
++	ctx := t.Context()
++	var buf strings.Builder
++	for _, tbl := range allSchemaV2Tables {
++		rows, err := s.db.QueryContext(ctx, "SELECT * FROM "+tbl+" ORDER BY rowid")
++		if err != nil {
++			t.Fatalf("query %s: %v", tbl, err)
++		}
++		cols, err := rows.Columns()
++		if err != nil {
++			_ = rows.Close()
++			t.Fatalf("columns %s: %v", tbl, err)
++		}
++		fmt.Fprintf(&buf, "[%s:%s]\n", tbl, strings.Join(cols, ","))
++		vals := make([]any, len(cols))
++		ptrs := make([]any, len(cols))
++		for i := range vals {
++			ptrs[i] = &vals[i]
++		}
++		for rows.Next() {
++			if err := rows.Scan(ptrs...); err != nil {
++				_ = rows.Close()
++				t.Fatalf("scan %s: %v", tbl, err)
++			}
++			for i, v := range vals {
++				if i > 0 {
++					buf.WriteByte('|')
++				}
++				switch b := v.(type) {
++				case []byte:
++					buf.WriteString(string(b))
++				default:
++					fmt.Fprintf(&buf, "%v", v)
++				}
++			}
++			buf.WriteByte('\n')
++		}
++		if err := rows.Err(); err != nil {
++			_ = rows.Close()
++			t.Fatalf("rows %s: %v", tbl, err)
++		}
++		_ = rows.Close()
++	}
++	return buf.String()
++}
++
++func TestDiagnosticSidecarIntegrity(t *testing.T) {
++	ctx := t.Context()
++
++	t.Run("hardlink_sentinel", func(t *testing.T) {
++		dir := t.TempDir()
++		dbPath := filepath.Join(dir, "ledger.db")
++		sentinelPath := filepath.Join(dir, "sentinel.txt")
++		sidecarPath := dbPath + ".owner.lock"
++
++		seed, err := OpenOwned(ctx, dbPath, "seed")
++		if err != nil {
++			t.Fatal(err)
++		}
++		if _, err := seed.AdmitContract(ctx, makeParsedContract(t, "task-sentinel", 1, nil), "admit-sentinel", time.Now()); err != nil {
++			t.Fatal(err)
++		}
++		if err := seed.Close(); err != nil {
++			t.Fatal(err)
++		}
++		if err := os.Remove(sidecarPath); err != nil && !errors.Is(err, os.ErrNotExist) {
++			t.Fatal(err)
++		}
++		if err := os.WriteFile(sentinelPath, []byte("sentinel-protected-content-v1\n"), 0o600); err != nil {
++			t.Fatal(err)
++		}
++		if err := os.Link(sentinelPath, sidecarPath); err != nil {
++			t.Fatal(err)
++		}
++
++		before := captureFileIntegrity(t, sentinelPath)
++		if before.nlink != 2 {
++			t.Fatalf("expected sentinel nlink=2, got %d", before.nlink)
++		}
++
++		if s, err := OpenOwned(ctx, dbPath, "attacker"); !errors.Is(err, ErrUnsafeDiagnosticSidecar) {
++			if s != nil {
++				_ = s.Close()
++			}
++			t.Fatalf("OpenOwned expected ErrUnsafeDiagnosticSidecar, got %v", err)
++		}
++		if l, err := AcquireControllerOwnership(dbPath, "attacker"); !errors.Is(err, ErrUnsafeDiagnosticSidecar) {
++			if l != nil {
++				_ = l.Release()
++			}
++			t.Fatalf("AcquireControllerOwnership expected ErrUnsafeDiagnosticSidecar, got %v", err)
++		}
++		// Exercise post-open descriptor verification directly as defense-in-depth.
++		dbFI, err := os.Stat(dbPath)
++		if err != nil {
++			t.Fatal(err)
++		}
++		dbDev, dbIno, ok := fileDevIno(dbFI)
++		if !ok {
++			t.Fatal("missing db identity")
++		}
++		if err := writeDiagnosticSidecar(sidecarPath, dbDev, dbIno, "attacker", "sid-direct"); !errors.Is(err, ErrUnsafeDiagnosticSidecar) {
++			t.Fatalf("writeDiagnosticSidecar expected ErrUnsafeDiagnosticSidecar, got %v", err)
++		}
++
++		held, err := probeOwnershipHeld(dbPath)
++		if err != nil || held {
++			t.Fatalf("expected no leaked OFD lock after rejection: held=%t err=%v", held, err)
++		}
++		after := captureFileIntegrity(t, sentinelPath)
++		assertFileIntegrityEqual(t, "hard-linked sentinel", before, after)
++
++		// Removing only the unsafe sidecar link allows normal acquisition while sentinel remains intact.
++		if err := os.Remove(sidecarPath); err != nil {
++			t.Fatal(err)
++		}
++		owner, err := OpenOwned(ctx, dbPath, "legitimate")
++		if err != nil {
++			t.Fatalf("expected OpenOwned to succeed after removing unsafe sidecar: %v", err)
++		}
++		defer owner.Close()
++		assertStorageIntegrity(t, owner)
++		afterCleanup := captureFileIntegrity(t, sentinelPath)
++		if afterCleanup.size != before.size || afterCleanup.hash != before.hash || !bytes.Equal(afterCleanup.raw, before.raw) {
++			t.Fatalf("sentinel bytes changed after recovery: before=%s after=%s", before.hash, afterCleanup.hash)
++		}
++	})
++
++	t.Run("hardlink_ledger", func(t *testing.T) {
++		dir := t.TempDir()
++		dbPath := filepath.Join(dir, "ledger.db")
++		sidecarPath := dbPath + ".owner.lock"
++
++		seed, err := OpenOwned(ctx, dbPath, "seed")
++		if err != nil {
++			t.Fatal(err)
++		}
++		if _, err := seed.AdmitContract(ctx, makeParsedContract(t, "task-ledger", 1, nil), "admit-ledger", time.Now()); err != nil {
++			t.Fatal(err)
++		}
++		beforeRows := snapshotAllTables(t, seed)
++		assertStorageIntegrity(t, seed)
++		if err := seed.Close(); err != nil {
++			t.Fatal(err)
++		}
++		if err := os.Remove(sidecarPath); err != nil && !errors.Is(err, os.ErrNotExist) {
++			t.Fatal(err)
++		}
++		if err := os.Link(dbPath, sidecarPath); err != nil {
++			t.Fatal(err)
++		}
++
++		before := captureFileIntegrity(t, dbPath)
++		if before.nlink != 2 {
++			t.Fatalf("expected ledger nlink=2, got %d", before.nlink)
++		}
++
++		if s, err := OpenOwned(ctx, dbPath, "attacker"); !errors.Is(err, ErrUnsafeDiagnosticSidecar) {
++			if s != nil {
++				_ = s.Close()
++			}
++			t.Fatalf("OpenOwned expected ErrUnsafeDiagnosticSidecar, got %v", err)
++		}
++		if l, err := AcquireControllerOwnership(dbPath, "attacker"); !errors.Is(err, ErrUnsafeDiagnosticSidecar) {
++			if l != nil {
++				_ = l.Release()
++			}
++			t.Fatalf("AcquireControllerOwnership expected ErrUnsafeDiagnosticSidecar, got %v", err)
++		}
++		if err := writeDiagnosticSidecar(sidecarPath, before.dev, before.ino, "attacker", "sid-direct"); !errors.Is(err, ErrUnsafeDiagnosticSidecar) {
++			t.Fatalf("writeDiagnosticSidecar expected ErrUnsafeDiagnosticSidecar, got %v", err)
++		}
++
++		held, err := probeOwnershipHeld(dbPath)
++		if err != nil || held {
++			t.Fatalf("expected no leaked OFD lock after rejection: held=%t err=%v", held, err)
++		}
++		after := captureFileIntegrity(t, dbPath)
++		assertFileIntegrityEqual(t, "hard-linked ledger", before, after)
++
++		// Unlinking only the sidecar alias preserves full logical and SQLite integrity.
++		if err := os.Remove(sidecarPath); err != nil {
++			t.Fatal(err)
++		}
++		reopened, err := OpenOwned(ctx, dbPath, "successor")
++		if err != nil {
++			t.Fatalf("expected OpenOwned to succeed after removing sidecar link: %v", err)
++		}
++		defer reopened.Close()
++		assertStorageIntegrity(t, reopened)
++		afterRows := snapshotAllTables(t, reopened)
++		if afterRows != beforeRows {
++			t.Fatalf("11-table logical state changed after hardlink_ledger rejection")
++		}
++	})
++
++	t.Run("symlink", func(t *testing.T) {
++		dir := t.TempDir()
++		dbPath := filepath.Join(dir, "ledger.db")
++		targetPath := filepath.Join(dir, "target.txt")
++		sidecarPath := dbPath + ".owner.lock"
++
++		if err := os.WriteFile(targetPath, []byte("symlink-target-content\n"), 0o600); err != nil {
++			t.Fatal(err)
++		}
++		if err := os.Symlink(targetPath, sidecarPath); err != nil {
++			t.Fatal(err)
++		}
++		before := captureFileIntegrity(t, targetPath)
++
++		if s, err := OpenOwned(ctx, dbPath, "attacker"); !errors.Is(err, ErrUnsafeDiagnosticSidecar) {
++			if s != nil {
++				_ = s.Close()
++			}
++			t.Fatalf("OpenOwned expected ErrUnsafeDiagnosticSidecar, got %v", err)
++		}
++		if l, err := AcquireControllerOwnership(dbPath, "attacker"); !errors.Is(err, ErrUnsafeDiagnosticSidecar) {
++			if l != nil {
++				_ = l.Release()
++			}
++			t.Fatalf("AcquireControllerOwnership expected ErrUnsafeDiagnosticSidecar, got %v", err)
++		}
++		if err := writeDiagnosticSidecar(sidecarPath, 0, 0, "attacker", "sid-direct"); !errors.Is(err, ErrUnsafeDiagnosticSidecar) || !errors.Is(err, syscall.ELOOP) {
++			t.Fatalf("writeDiagnosticSidecar expected ErrUnsafeDiagnosticSidecar+ELOOP, got %v", err)
++		}
++
++		held, err := probeOwnershipHeld(dbPath)
++		if err != nil || held {
++			t.Fatalf("expected no leaked OFD lock: held=%t err=%v", held, err)
++		}
++		after := captureFileIntegrity(t, targetPath)
++		assertFileIntegrityEqual(t, "symlink target", before, after)
++	})
++
++	t.Run("non_regular_directory", func(t *testing.T) {
++		dir := t.TempDir()
++		dbPath := filepath.Join(dir, "ledger.db")
++		sidecarPath := dbPath + ".owner.lock"
++
++		if err := os.Mkdir(sidecarPath, 0o700); err != nil {
++			t.Fatal(err)
++		}
++		if s, err := OpenOwned(ctx, dbPath, "attacker"); !errors.Is(err, ErrUnsafeDiagnosticSidecar) {
++			if s != nil {
++				_ = s.Close()
++			}
++			t.Fatalf("OpenOwned expected ErrUnsafeDiagnosticSidecar for directory, got %v", err)
++		}
++		if l, err := AcquireControllerOwnership(dbPath, "attacker"); !errors.Is(err, ErrUnsafeDiagnosticSidecar) {
++			if l != nil {
++				_ = l.Release()
++			}
++			t.Fatalf("AcquireControllerOwnership expected ErrUnsafeDiagnosticSidecar for directory, got %v", err)
++		}
++		if err := writeDiagnosticSidecar(sidecarPath, 0, 0, "attacker", "sid-direct"); !errors.Is(err, ErrUnsafeDiagnosticSidecar) || !errors.Is(err, syscall.EISDIR) {
++			t.Fatalf("writeDiagnosticSidecar expected ErrUnsafeDiagnosticSidecar+EISDIR, got %v", err)
++		}
++		held, err := probeOwnershipHeld(dbPath)
++		if err != nil || held {
++			t.Fatalf("expected no leaked OFD lock: held=%t err=%v", held, err)
++		}
++	})
++
++	t.Run("non_regular_fifo", func(t *testing.T) {
++		dir := t.TempDir()
++		dbPath := filepath.Join(dir, "ledger.db")
++		sidecarPath := dbPath + ".owner.lock"
++
++		if err := syscall.Mkfifo(sidecarPath, 0o600); err != nil {
++			t.Fatal(err)
++		}
++		if s, err := OpenOwned(ctx, dbPath, "attacker"); !errors.Is(err, ErrUnsafeDiagnosticSidecar) {
++			if s != nil {
++				_ = s.Close()
++			}
++			t.Fatalf("OpenOwned expected ErrUnsafeDiagnosticSidecar for fifo, got %v", err)
++		}
++		if l, err := AcquireControllerOwnership(dbPath, "attacker"); !errors.Is(err, ErrUnsafeDiagnosticSidecar) {
++			if l != nil {
++				_ = l.Release()
++			}
++			t.Fatalf("AcquireControllerOwnership expected ErrUnsafeDiagnosticSidecar for fifo, got %v", err)
++		}
++		if err := writeDiagnosticSidecar(sidecarPath, 0, 0, "attacker", "sid-direct"); !errors.Is(err, ErrUnsafeDiagnosticSidecar) || !errors.Is(err, syscall.ENXIO) {
++			t.Fatalf("writeDiagnosticSidecar expected ErrUnsafeDiagnosticSidecar+ENXIO, got %v", err)
++		}
++		held, err := probeOwnershipHeld(dbPath)
++		if err != nil || held {
++			t.Fatalf("expected no leaked OFD lock: held=%t err=%v", held, err)
++		}
++	})
++
++	t.Run("normal_lifecycle", func(t *testing.T) {
++		dir := t.TempDir()
++		dbPath := filepath.Join(dir, "ledger.db")
++		sidecarPath := dbPath + ".owner.lock"
++
++		first, err := OpenOwned(ctx, dbPath, "owner-one")
++		if err != nil {
++			t.Fatalf("first OpenOwned: %v", err)
++		}
++		sfi, err := os.Lstat(sidecarPath)
++		if err != nil {
++			_ = first.Close()
++			t.Fatalf("stat diagnostic sidecar: %v", err)
++		}
++		if !sfi.Mode().IsRegular() || sfi.Mode().Perm() != 0o600 {
++			_ = first.Close()
++			t.Fatalf("unexpected sidecar mode: %s", sfi.Mode())
++		}
++		data, err := os.ReadFile(sidecarPath)
++		if err != nil {
++			_ = first.Close()
++			t.Fatal(err)
++		}
++		if !strings.Contains(string(data), "owner_id=owner-one\n") || !strings.Contains(string(data), "session_id="+first.Lease().SessionID()+"\n") {
++			_ = first.Close()
++			t.Fatalf("unexpected sidecar metadata: %q", string(data))
++		}
++		assertStorageIntegrity(t, first)
++		if err := first.Close(); err != nil {
++			t.Fatalf("first Close: %v", err)
++		}
++		// Committed Release() closes the OFD lock descriptor and does not remove the diagnostic sidecar.
++		if _, err := os.Lstat(sidecarPath); err != nil {
++			t.Fatalf("expected diagnostic sidecar to remain after Release/Close: %v", err)
++		}
++		held, err := probeOwnershipHeld(dbPath)
++		if err != nil || held {
++			t.Fatalf("expected OFD lock dropped after Close: held=%t err=%v", held, err)
++		}
++
++		// Successor acquires cleanly over the existing single-link diagnostic sidecar.
++		second, err := OpenOwned(ctx, dbPath, "owner-two")
++		if err != nil {
++			t.Fatalf("successor OpenOwned: %v", err)
++		}
++		defer second.Close()
++		data2, err := os.ReadFile(sidecarPath)
++		if err != nil {
++			t.Fatal(err)
++		}
++		if !strings.Contains(string(data2), "owner_id=owner-two\n") || !strings.Contains(string(data2), "session_id="+second.Lease().SessionID()+"\n") {
++			t.Fatalf("successor did not update diagnostic sidecar: %q", string(data2))
++		}
++		assertStorageIntegrity(t, second)
++	})
++}

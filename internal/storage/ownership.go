@@ -20,6 +20,9 @@ var (
 	ErrOwnershipRequired = errors.New("exclusive controller ownership lease is required")
 	// ErrLiveWorkActive indicates a live controller session attempted startup recovery on its own active work.
 	ErrLiveWorkActive = errors.New("cannot run startup recovery on active work owned by the current live controller session")
+	// ErrUnsafeDiagnosticSidecar indicates the sibling diagnostic sidecar path is
+	// an unsafe target (symlink, hard link, database inode alias, or non-regular file).
+	ErrUnsafeDiagnosticSidecar = errors.New("unsafe diagnostic sidecar target")
 )
 
 // OwnershipLease holds a nonblocking open-file-description (OFD) lock on
@@ -32,8 +35,9 @@ var (
 //     (dev, ino) and contend on the exact same lock.
 //   - Deleting a sibling diagnostic file (<dbPath>.owner.lock) does not release
 //     the authoritative inode-keyed lock.
-//   - A symlink planted at <dbPath>.owner.lock is rejected via O_NOFOLLOW and
-//     can never truncate or overwrite the database.
+//   - A symlink, hard link, database-inode alias, or non-regular file planted
+//     at <dbPath>.owner.lock is rejected fail-closed without truncating or
+//     overwriting any target file.
 //   - Process death (including SIGKILL) causes the OS kernel to release the lock.
 //
 // Filesystem trust boundary: assumes a single-host, non-hostile-admin Linux or
@@ -64,12 +68,10 @@ func AcquireControllerOwnership(dbPath, ownerID string) (*OwnershipLease, error)
 		return nil, fmt.Errorf("resolve db path: %w", err)
 	}
 
-	// Refuse a planted symlink at the sibling diagnostic path before touching anything.
+	// Refuse an unsafe sibling diagnostic path before touching the database.
 	sidecarPath := absDB + ".owner.lock"
-	if lfi, err := os.Lstat(sidecarPath); err == nil {
-		if lfi.Mode()&os.ModeSymlink != 0 {
-			return nil, fmt.Errorf("refusing to follow symlink at %s", sidecarPath)
-		}
+	if err := validateExistingSidecar(sidecarPath); err != nil {
+		return nil, err
 	}
 
 	// Keep the descriptor used to identify the database for the full lease.
@@ -103,15 +105,12 @@ func AcquireControllerOwnership(dbPath, ownerID string) (*OwnershipLease, error)
 		return nil, err
 	}
 
-	// Write non-authoritative diagnostic sidecar using O_NOFOLLOW so a planted
-	// symlink can never truncate or corrupt any target file.
-	if sf, err := os.OpenFile(sidecarPath, os.O_CREATE|os.O_WRONLY|os.O_TRUNC|syscall.O_NOFOLLOW, 0o600); err == nil {
-		_, _ = fmt.Fprintf(sf, "owner_id=%s\nsession_id=%s\npid=%d\nacquired_at=%s\n",
-			ownerID, sid, os.Getpid(), time.Now().UTC().Format(time.RFC3339Nano))
-		_ = sf.Close()
-	} else if errors.Is(err, syscall.ELOOP) {
+	// Write non-authoritative diagnostic sidecar without O_TRUNC so a symlink,
+	// hard link, database-inode alias, or non-regular target can never be
+	// truncated or overwritten.
+	if err := writeDiagnosticSidecar(sidecarPath, dev, ino, ownerID, sid); err != nil {
 		_ = lf.Close()
-		return nil, fmt.Errorf("refusing to follow symlink at %s: %w", sidecarPath, err)
+		return nil, err
 	}
 
 	return &OwnershipLease{
@@ -251,12 +250,88 @@ func (l *OwnershipLease) Release() error {
 	return err
 }
 
+func validateExistingSidecar(sidecarPath string) error {
+	lfi, err := os.Lstat(sidecarPath)
+	if err != nil {
+		// Missing sidecar or ordinary non-unsafe stat errors are handled
+		// during database open or diagnostic write.
+		return nil
+	}
+	if lfi.Mode()&os.ModeSymlink != 0 {
+		return fmt.Errorf("%w: refusing to follow symlink at %s", ErrUnsafeDiagnosticSidecar, sidecarPath)
+	}
+	if !lfi.Mode().IsRegular() {
+		return fmt.Errorf("%w: refusing non-regular diagnostic sidecar at %s (%s)", ErrUnsafeDiagnosticSidecar, sidecarPath, lfi.Mode())
+	}
+	nlink, ok := fileNlink(lfi)
+	if !ok || nlink > 1 {
+		return fmt.Errorf("%w: refusing hard-linked diagnostic sidecar at %s (nlink=%d)", ErrUnsafeDiagnosticSidecar, sidecarPath, nlink)
+	}
+	return nil
+}
+
+func writeDiagnosticSidecar(sidecarPath string, dbDev, dbIno uint64, ownerID, sid string) error {
+	sf, err := os.OpenFile(sidecarPath, os.O_CREATE|os.O_WRONLY|syscall.O_NOFOLLOW|syscall.O_NONBLOCK, 0o600)
+	if err != nil {
+		switch {
+		case errors.Is(err, syscall.ELOOP):
+			return fmt.Errorf("%w: refusing to follow symlink at %s: %w", ErrUnsafeDiagnosticSidecar, sidecarPath, err)
+		case errors.Is(err, syscall.EISDIR):
+			return fmt.Errorf("%w: refusing directory diagnostic sidecar at %s: %w", ErrUnsafeDiagnosticSidecar, sidecarPath, err)
+		case errors.Is(err, syscall.ENXIO):
+			return fmt.Errorf("%w: refusing non-regular diagnostic sidecar at %s: %w", ErrUnsafeDiagnosticSidecar, sidecarPath, err)
+		default:
+			// Preserve non-authoritative diagnostic-output compatibility for
+			// ordinary non-unsafe permission or I/O errors.
+			return nil
+		}
+	}
+	defer sf.Close()
+
+	sfi, err := sf.Stat()
+	if err != nil {
+		return fmt.Errorf("%w: stat diagnostic sidecar %s: %w", ErrUnsafeDiagnosticSidecar, sidecarPath, err)
+	}
+	if !sfi.Mode().IsRegular() {
+		return fmt.Errorf("%w: refusing non-regular diagnostic sidecar at %s (%s)", ErrUnsafeDiagnosticSidecar, sidecarPath, sfi.Mode())
+	}
+	sDev, sIno, ok := fileDevIno(sfi)
+	nlink, nlinkOK := fileNlink(sfi)
+	if !ok || !nlinkOK {
+		return fmt.Errorf("%w: unable to verify diagnostic sidecar identity at %s", ErrUnsafeDiagnosticSidecar, sidecarPath)
+	}
+	if sDev == dbDev && sIno == dbIno {
+		return fmt.Errorf("%w: refusing diagnostic sidecar hard-linked to database at %s", ErrUnsafeDiagnosticSidecar, sidecarPath)
+	}
+	if nlink > 1 {
+		return fmt.Errorf("%w: refusing hard-linked diagnostic sidecar at %s (nlink=%d)", ErrUnsafeDiagnosticSidecar, sidecarPath, nlink)
+	}
+	if err := sf.Chmod(0o600); err != nil {
+		// Preserve non-authoritative diagnostic-output compatibility for
+		// ordinary non-unsafe permission or I/O errors.
+		return nil
+	}
+	if err := sf.Truncate(0); err == nil {
+		_, _ = fmt.Fprintf(sf, "owner_id=%s\nsession_id=%s\npid=%d\nacquired_at=%s\n",
+			ownerID, sid, os.Getpid(), time.Now().UTC().Format(time.RFC3339Nano))
+	}
+	return nil
+}
+
 func fileDevIno(fi os.FileInfo) (uint64, uint64, bool) {
 	st, ok := fi.Sys().(*syscall.Stat_t)
 	if !ok || st == nil {
 		return 0, 0, false
 	}
 	return uint64(st.Dev), uint64(st.Ino), true
+}
+
+func fileNlink(fi os.FileInfo) (uint64, bool) {
+	st, ok := fi.Sys().(*syscall.Stat_t)
+	if !ok || st == nil {
+		return 0, false
+	}
+	return uint64(st.Nlink), true
 }
 
 func newSessionID(ownerID string) (string, error) {

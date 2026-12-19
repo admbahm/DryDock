@@ -1,0 +1,150 @@
+--- a/internal/storage/ownership.go
++++ b/internal/storage/ownership.go
+@@ -306,6 +306,11 @@
+ 	if nlink > 1 {
+ 		return fmt.Errorf("%w: refusing hard-linked diagnostic sidecar at %s (nlink=%d)", ErrUnsafeDiagnosticSidecar, sidecarPath, nlink)
+ 	}
++	if err := sf.Chmod(0o600); err != nil {
++		// Preserve non-authoritative diagnostic-output compatibility for
++		// ordinary non-unsafe permission or I/O errors.
++		return nil
++	}
+ 	if err := sf.Truncate(0); err == nil {
+ 		_, _ = fmt.Fprintf(sf, "owner_id=%s\nsession_id=%s\npid=%d\nacquired_at=%s\n",
+ 			ownerID, sid, os.Getpid(), time.Now().UTC().Format(time.RFC3339Nano))
+--- a/internal/storage/ownership_test.go
++++ b/internal/storage/ownership_test.go
+@@ -1479,6 +1479,51 @@
+ 	})
+ 
+ 	t.Run("normal_lifecycle", func(t *testing.T) {
++		assertSidecar := func(sidecarPath, wantOwner, wantSession string) {
++			t.Helper()
++			sfi, err := os.Lstat(sidecarPath)
++			if err != nil {
++				t.Fatalf("stat diagnostic sidecar %s: %v", sidecarPath, err)
++			}
++			if !sfi.Mode().IsRegular() || sfi.Mode().Perm() != 0o600 {
++				t.Fatalf("unexpected sidecar mode %s (perm %#o), want regular 0600", sfi.Mode(), sfi.Mode().Perm())
++			}
++			nlink, ok := fileNlink(sfi)
++			if !ok || nlink != 1 {
++				t.Fatalf("unexpected sidecar nlink=%d ok=%t", nlink, ok)
++			}
++			data, err := os.ReadFile(sidecarPath)
++			if err != nil {
++				t.Fatalf("read sidecar %s: %v", sidecarPath, err)
++			}
++			fields := make(map[string]string)
++			for _, line := range strings.Split(strings.TrimSpace(string(data)), "\n") {
++				k, v, found := strings.Cut(line, "=")
++				if !found {
++					t.Fatalf("malformed diagnostic sidecar line %q", line)
++				}
++				fields[k] = v
++			}
++			if len(fields) != 4 {
++				t.Fatalf("expected 4 diagnostic metadata fields, got %d (%v)", len(fields), fields)
++			}
++			if fields["owner_id"] != wantOwner {
++				t.Fatalf("owner_id=%q, want %q", fields["owner_id"], wantOwner)
++			}
++			if fields["session_id"] != wantSession {
++				t.Fatalf("session_id=%q, want %q", fields["session_id"], wantSession)
++			}
++			wantPID := fmt.Sprintf("%d", os.Getpid())
++			if fields["pid"] != wantPID {
++				t.Fatalf("pid=%q, want %q", fields["pid"], wantPID)
++			}
++			ts, err := time.Parse(time.RFC3339Nano, fields["acquired_at"])
++			if err != nil || ts.IsZero() {
++				t.Fatalf("invalid acquired_at=%q: %v", fields["acquired_at"], err)
++			}
++		}
++
++		// Fresh diagnostic sidecar lifecycle.
+ 		dir := t.TempDir()
+ 		dbPath := filepath.Join(dir, "ledger.db")
+ 		sidecarPath := dbPath + ".owner.lock"
+@@ -1487,24 +1532,7 @@
+ 		if err != nil {
+ 			t.Fatalf("first OpenOwned: %v", err)
+ 		}
+-		sfi, err := os.Lstat(sidecarPath)
+-		if err != nil {
+-			_ = first.Close()
+-			t.Fatalf("stat diagnostic sidecar: %v", err)
+-		}
+-		if !sfi.Mode().IsRegular() || sfi.Mode().Perm() != 0o600 {
+-			_ = first.Close()
+-			t.Fatalf("unexpected sidecar mode: %s", sfi.Mode())
+-		}
+-		data, err := os.ReadFile(sidecarPath)
+-		if err != nil {
+-			_ = first.Close()
+-			t.Fatal(err)
+-		}
+-		if !strings.Contains(string(data), "owner_id=owner-one\n") || !strings.Contains(string(data), "session_id="+first.Lease().SessionID()+"\n") {
+-			_ = first.Close()
+-			t.Fatalf("unexpected sidecar metadata: %q", string(data))
+-		}
++		assertSidecar(sidecarPath, "owner-one", first.Lease().SessionID())
+ 		assertStorageIntegrity(t, first)
+ 		if err := first.Close(); err != nil {
+ 			t.Fatalf("first Close: %v", err)
+@@ -1523,14 +1551,47 @@
+ 		if err != nil {
+ 			t.Fatalf("successor OpenOwned: %v", err)
+ 		}
+-		defer second.Close()
+-		data2, err := os.ReadFile(sidecarPath)
++		assertSidecar(sidecarPath, "owner-two", second.Lease().SessionID())
++		assertStorageIntegrity(t, second)
++		if err := second.Close(); err != nil {
++			t.Fatalf("second Close: %v", err)
++		}
++
++		// Independently pre-existing valid single-link diagnostic file with permissive 0644 mode.
++		dir2 := t.TempDir()
++		dbPath2 := filepath.Join(dir2, "ledger.db")
++		sidecarPath2 := dbPath2 + ".owner.lock"
++		if err := os.WriteFile(sidecarPath2, []byte("preexisting-diagnostic\n"), 0o644); err != nil {
++			t.Fatal(err)
++		}
++		if err := os.Chmod(sidecarPath2, 0o644); err != nil {
++			t.Fatal(err)
++		}
++		preFI, err := os.Lstat(sidecarPath2)
++		if err != nil || preFI.Mode().Perm() != 0o644 {
++			t.Fatalf("expected pre-existing 0644 sidecar before OpenOwned, got %v err=%v", preFI.Mode().Perm(), err)
++		}
++		third, err := OpenOwned(ctx, dbPath2, "owner-preexisting")
+ 		if err != nil {
+-			t.Fatal(err)
+-		}
+-		if !strings.Contains(string(data2), "owner_id=owner-two\n") || !strings.Contains(string(data2), "session_id="+second.Lease().SessionID()+"\n") {
+-			t.Fatalf("successor did not update diagnostic sidecar: %q", string(data2))
+-		}
+-		assertStorageIntegrity(t, second)
++			t.Fatalf("preexisting OpenOwned: %v", err)
++		}
++		assertSidecar(sidecarPath2, "owner-preexisting", third.Lease().SessionID())
++		assertStorageIntegrity(t, third)
++		if err := third.Close(); err != nil {
++			t.Fatalf("third Close: %v", err)
++		}
++		held2, err := probeOwnershipHeld(dbPath2)
++		if err != nil || held2 {
++			t.Fatalf("expected OFD lock dropped after third Close: held=%t err=%v", held2, err)
++		}
++
++		// Successor over the hardened pre-existing diagnostic file.
++		fourth, err := OpenOwned(ctx, dbPath2, "owner-preexisting-next")
++		if err != nil {
++			t.Fatalf("preexisting successor OpenOwned: %v", err)
++		}
++		defer fourth.Close()
++		assertSidecar(sidecarPath2, "owner-preexisting-next", fourth.Lease().SessionID())
++		assertStorageIntegrity(t, fourth)
+ 	})
+ }

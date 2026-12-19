@@ -1,0 +1,15 @@
+=== RUN   TestDiagnosticSidecarIntegrity
+=== RUN   TestDiagnosticSidecarIntegrity/hardlink_sentinel
+=== RUN   TestDiagnosticSidecarIntegrity/hardlink_ledger
+=== RUN   TestDiagnosticSidecarIntegrity/symlink
+=== RUN   TestDiagnosticSidecarIntegrity/non_regular_directory
+=== RUN   TestDiagnosticSidecarIntegrity/non_regular_fifo
+=== RUN   TestDiagnosticSidecarIntegrity/normal_lifecycle
+--- PASS: TestDiagnosticSidecarIntegrity (0.03s)
+    --- PASS: TestDiagnosticSidecarIntegrity/hardlink_sentinel (0.01s)
+    --- PASS: TestDiagnosticSidecarIntegrity/hardlink_ledger (0.01s)
+    --- PASS: TestDiagnosticSidecarIntegrity/symlink (0.00s)
+    --- PASS: TestDiagnosticSidecarIntegrity/non_regular_directory (0.00s)
+    --- PASS: TestDiagnosticSidecarIntegrity/non_regular_fifo (0.00s)
+    --- PASS: TestDiagnosticSidecarIntegrity/normal_lifecycle (0.01s)
+PASS

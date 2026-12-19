@@ -1,0 +1,10 @@
+Post-stop safe cleanup (2026-12-19):
+- Original runner cleanup check failed closed inside macOS Standard Sandbox Mode because
+  `pgrep` returned exit code 3 (`sysmon request failed with error: sysmond service not found` /
+  `pgrep: Cannot get process list`). Because `pgrep_rc != 1`, `runner.py` preserved the scratch
+  directory and wrote `STOP.txt` (`cleanup incomplete`, `runner_exit=1`).
+- Post-stop cleanup removed the leftover disposable scratch directory `/private/tmp/dd005v1-g0jrzf6c`
+  (confirmed `fixtures=[]` during runner teardown and `[]` matching `/private/tmp/dd005v1-*` after
+  removal).
+- Note: Host-wide `pgrep` process-table verification remains NOT VERIFIED inside the macOS sandbox.
+  No retry was performed; the stopped packet is preserved verbatim.

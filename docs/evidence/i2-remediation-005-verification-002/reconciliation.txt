@@ -1,0 +1,14 @@
+frozen_entries_verified=10
+commands_total=42
+commands_exit_0=42
+raw_logs_digest_verified=42
+test_invocations_independently_verified=16
+binaries_built=11
+binaries_executed_macos=10
+binaries_unexecuted_linux_cross=1 (linux-amd64-storage.test)
+distinct_behavioral_top_tests=52
+distinct_behavioral_subtests=126
+distinct_inert_helper_entrypoints=5 (0 behavioral credit)
+process_groups_esrch_verified=42
+cleanup_verified=PASS
+reconcile_status=PASS

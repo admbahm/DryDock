@@ -1,0 +1,15 @@
+=== RUN   TestIndependentStrictJSON
+=== RUN   TestIndependentStrictJSON/case_variant
+=== RUN   TestIndependentStrictJSON/missing_status
+=== RUN   TestIndependentStrictJSON/null_status
+=== RUN   TestIndependentStrictJSON/invalid_utf8
+=== RUN   TestIndependentStrictJSON/unpaired_surrogate
+=== RUN   TestIndependentStrictJSON/duplicate_nested
+--- PASS: TestIndependentStrictJSON (0.00s)
+    --- PASS: TestIndependentStrictJSON/case_variant (0.00s)
+    --- PASS: TestIndependentStrictJSON/missing_status (0.00s)
+    --- PASS: TestIndependentStrictJSON/null_status (0.00s)
+    --- PASS: TestIndependentStrictJSON/invalid_utf8 (0.00s)
+    --- PASS: TestIndependentStrictJSON/unpaired_surrogate (0.00s)
+    --- PASS: TestIndependentStrictJSON/duplicate_nested (0.00s)
+PASS

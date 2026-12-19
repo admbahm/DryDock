@@ -1,0 +1,254 @@
+{
+  "helper_entrypoints": [
+    "TestOwnershipHolderProcess",
+    "TestOwnershipTransferContenderProcess",
+    "TestIndependentObserverMutationHelper",
+    "TestObserverOpenOverlapProcessHelper",
+    "TestB6CrashRecoverySubprocessHelper"
+  ],
+  "full": {
+    "contract": [
+      "TestB1ContractValidationAndExactByteDigest",
+      "TestB1Rejections",
+      "TestB9GenericSecondDomainProfile"
+    ],
+    "storage": [
+      "TestFocusedIntentOrdering",
+      "TestFocusedZeroAttemptSettlement",
+      "TestFocusedReconcileBeforeLate",
+      "TestFocusedOverrunResume",
+      "TestFocusedReviewBinding",
+      "TestFocusedReviewOperationIdentity",
+      "TestReviewEvidenceBindings",
+      "TestUnknownSettlementReviewAndSpendingGates",
+      "TestReconciledUsageConflictAndConcurrentLateCompletion",
+      "TestCurrentNonInspectionCannotEstablishReview",
+      "TestInspectionCompletionRollback",
+      "TestAttemptReconciliationIgnoresZeroSettlement",
+      "TestV2IntentBindingCannotBeReplaced",
+      "TestOwnershipHolderProcess",
+      "TestOwnershipTransferContenderProcess",
+      "TestOwnershipIdentity",
+      "TestOpenObserversDoNotCreateOrMutate",
+      "TestIndependentObserverMutationHelper",
+      "TestPreopenedObserversCannotMutateDuringOwnership",
+      "TestObserverOpenOverlapProcessHelper",
+      "TestOwnershipAcquiredDuringObserverOpenInOtherProcess",
+      "TestOwnershipAcquiredDuringObserverOpen",
+      "TestOwnershipLeaseSpansTransactionResolution",
+      "TestDiagnosticSidecarIntegrity",
+      "Test002ProbeAttemptLimitBypassWithoutStartAttempt",
+      "Test002ProbeReviewEvidenceSelfAttestation",
+      "Test002ProbeLateThenReconcileChargedOnce",
+      "Test002ProbeSchemaV1Rejected",
+      "Test002Lifecycle",
+      "Test002IndependentObservations",
+      "Test002UnsupportedEvidence",
+      "TestB2IdempotentAdmissionAndRevisionIntegrity",
+      "TestB3AtomicTransitionsAndFaultInjection",
+      "TestB4BudgetsMultiResourceReserveUnknownAndOverrun",
+      "TestB5ImmutableOperationsAndIdentityIntegrity",
+      "TestB8PersistenceFailuresOwnershipAndLockTimeout",
+      "TestRegressionAllReviewFindings"
+    ],
+    "controller": [
+      "TestB7GatesNoDispatchNoAcceptedAndUnverifiedArtifactBlocked",
+      "TestB9HistoryLineageAndSecondProfileSurviveRestart",
+      "TestAmendment2ControllerOwnershipRejectsSecondController",
+      "TestBoundReviewWithUnknownUsageThroughController",
+      "Test002ControllerNoAttempt",
+      "TestB6CrashRecoverySubprocessHelper",
+      "TestB6CrashRecoveryScenarios"
+    ]
+  },
+  "required_subtests": {
+    "TestDiagnosticSidecarIntegrity": [
+      "hardlink_sentinel",
+      "hardlink_ledger",
+      "symlink",
+      "non_regular_directory",
+      "non_regular_fifo",
+      "normal_lifecycle"
+    ],
+    "TestB1Rejections": [
+      "duplicate_top_level_key",
+      "duplicate_nested_key",
+      "case_variant_key_rejected",
+      "missing_and_null_expected_exit_code_rejected",
+      "invalid_utf8_and_unpaired_surrogate_rejected",
+      "parsed_integrity_detects_post_parse_mutation",
+      "unknown_field",
+      "trailing_json",
+      "unsupported_version",
+      "traversal_allowed_path",
+      "absolute_allowed_path",
+      "forbidden_overlap",
+      "malformed_base_commit",
+      "malformed_profile_digest",
+      "unresolved_repo",
+      "unresolved_profile",
+      "unresolved_sandbox",
+      "unresolved_worker",
+      "unresolved_artifact",
+      "missing_checks",
+      "missing_criteria",
+      "unknown_criterion_check",
+      "empty_argv",
+      "zero_diff_limit",
+      "attempt_wall_gt_task_wall",
+      "reserve_exceeds_hard_limit",
+      "negative_reserve",
+      "frontier_allowed_enabled",
+      "escalation_enabled",
+      "network_not_none",
+      "env_embedded_secret",
+      "high_risk_class"
+    ],
+    "TestFocusedReviewBinding": [
+      "same_revision_unrelated_summary",
+      "other_task",
+      "old_revision",
+      "completion_other_task",
+      "completion_old_revision"
+    ],
+    "TestReviewEvidenceBindings": [
+      "valid",
+      "operation",
+      "task",
+      "revision",
+      "candidate",
+      "profile",
+      "checks",
+      "policy",
+      "artifact_task",
+      "artifact_revision",
+      "artifact_digest",
+      "artifact_kind"
+    ],
+    "TestReconciledUsageConflictAndConcurrentLateCompletion": [
+      "conflict",
+      "concurrent"
+    ],
+    "Test002ProbeAttemptLimitBypassWithoutStartAttempt": [
+      "no_attempt",
+      "reuse_terminated_attempt"
+    ],
+    "Test002IndependentObservations": [
+      "absent",
+      "missing",
+      "failure",
+      "scope",
+      "digest"
+    ],
+    "Test002UnsupportedEvidence": [
+      "v1",
+      "future-wal",
+      "unknown",
+      "hot-journal"
+    ],
+    "TestB3AtomicTransitionsAndFaultInjection": [
+      "independent_observer_and_owner_invariants",
+      "intent_fault_after_attempt_insert",
+      "intent_fault_after_intent_insert",
+      "intent_fault_after_reservation_0",
+      "intent_fault_after_reservation_1",
+      "intent_fault_after_reservations_insert",
+      "intent_fault_after_task_update",
+      "intent_fault_after_event_insert",
+      "intent_fault_before_commit"
+    ],
+    "TestB8PersistenceFailuresOwnershipAndLockTimeout": [
+      "unsupported_schema_version",
+      "bounded_busy_timeout",
+      "exclusive_ownership_and_independent_handle_safety"
+    ],
+    "TestRegressionAllReviewFindings": [
+      "late_completion_preserves_evidence_and_usage_without_overwriting_state",
+      "storage_blocks_direct_intent_to_awaiting_review"
+    ],
+    "TestB6CrashRecoveryScenarios": [
+      "before_intent_commit",
+      "after_intent_before_completion",
+      "during_completion_before_commit",
+      "after_completion_commit"
+    ],
+    "TestFocusedZeroAttemptSettlement": [
+      "zero_true",
+      "zero_false"
+    ],
+    "TestUnknownSettlementReviewAndSpendingGates": [
+      "AWAITING_REVIEW",
+      "BLOCKED"
+    ],
+    "TestIndependentStrictJSON": [
+      "case_variant",
+      "missing_status",
+      "null_status",
+      "invalid_utf8",
+      "unpaired_surrogate",
+      "duplicate_nested"
+    ],
+    "TestIndependentOwnership": [
+      "symlink",
+      "hardlink",
+      "deleted_lock",
+      "lock_symlink_truncates"
+    ],
+    "TestOwnershipIdentity": [
+      "close/same/absolute",
+      "close/same/relative",
+      "close/same/symlink",
+      "close/same/hardlink",
+      "close/distinct/absolute",
+      "close/distinct/relative",
+      "close/distinct/symlink",
+      "close/distinct/hardlink",
+      "kill/same/absolute",
+      "kill/same/relative",
+      "kill/same/symlink",
+      "kill/same/hardlink",
+      "kill/distinct/absolute",
+      "kill/distinct/relative",
+      "kill/distinct/symlink",
+      "kill/distinct/hardlink",
+      "close",
+      "kill"
+    ],
+    "TestOwnershipLeaseSpansTransactionResolution": [
+      "release/commit",
+      "release/rollback",
+      "close/commit",
+      "close/rollback"
+    ],
+    "TestOpenObserversDoNotCreateOrMutate": [
+      "missing/Open",
+      "missing/OpenReadOnly",
+      "existing/Open",
+      "existing/OpenReadOnly"
+    ]
+  },
+  "independent": {
+    "contract": [
+      "TestIndependentStrictJSON"
+    ],
+    "storage": [
+      "TestIndependentOwnership",
+      "TestIndependentDigestBinding",
+      "TestIndependentAttemptsAndReserve",
+      "TestIndependentUnexpectedSchema",
+      "TestIndependentOwnershipPositiveControls",
+      "TestIndependentConnectionPragmas",
+      "Test003IndependentSQLiteCompatAndDescriptorLifetime",
+      "Test003IndependentFailClosedTargetsAndInodeReplacement"
+    ],
+    "controller": [
+      "TestIndependentLiveOwnerRecovery"
+    ]
+  },
+  "synchronized": [
+    "TestPreopenedObserversCannotMutateDuringOwnership",
+    "TestOwnershipAcquiredDuringObserverOpenInOtherProcess",
+    "TestOwnershipAcquiredDuringObserverOpen",
+    "TestOwnershipLeaseSpansTransactionResolution"
+  ]
+}

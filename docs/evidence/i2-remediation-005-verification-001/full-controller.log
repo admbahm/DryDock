@@ -1,0 +1,23 @@
+=== RUN   TestB7GatesNoDispatchNoAcceptedAndUnverifiedArtifactBlocked
+--- PASS: TestB7GatesNoDispatchNoAcceptedAndUnverifiedArtifactBlocked (0.01s)
+=== RUN   TestB9HistoryLineageAndSecondProfileSurviveRestart
+--- PASS: TestB9HistoryLineageAndSecondProfileSurviveRestart (0.01s)
+=== RUN   TestAmendment2ControllerOwnershipRejectsSecondController
+--- PASS: TestAmendment2ControllerOwnershipRejectsSecondController (0.01s)
+=== RUN   TestBoundReviewWithUnknownUsageThroughController
+--- PASS: TestBoundReviewWithUnknownUsageThroughController (0.00s)
+=== RUN   Test002ControllerNoAttempt
+--- PASS: Test002ControllerNoAttempt (0.00s)
+=== RUN   TestB6CrashRecoverySubprocessHelper
+--- PASS: TestB6CrashRecoverySubprocessHelper (0.00s)
+=== RUN   TestB6CrashRecoveryScenarios
+=== RUN   TestB6CrashRecoveryScenarios/before_intent_commit
+=== RUN   TestB6CrashRecoveryScenarios/after_intent_before_completion
+=== RUN   TestB6CrashRecoveryScenarios/during_completion_before_commit
+=== RUN   TestB6CrashRecoveryScenarios/after_completion_commit
+--- PASS: TestB6CrashRecoveryScenarios (0.06s)
+    --- PASS: TestB6CrashRecoveryScenarios/before_intent_commit (0.02s)
+    --- PASS: TestB6CrashRecoveryScenarios/after_intent_before_completion (0.02s)
+    --- PASS: TestB6CrashRecoveryScenarios/during_completion_before_commit (0.01s)
+    --- PASS: TestB6CrashRecoveryScenarios/after_completion_commit (0.01s)
+PASS
