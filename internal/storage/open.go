@@ -3,6 +3,7 @@ package storage
 import (
 	"context"
 	"database/sql"
+	"database/sql/driver"
 	"errors"
 	"fmt"
 	"io"
@@ -37,8 +38,7 @@ type DBInfo struct {
 type FaultHook func(point string) error
 
 // Store owns a serialized SQLite handle. Opening a Store never triggers crash
-// recovery automatically. When another live controller holds exclusive
-// ownership, Open automatically fences the handle to read-only observer mode.
+// recovery automatically. Unleased stores are read-only observers.
 type Store struct {
 	db        *sql.DB
 	dbPath    string
@@ -53,8 +53,9 @@ type Store struct {
 }
 
 // OpenOwned acquires exclusive controller ownership on dbPath and opens a
-// writable Store fenced by that lease. Fails closed with ErrControllerOwned if
-// another live controller owns the database.
+// writable Store fenced by that lease. It is the only open path that creates
+// or initializes a ledger. Fails closed with ErrControllerOwned if another
+// live controller owns the database.
 func OpenOwned(ctx context.Context, dbPath, ownerID string) (*Store, error) {
 	if strings.TrimSpace(dbPath) == "" || dbPath == ":memory:" || strings.HasPrefix(dbPath, "file::memory:") {
 		return nil, errors.New("storage requires a local filesystem path (in-memory databases cannot verify WAL durability)")
@@ -74,33 +75,30 @@ func OpenOwned(ctx context.Context, dbPath, ownerID string) (*Store, error) {
 	return s, nil
 }
 
-// OpenReadOnly opens an existing database strictly for read-only observation
-// (PRAGMA query_only = ON). All mutating operations and recovery fail closed
-// with ErrOwnershipRequired.
+// OpenReadOnly opens an existing compatible database for read-only observation.
+// It never creates or initializes a database. All mutating operations and
+// recovery fail closed with ErrOwnershipRequired.
 func OpenReadOnly(ctx context.Context, dbPath string) (*Store, error) {
-	return openInternal(ctx, dbPath, true, nil, false)
+	return openObserver(ctx, dbPath, nil)
 }
 
-// Open opens or initializes a SQLite database at dbPath on a local filesystem.
-// If another live controller currently holds exclusive ownership on dbPath,
-// Open automatically enters read-only observer mode so unleased handles cannot
-// mutate live controller state.
+// Open opens an existing compatible SQLite database at dbPath as a read-only
+// observer. Creation and initialization require OpenOwned.
 func Open(ctx context.Context, dbPath string) (*Store, error) {
-	if strings.TrimSpace(dbPath) == "" || dbPath == ":memory:" || strings.HasPrefix(dbPath, "file::memory:") {
-		return nil, errors.New("storage requires a local filesystem path (in-memory databases cannot verify WAL durability)")
-	}
-	absPath, err := filepath.Abs(dbPath)
-	if err != nil {
-		return nil, fmt.Errorf("resolve db path: %w", err)
-	}
-	owned, err := probeOwnershipHeld(absPath)
-	if err != nil {
-		return nil, fmt.Errorf("probe controller ownership: %w", err)
-	}
-	return openInternal(ctx, absPath, owned, nil, false)
+	return openObserver(ctx, dbPath, nil)
 }
 
 func openInternal(ctx context.Context, dbPath string, readOnly bool, lease *OwnershipLease, ownsLease bool) (*Store, error) {
+	return openInternalWithHook(ctx, dbPath, readOnly, lease, ownsLease, nil)
+}
+
+// openObserver's optional barrier is a deterministic test seam between schema
+// preflight and SQLite connection setup; production callers pass nil.
+func openObserver(ctx context.Context, dbPath string, beforeConnect func()) (*Store, error) {
+	return openInternalWithHook(ctx, dbPath, true, nil, false, beforeConnect)
+}
+
+func openInternalWithHook(ctx context.Context, dbPath string, readOnly bool, lease *OwnershipLease, ownsLease bool, beforeConnect func()) (*Store, error) {
 	if strings.TrimSpace(dbPath) == "" || dbPath == ":memory:" || strings.HasPrefix(dbPath, "file::memory:") {
 		return nil, errors.New("storage requires a local filesystem path (in-memory databases cannot verify WAL durability)")
 	}
@@ -114,7 +112,15 @@ func openInternal(ctx context.Context, dbPath string, readOnly bool, lease *Owne
 			return nil, err
 		}
 	}
+	if beforeConnect != nil {
+		beforeConnect()
+	}
 	dsn := buildDSN(absPath)
+	if readOnly {
+		dsn = buildReadOnlyDSN(absPath)
+	} else if lease == nil || !lease.Active(absPath) {
+		return nil, ErrOwnershipRequired
+	}
 	db, err := sql.Open("sqlite", dsn)
 	if err != nil {
 		return nil, fmt.Errorf("open sqlite: %w", err)
@@ -158,6 +164,15 @@ func buildDSN(absPath string) string {
 	q.Add("_pragma", "recursive_triggers(ON)")
 	q.Add("_pragma", "journal_mode(WAL)")
 	q.Add("_pragma", "synchronous(FULL)")
+	return (&url.URL{Scheme: "file", Path: absPath, RawQuery: q.Encode()}).String()
+}
+
+func buildReadOnlyDSN(absPath string) string {
+	q := url.Values{}
+	q.Set("mode", "ro")
+	q.Add("_pragma", fmt.Sprintf("busy_timeout(%d)", RequiredBusyTimeoutMS))
+	q.Add("_pragma", "foreign_keys(ON)")
+	q.Add("_pragma", "recursive_triggers(ON)")
 	return (&url.URL{Scheme: "file", Path: absPath, RawQuery: q.Encode()}).String()
 }
 
@@ -350,7 +365,8 @@ func verifyExistingSchemaV2(ctx context.Context, conn *sql.Conn) (int, error) {
 }
 
 // Close closes the underlying database handle and releases the ownership lease
-// if this Store owns it.
+// if this Store owns it. Closing the database first lets active transactions
+// resolve before lease release can transfer authority.
 func (s *Store) Close() error {
 	var firstErr error
 	if s.db != nil {
@@ -403,14 +419,11 @@ func (s *Store) injectFault(point string) error {
 	return nil
 }
 
-func (s *Store) requireWritable() error {
-	if s.readOnly {
-		return ErrOwnershipRequired
+func (s *Store) beginMutation() (func(), error) {
+	if s.readOnly || s.lease == nil {
+		return nil, ErrOwnershipRequired
 	}
-	if s.lease != nil && !s.lease.Active(s.dbPath) {
-		return ErrOwnershipRequired
-	}
-	return nil
+	return s.lease.beginMutation(s.dbPath)
 }
 
 func (s *Store) ownerSessionID() string {
@@ -420,13 +433,15 @@ func (s *Store) ownerSessionID() string {
 	return s.sessionID
 }
 
-// withImmediateTx runs fn inside an explicit BEGIN IMMEDIATE transaction on a
-// single pinned *sql.Conn so SQLite acquires the write lock up front without
-// deferred-lock upgrade races.
+// withImmediateTx holds the store's exclusive ownership guard through fn and
+// transaction resolution, using one pinned *sql.Conn so SQLite acquires its
+// write lock up front without deferred-lock upgrade races.
 func (s *Store) withImmediateTx(ctx context.Context, fn func(conn *sql.Conn) error) error {
-	if err := s.requireWritable(); err != nil {
+	release, err := s.beginMutation()
+	if err != nil {
 		return err
 	}
+	defer release()
 	conn, err := s.db.Conn(ctx)
 	if err != nil {
 		return fmt.Errorf("acquire connection: %w", err)
@@ -434,24 +449,34 @@ func (s *Store) withImmediateTx(ctx context.Context, fn func(conn *sql.Conn) err
 	defer conn.Close()
 
 	if _, err := conn.ExecContext(ctx, "BEGIN IMMEDIATE"); err != nil {
-		return fmt.Errorf("begin immediate: %w", err)
+		return rollbackImmediateTx(conn, fmt.Errorf("begin immediate: %w", err))
 	}
 
 	if err := fn(conn); err != nil {
-		_, _ = conn.ExecContext(context.Background(), "ROLLBACK")
-		return err
+		return rollbackImmediateTx(conn, err)
 	}
 
 	if err := s.injectFault("before_commit"); err != nil {
-		_, _ = conn.ExecContext(context.Background(), "ROLLBACK")
-		return err
+		return rollbackImmediateTx(conn, err)
 	}
 
 	if _, err := conn.ExecContext(ctx, "COMMIT"); err != nil {
-		_, _ = conn.ExecContext(context.Background(), "ROLLBACK")
-		return fmt.Errorf("commit transaction: %w", err)
+		return rollbackImmediateTx(conn, fmt.Errorf("commit transaction: %w", err))
 	}
 	return nil
+}
+
+func rollbackImmediateTx(conn *sql.Conn, cause error) error {
+	if _, err := conn.ExecContext(context.Background(), "ROLLBACK"); err != nil {
+		// A failed SQL rollback must not return a possibly transactional
+		// connection to the pool after the ownership guard is released.
+		discardErr := conn.Raw(func(any) error { return driver.ErrBadConn })
+		if discardErr != nil && !errors.Is(discardErr, driver.ErrBadConn) {
+			err = errors.Join(err, fmt.Errorf("discard unresolved transaction connection: %w", discardErr))
+		}
+		return errors.Join(cause, fmt.Errorf("rollback transaction: %w", err))
+	}
+	return cause
 }
 
 // CheckIntegrity runs PRAGMA integrity_check and PRAGMA foreign_key_check.

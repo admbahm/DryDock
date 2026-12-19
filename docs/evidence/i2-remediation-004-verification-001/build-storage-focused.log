@@ -1,0 +1,9 @@
+started_utc=2026-12-19T17:29:37Z
+cwd=/Users/adam/dev/cross/DryDock
+GOTOOLCHAIN=local GOPROXY=off GOSUMDB=off GOWORK=off GOFLAGS=
+GOCACHE=/var/folders/fy/6pbmgbq14n14dwlwssb4clwm0000gn/T//drydock-rem004v001.5Jo0Kx/cache GOMODCACHE=/Users/adam/go/pkg/mod TMPDIR=/var/folders/fy/6pbmgbq14n14dwlwssb4clwm0000gn/T//drydock-rem004v001.5Jo0Kx/tmp
+argv= go test -c -o /var/folders/fy/6pbmgbq14n14dwlwssb4clwm0000gn/T//drydock-rem004v001.5Jo0Kx/bin/storage-focused.test ./internal/storage
+# drydock/internal/storage [drydock/internal/storage.test]
+internal/storage/ownership_test.go:954:25: undefined: sql.ErrDBClosed
+finished_utc=2026-12-19T17:29:42Z
+exit_code=1

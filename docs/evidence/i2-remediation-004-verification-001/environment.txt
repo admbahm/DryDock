@@ -1,0 +1,55 @@
+recorded_utc=2026-12-19T17:29:31Z
+branch=feat/i2-persistent-control-plane
+head=5102d99b7a88d806c5bd24af25f88aacdfae3c22
+parent=db741204176f5ef0f8bdec17152531152bf897b5
+go_version=go version go1.24.5 darwin/arm64
+os_release:
+ProductName:		macOS
+ProductVersion:		27.2.1
+BuildVersion:		26B131
+kernel=Darwin bridge 27.2.0 Darwin Kernel Version 27.2.0: Wed Oct 14 23:44:56 PDT 2026; root:xnu-13432.41.4~25/RELEASE_ARM64_T6041 arm64
+architecture=arm64
+go_executable=/opt/homebrew/bin/go
+cpu_count=14
+memory_bytes=38654705664
+filesystem_type=/
+filesystem_usage:
+Filesystem   512-blocks       Used Available Capacity  Mounted on
+/dev/disk3s5 1942700360 1196523552 696934640    64%    /System/Volumes/Data
+go_environment:
+darwin
+arm64
+1
+/opt/homebrew/Cellar/go/1.24.5/libexec
+/Users/adam/go/pkg/mod
+local
+off
+off
+isolated_build_cache=/var/folders/fy/6pbmgbq14n14dwlwssb4clwm0000gn/T//drydock-rem004v001.5Jo0Kx/cache
+isolated_test_tmpdir=/var/folders/fy/6pbmgbq14n14dwlwssb4clwm0000gn/T//drydock-rem004v001.5Jo0Kx/tmp
+repository_status_before_behavioral_checks:
+## feat/i2-persistent-control-plane
+ M internal/storage/correctness_test.go
+ M internal/storage/open.go
+ M internal/storage/ownership.go
+ M internal/storage/ownership_test.go
+ M internal/storage/review002_test.go
+ M internal/storage/store_test.go
+?? docs/evidence/i2-remediation-004-local/README.md
+?? docs/evidence/i2-remediation-004-local/acceptance.md
+?? docs/evidence/i2-remediation-004-local/manifest.sha256
+?? docs/evidence/i2-remediation-004-local/source.sha256
+?? docs/evidence/i2-remediation-004-verification-001/README.md
+?? docs/evidence/i2-remediation-004-verification-001/acceptance.md
+?? docs/evidence/i2-remediation-004-verification-001/candidate-initial.md
+?? docs/evidence/i2-remediation-004-verification-001/environment.txt
+?? docs/evidence/i2-remediation-004-verification-001/execution-scope.md
+?? docs/evidence/i2-remediation-004-verification-001/findings-disposition.md
+?? docs/evidence/i2-remediation-004-verification-001/followup-test-changes.md
+?? docs/evidence/i2-remediation-004-verification-001/independent-assertions.md
+?? docs/evidence/i2-remediation-004-verification-001/independent-overlay.json
+?? docs/evidence/i2-remediation-004-verification-001/verification-runner.sh
+?? docs/investigations/issue-1/independent-local-pipe.json
+?? docs/investigations/issue-1/local-pipe.json
+?? docs/investigations/issue-1/local-pipe.py
+?? tools/m0probe/reproduce_backpressure.py

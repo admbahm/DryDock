@@ -1,0 +1,7 @@
+started_utc=2026-12-19T17:29:37Z
+cwd=/Users/adam/dev/cross/DryDock
+GOTOOLCHAIN=local GOPROXY=off GOSUMDB=off GOWORK=off GOFLAGS=
+GOCACHE=/var/folders/fy/6pbmgbq14n14dwlwssb4clwm0000gn/T//drydock-rem004v001.5Jo0Kx/cache GOMODCACHE=/Users/adam/go/pkg/mod TMPDIR=/var/folders/fy/6pbmgbq14n14dwlwssb4clwm0000gn/T//drydock-rem004v001.5Jo0Kx/tmp
+argv= git diff --check
+finished_utc=2026-12-19T17:29:37Z
+exit_code=0

@@ -1,0 +1,2 @@
+{"LANG": "C.UTF-8", "GOTOOLCHAIN": "local", "GOPROXY": "off", "GOSUMDB": "off", "GOWORK": "off", "GOFLAGS": "", "GOENV": "off", "GOCACHE": "/private/tmp/dd004v3-wyyrf6ea/cache", "TMPDIR": "/private/tmp/dd004v3-wyyrf6ea/build", "GOTELEMETRY": "off"}
+['/dev/disk3s5 on /System/Volumes/Data (apfs, local, journaled, nobrowse, protect, root data)']

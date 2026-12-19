@@ -1,0 +1,13 @@
+--- before.go.txt
++++ internal/storage/ownership_test.go
+@@ -951,7 +951,9 @@
+ 	t.Helper()
+ 	for {
+ 		conn, err := db.Conn(ctx)
+-		if errors.Is(err, sql.ErrDBClosed) {
++		// Go 1.24.5 keeps database/sql's errDBClosed private. Match only its
++		// exact pool error with a live context. Other errors must fail the test.
++		if err != nil && ctx.Err() == nil && err.Error() == "sql: database is closed" {
+ 			return
+ 		}
+ 		if err != nil {

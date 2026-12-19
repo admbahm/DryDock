@@ -1,0 +1,26 @@
+started_utc=2026-12-19T17:29:35Z
+cwd=/Users/adam/dev/cross/DryDock
+GOTOOLCHAIN=local GOPROXY=off GOSUMDB=off GOWORK=off GOFLAGS=
+GOCACHE=/var/folders/fy/6pbmgbq14n14dwlwssb4clwm0000gn/T//drydock-rem004v001.5Jo0Kx/cache GOMODCACHE=/Users/adam/go/pkg/mod TMPDIR=/var/folders/fy/6pbmgbq14n14dwlwssb4clwm0000gn/T//drydock-rem004v001.5Jo0Kx/tmp
+argv= bash -c set\ -euo\ pipefail\;\ while\ read\ -r\ expected\ path\;\ do\ if\ \[\ \"\$path\"\ =\ \"internal/storage/ownership_test.go\"\ \]\;\ then\ if\ \[\ \"\$expected\"\ \!=\ \"cb542ea02630497f824a64e7bf28d77ea64285bcad80fa0ebeaf0d068936dbc3\"\ \]\;\ then\ printf\ \"unexpected\ starting-candidate\ hash\ for\ %s:\ %s\\n\"\ \"\$path\"\ \"\$expected\"\;\ exit\ 1\;\ fi\;\ printf\ \"EXPECTED_FOLLOWUP_DIFFERENCE\ %s\ original=%s\ current=%s\\n\"\ \"\$path\"\ \"\$expected\"\ \"\$\(shasum\ -a\ 256\ \"\$path\"\ \|\ awk\ \"\{print\ \\\$1\}\"\)\"\;\ continue\;\ fi\;\ actual=\$\(shasum\ -a\ 256\ \"\$path\"\ \|\ awk\ \"\{print\ \\\$1\}\"\)\;\ if\ \[\ \"\$actual\"\ \!=\ \"\$expected\"\ \]\;\ then\ printf\ \"MISMATCH\ %s\ expected=%s\ actual=%s\\n\"\ \"\$path\"\ \"\$expected\"\ \"\$actual\"\;\ exit\ 1\;\ fi\;\ printf\ \"PASS\ %s\ %s\\n\"\ \"\$path\"\ \"\$actual\"\;\ done\ \<\ docs/evidence/i2-remediation-004-local/source.sha256
+PASS go.mod d1c927f8d48d569e232ad16d4c3d175b2fff4c3e4c70e23a7d2c6de73ed69bf6
+PASS go.sum b4cd8ca85cebbb7db63cfc66aa00ec7752b57fdf769d97ed9cfc2f9bbdeb654d
+PASS internal/contract/contract.go 5e113ba0e90944d1f8bb8fbb01d8e04e4e3acc24e835d9288cdaab25f812bfab
+PASS internal/contract/contract_test.go 1e7bfcdeaaa23bb30f821e78cf539b500913286dcf83ce3ee87866bba4ea06ac
+PASS internal/contract/validate.go 4819e5cd64a3529266ff7214af073e6a7367071b1ffc4b93a9af9be89dbd3127
+PASS internal/controller/controller.go 35756332d0602b4c727586b367af035d25d8d6eb322a6330327ede71be0cdf20
+PASS internal/controller/controller_test.go 516b464be1b09aa5cb93cdebdc206fc8ec4e7e35f791d50ef973783d36069374
+PASS internal/controller/correctness_test.go 7297628c5fac87b6f17770ef99a1f628bf670208a642890c5eb9e0474b082986
+PASS internal/controller/crash_test.go 3cdd768206e115a8acc4ad73a2e72f8aaaa7f763f5759445e04585b7485da924
+PASS internal/controller/recovery.go 5a4441dbf96e6a3459d62da65203602c3aafe2bf26b2b997d2e3b9801aa62c7a
+PASS internal/sandbox/preflight.go 9ce8e4ab20134a9e23d9ae28d67c41bd679a63e9d7f3bd1c0892fee838adb18c
+PASS internal/storage/correctness_test.go 79eef2ac64ef6a4fe875dec38c76432d35740729b0c3e1b528247083574596c3
+PASS internal/storage/inspection.go b692bf52ddba5d6ac2b5044d82eebd65aaf157987172ecd69457ece910249061
+PASS internal/storage/open.go b05e4f12efe6ddb1447e642f1ad9807e3007b657f8e7cf346f2af95570ddefa8
+PASS internal/storage/ownership.go 3362d0cd07ee635d58a314de22ab39238b256b22c0248d7768d4b067a331a23d
+EXPECTED_FOLLOWUP_DIFFERENCE internal/storage/ownership_test.go original=cb542ea02630497f824a64e7bf28d77ea64285bcad80fa0ebeaf0d068936dbc3 current=3c509aba44cd3976ab0110136c24d88bc29287dcc6cd1440f1e57faaa7743da7
+PASS internal/storage/review002_test.go 737670ef3d3b169d4aa4bcecde7729b3f83915c2c1a4fc11f83e53d512e3f953
+PASS internal/storage/schema.go c10188543ab4a5294c0772c82d2999cbc59e1812de392641cf757dcf2d927ce1
+PASS internal/storage/store.go b578f3b73792be903b574585bc019c4fe06bbeca26afd995e74480303795751d
+finished_utc=2026-12-19T17:29:35Z
+exit_code=0

@@ -81,7 +81,18 @@ For B3 and the DD-E01/05 ledger boundary, [Q02 macOS 002](evidence/i2-macos-q02-
 failed schedule 1 on `db74120`. The owner read back a competing intent,
 attempt and reservations. F-01 blocks acceptance. F-02 requires wider proof.
 [Alternative 3](decisions.md#i2-remediation-004) requires owned initialization
-and exclusive authority through transaction resolution and transfer. Require
-owner controls, unchanged state on denial and preserved DD-E09/10 assertions.
-Q02 remains suspended. B6 live recovery, B8 remaining checks, Q03, complete
-B1–B9 coverage, full Linux Q07 and owner acceptance remain outstanding.
+and exclusive authority through transaction resolution and transfer. On 2026-12-19
+the owner accepted Remediation 004 within implementation scope based on macOS
+[Verification 003](evidence/i2-remediation-004-verification-003/README.md) and
+Antigravity Review 003 ([disposition](evidence/i2-remediation-004-disposition.md)),
+preserving DD-E09/10 and Q01 regressions and recording the 12-path mutation inventory
+(three paths with direct observer-denial assertions, one separately tested schema
+observation and initialization-prevention path, and eight remaining paths without
+individual direct observer-denial assertions) plus un-injected SQL rollback-command
+failure (assigned to Q04B #14). #22 remains open pending formal confirmation; for
+Schedule 5 (diagnostic sidecar hard-link concern, no formal qualification result),
+the owner selected Option B (pre-Q02 engineering disposition under I2 Remediation 005),
+and Q02 remains suspended pending that work and separate authorization for
+[macOS requalification](q02-assignment.md). B6 live recovery,
+B8 remaining checks, Q03, complete B1–B9 coverage, Linux Q02/Q07 and owner acceptance
+remain outstanding.

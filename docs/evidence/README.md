@@ -49,6 +49,10 @@ never silently sanitize or regenerate the historical manifest.
 | [i2-linux-q01-001](i2-linux-q01-001/README.md) | Attempt 1 INCONCLUSIVE, attempt 2 PASS on Linux ext4. See the separate [independent review summary and owner disposition](i2-linux-q01-001-disposition.md) for F-01 through F-05. |
 | [i2-macos-q02-001](i2-macos-q02-001/README.md) | INCONCLUSIVE. The control occupied the active-attempt slot. |
 | [i2-macos-q02-002](i2-macos-q02-002/README.md) | FAIL on schedule 1. See the [independent review summary and owner disposition](i2-macos-q02-disposition.md) for both outcomes and digests. |
+| [i2-remediation-004-local](i2-remediation-004-local/README.md) | Junie local implementation summary for Alternative 3 (Review 001: ADDITIONAL VERIFICATION REQUIRED due to missing raw logs and Schedule 3 test issue). |
+| [i2-remediation-004-verification-001](i2-remediation-004-verification-001/README.md) | Historical stopped verification attempt (failed compile gate on undefined `sql.ErrDBClosed`; Review 002). Empty nested directory left untouched. |
+| [i2-remediation-004-verification-002](i2-remediation-004-verification-002/README.md) | Historical stopped verification attempt (Schedule 3 child contender `signal: killed` during cleanup). |
+| [i2-remediation-004-verification-003](i2-remediation-004-verification-003/README.md) | PASS on macOS 27.2.1 arm64 APFS (59 commands, 35 selections, 32 clean child exits, 10 compatible independent assertions, race/coverage, vet). See [independent review summary and owner disposition](i2-remediation-004-disposition.md). |
 
 Closed I2 and investigation records receive the same preservation discipline as
 M0 specimens. Keep their manifests and findings unchanged. A new candidate with

@@ -1,0 +1,184 @@
+started_utc=2026-12-19T17:29:36Z
+cwd=/Users/adam/dev/cross/DryDock
+GOTOOLCHAIN=local GOPROXY=off GOSUMDB=off GOWORK=off GOFLAGS=
+GOCACHE=/var/folders/fy/6pbmgbq14n14dwlwssb4clwm0000gn/T//drydock-rem004v001.5Jo0Kx/cache GOMODCACHE=/Users/adam/go/pkg/mod TMPDIR=/var/folders/fy/6pbmgbq14n14dwlwssb4clwm0000gn/T//drydock-rem004v001.5Jo0Kx/tmp
+argv= go list -deps -test -f \{\{.ImportPath\}\}\ \{\{join\ .Imports\ \"\ \"\}\} ./internal/contract ./internal/storage ./internal/controller
+internal/goarch 
+unsafe 
+internal/abi internal/goarch unsafe
+internal/unsafeheader unsafe
+internal/cpu unsafe
+internal/bytealg internal/cpu unsafe
+internal/byteorder 
+internal/chacha8rand internal/byteorder internal/goarch unsafe
+internal/coverage/rtcov unsafe
+internal/godebugs 
+internal/goexperiment 
+internal/goos 
+internal/profilerecord 
+internal/runtime/atomic internal/cpu unsafe
+internal/runtime/exithook internal/runtime/atomic unsafe
+internal/asan unsafe
+internal/msan unsafe
+internal/race internal/abi unsafe
+internal/runtime/math internal/goarch
+internal/runtime/sys internal/cpu internal/goarch internal/goos
+internal/runtime/maps internal/abi internal/asan internal/goarch internal/msan internal/race internal/runtime/math internal/runtime/sys unsafe
+internal/stringslite internal/bytealg unsafe
+runtime internal/abi internal/bytealg internal/byteorder internal/chacha8rand internal/coverage/rtcov internal/cpu internal/goarch internal/godebugs internal/goexperiment internal/goos internal/profilerecord internal/runtime/atomic internal/runtime/exithook internal/runtime/maps internal/runtime/math internal/runtime/sys internal/stringslite unsafe
+internal/reflectlite internal/abi internal/goarch internal/unsafeheader runtime unsafe
+errors internal/reflectlite unsafe
+sync/atomic unsafe
+internal/sync internal/abi internal/goarch internal/race sync/atomic unsafe
+sync internal/race internal/sync runtime sync/atomic unsafe
+io errors sync
+iter internal/race runtime unsafe
+math/bits unsafe
+unicode 
+unicode/utf8 
+bytes errors internal/bytealg io iter math/bits unicode unicode/utf8 unsafe
+hash io
+math math/bits unsafe
+strconv errors internal/bytealg internal/stringslite math math/bits unicode/utf8
+crypto hash io strconv
+internal/bisect runtime sync sync/atomic
+internal/godebug internal/bisect internal/godebugs sync sync/atomic unsafe
+crypto/internal/fips140deps/godebug internal/godebug
+strings errors internal/abi internal/bytealg internal/stringslite io iter math/bits sync unicode unicode/utf8 unsafe
+crypto/internal/fips140 crypto/internal/fips140deps/godebug errors io runtime strings unsafe
+crypto/internal/fips140/alias unsafe
+crypto/internal/fips140deps/byteorder internal/byteorder
+crypto/internal/fips140deps/cpu internal/cpu internal/goarch
+crypto/internal/impl strings
+crypto/internal/fips140/sha256 bytes crypto/internal/fips140 crypto/internal/fips140deps/byteorder crypto/internal/fips140deps/cpu crypto/internal/impl errors math/bits
+crypto/internal/fips140/subtle crypto/internal/fips140/alias
+crypto/internal/fips140/sha3 bytes crypto/internal/fips140 crypto/internal/fips140/subtle crypto/internal/fips140deps/byteorder crypto/internal/fips140deps/cpu errors math/bits unsafe
+crypto/internal/fips140/sha512 bytes crypto/internal/fips140 crypto/internal/fips140deps/byteorder crypto/internal/fips140deps/cpu crypto/internal/impl errors math/bits
+crypto/internal/fips140/hmac bytes crypto/internal/fips140 crypto/internal/fips140/sha256 crypto/internal/fips140/sha3 crypto/internal/fips140/sha512 errors
+crypto/internal/fips140/check crypto/internal/fips140 crypto/internal/fips140/hmac crypto/internal/fips140/sha256 crypto/internal/fips140deps/byteorder crypto/internal/fips140deps/godebug io unsafe
+crypto/internal/fips140/aes bytes crypto/internal/fips140 crypto/internal/fips140/alias crypto/internal/fips140/check crypto/internal/fips140/subtle crypto/internal/fips140deps/byteorder crypto/internal/fips140deps/cpu crypto/internal/fips140deps/godebug crypto/internal/impl errors math/bits strconv
+internal/itoa 
+internal/oserror errors
+syscall errors internal/abi internal/asan internal/bytealg internal/byteorder internal/goarch internal/itoa internal/msan internal/oserror internal/race runtime sync sync/atomic unsafe
+internal/syscall/unix internal/abi runtime syscall unsafe
+path errors internal/bytealg unicode/utf8
+cmp 
+slices cmp iter math/bits unsafe
+time errors internal/bytealg internal/godebug internal/stringslite math/bits runtime sync syscall unsafe
+io/fs errors internal/bytealg internal/oserror io path slices time unicode/utf8
+internal/filepathlite errors internal/bytealg internal/stringslite io/fs slices
+internal/poll errors internal/itoa internal/syscall/unix io runtime sync sync/atomic syscall time unsafe
+internal/syscall/execenv syscall
+internal/testlog sync sync/atomic unsafe
+os errors internal/bytealg internal/filepathlite internal/itoa internal/poll internal/stringslite internal/syscall/execenv internal/syscall/unix internal/testlog io io/fs runtime slices sync sync/atomic syscall time unsafe
+crypto/internal/sysrand internal/syscall/unix os sync sync/atomic time unsafe
+crypto/internal/entropy crypto/internal/sysrand
+math/rand/v2 errors internal/byteorder internal/chacha8rand math math/bits unsafe
+crypto/internal/randutil io math/rand/v2
+crypto/internal/fips140/drbg bytes crypto/internal/entropy crypto/internal/fips140 crypto/internal/fips140/aes crypto/internal/fips140/check crypto/internal/fips140/subtle crypto/internal/fips140deps/byteorder crypto/internal/randutil crypto/internal/sysrand errors io math/bits sync
+crypto/internal/fips140/aes/gcm crypto/internal/fips140 crypto/internal/fips140/aes crypto/internal/fips140/alias crypto/internal/fips140/check crypto/internal/fips140/drbg crypto/internal/fips140/subtle crypto/internal/fips140deps/byteorder crypto/internal/fips140deps/cpu crypto/internal/impl errors math
+crypto/internal/fips140only crypto/internal/fips140/drbg crypto/internal/fips140/sha256 crypto/internal/fips140/sha3 crypto/internal/fips140/sha512 hash internal/godebug io
+crypto/subtle crypto/internal/fips140/subtle internal/runtime/sys runtime
+crypto/cipher bytes crypto/internal/fips140/aes crypto/internal/fips140/aes/gcm crypto/internal/fips140/alias crypto/internal/fips140only crypto/subtle errors internal/byteorder io
+crypto/internal/boring/sig 
+crypto/internal/boring crypto crypto/cipher crypto/internal/boring/sig hash
+crypto/sha256 crypto crypto/internal/boring crypto/internal/fips140/sha256 hash
+reflect errors internal/abi internal/bytealg internal/goarch internal/itoa internal/race internal/runtime/maps internal/runtime/sys internal/unsafeheader iter math runtime strconv sync unicode unicode/utf8 unsafe
+internal/fmtsort cmp reflect slices
+fmt errors internal/fmtsort io math os reflect slices strconv sync unicode/utf8
+encoding/hex errors fmt io slices strings
+encoding 
+encoding/binary errors io math reflect slices sync
+encoding/base64 encoding/binary io slices strconv
+unicode/utf16 
+encoding/json bytes cmp encoding encoding/base64 errors fmt io math reflect slices strconv strings sync unicode unicode/utf16 unicode/utf8 unsafe
+drydock/internal/contract bytes crypto/sha256 encoding/hex encoding/json errors fmt io math reflect strconv strings time unicode/utf8
+context errors internal/reflectlite sync sync/atomic time
+math/rand internal/godebug math sync sync/atomic unsafe
+math/big bytes errors fmt internal/byteorder io math math/bits math/rand strconv strings sync unsafe
+crypto/rand crypto/internal/boring crypto/internal/fips140 crypto/internal/fips140/drbg crypto/internal/fips140only crypto/internal/randutil crypto/internal/sysrand errors io math/big unsafe
+database/sql/driver context errors fmt reflect strconv time
+maps iter unsafe
+database/sql bytes context database/sql/driver errors fmt io maps math/rand/v2 reflect runtime slices strconv sync sync/atomic time unicode unicode/utf8 unsafe
+sort internal/reflectlite math/bits slices
+golang.org/x/sys/unix bytes fmt runtime sort strings sync syscall time unsafe
+bufio bytes errors io strings unicode/utf8
+regexp/syntax slices sort strconv strings unicode unicode/utf8
+regexp bytes io regexp/syntax slices strconv strings sync unicode unicode/utf8
+github.com/dustin/go-humanize bytes errors fmt math math/big regexp sort strconv strings time unicode
+crypto/md5 crypto crypto/internal/fips140only errors hash internal/byteorder math/bits
+crypto/sha1 crypto crypto/internal/boring crypto/internal/fips140only errors hash internal/byteorder internal/cpu math/bits
+vendor/golang.org/x/net/dns/dnsmessage errors
+vendor/golang.org/x/net/route errors os runtime syscall unsafe
+internal/nettrace 
+internal/singleflight sync
+weak internal/abi runtime unsafe
+unique internal/abi internal/stringslite internal/sync runtime sync unsafe weak
+net/netip cmp errors internal/bytealg internal/byteorder internal/itoa math math/bits strconv unique
+net cmp context errors vendor/golang.org/x/net/dns/dnsmessage vendor/golang.org/x/net/route internal/bytealg internal/godebug internal/itoa internal/nettrace internal/poll internal/singleflight internal/stringslite internal/syscall/unix io io/fs net/netip os runtime slices sync sync/atomic syscall time unsafe
+github.com/google/uuid bytes crypto/md5 crypto/rand crypto/sha1 database/sql/driver encoding/binary encoding/hex encoding/json errors fmt hash io net os strings sync time
+github.com/mattn/go-isatty golang.org/x/sys/unix
+github.com/ncruces/go-strftime bytes strconv strings time unicode/utf8
+golang.org/x/exp/constraints cmp
+modernc.org/libc/errno math reflect sync/atomic unsafe
+modernc.org/libc/fcntl math reflect sync/atomic unsafe
+modernc.org/libc/fts math reflect sync/atomic unsafe
+modernc.org/libc/grp math reflect sync/atomic unsafe
+io/ioutil io io/fs os slices strings
+modernc.org/libc/honnef.co/go/netdb io/ioutil os strconv strings
+modernc.org/libc/langinfo math reflect sync/atomic unsafe
+modernc.org/libc/limits math reflect sync/atomic unsafe
+modernc.org/libc/netdb math reflect sync/atomic unsafe
+modernc.org/libc/netinet/in math reflect sync/atomic unsafe
+modernc.org/libc/poll math reflect sync/atomic unsafe
+modernc.org/libc/pthread math reflect sync/atomic unsafe
+modernc.org/libc/pwd math reflect sync/atomic unsafe
+modernc.org/libc/signal math reflect sync/atomic unsafe
+modernc.org/libc/stdio math reflect sync/atomic unsafe
+modernc.org/libc/stdlib math reflect sync/atomic unsafe
+modernc.org/libc/sys/socket math reflect sync/atomic unsafe
+modernc.org/libc/sys/stat math reflect sync/atomic unsafe
+modernc.org/libc/sys/types math reflect sync/atomic unsafe
+modernc.org/libc/termios math reflect sync/atomic unsafe
+modernc.org/libc/time math reflect sync/atomic unsafe
+modernc.org/libc/unistd math reflect sync/atomic unsafe
+modernc.org/libc/utime math reflect sync/atomic unsafe
+modernc.org/libc/uuid/uuid math reflect sync/atomic unsafe
+modernc.org/libc/wctype math reflect sync/atomic unsafe
+github.com/remyoudompheng/bigfft math/big unsafe
+modernc.org/mathutil fmt github.com/remyoudompheng/bigfft math math/big sort
+modernc.org/memory fmt golang.org/x/sys/unix math/bits os unsafe
+path/filepath errors internal/bytealg internal/filepathlite io/fs os runtime slices strings syscall unicode/utf8
+os/exec bytes context errors internal/godebug internal/syscall/execenv internal/syscall/unix io io/fs os path/filepath runtime strconv strings syscall time
+os/signal context os slices sync syscall
+runtime/debug fmt internal/poll os runtime slices strconv strings time unsafe
+modernc.org/libc bufio bytes crypto/rand encoding/hex errors fmt github.com/dustin/go-humanize github.com/google/uuid github.com/mattn/go-isatty github.com/ncruces/go-strftime golang.org/x/exp/constraints golang.org/x/sys/unix io io/fs math math/bits math/rand modernc.org/libc/errno modernc.org/libc/fcntl modernc.org/libc/fts modernc.org/libc/grp modernc.org/libc/honnef.co/go/netdb modernc.org/libc/langinfo modernc.org/libc/limits modernc.org/libc/netdb modernc.org/libc/netinet/in modernc.org/libc/poll modernc.org/libc/pthread modernc.org/libc/pwd modernc.org/libc/signal modernc.org/libc/stdio modernc.org/libc/stdlib modernc.org/libc/sys/socket modernc.org/libc/sys/stat modernc.org/libc/sys/types modernc.org/libc/termios modernc.org/libc/time modernc.org/libc/unistd modernc.org/libc/utime modernc.org/libc/uuid/uuid modernc.org/libc/wctype modernc.org/mathutil modernc.org/memory os os/exec os/signal path/filepath reflect runtime runtime/debug sort strconv strings sync sync/atomic time unicode unsafe
+modernc.org/sqlite/lib fmt modernc.org/libc modernc.org/libc/sys/types reflect sync sync/atomic unsafe
+net/url errors fmt maps path slices strconv strings unsafe
+modernc.org/sqlite context database/sql database/sql/driver errors fmt golang.org/x/sys/unix io math math/bits modernc.org/libc modernc.org/libc/sys/types modernc.org/sqlite/lib net/url reflect runtime sort strconv strings sync sync/atomic time unsafe
+drydock/internal/storage context crypto/rand crypto/sha256 database/sql database/sql/driver drydock/internal/contract encoding/hex encoding/json errors fmt io math modernc.org/sqlite net/url os path/filepath runtime sort strings sync syscall time
+drydock/internal/controller context drydock/internal/contract drydock/internal/storage errors fmt time
+flag encoding errors fmt io os reflect runtime slices strconv strings time
+internal/sysinfo internal/cpu sync syscall
+runtime/trace context fmt io runtime sync sync/atomic unsafe
+testing bytes context errors flag fmt internal/goexperiment internal/race internal/sysinfo io math math/rand os path/filepath reflect runtime runtime/debug runtime/trace slices strconv strings sync sync/atomic time unicode unicode/utf8 unsafe
+go/token cmp fmt slices strconv sync sync/atomic unicode unicode/utf8
+go/scanner bytes fmt go/token io path/filepath sort strconv unicode unicode/utf8
+go/ast bytes cmp fmt go/scanner go/token io iter os reflect slices strconv strings
+go/build/constraint errors strconv strings unicode unicode/utf8
+go/parser bytes errors fmt go/ast go/build/constraint go/scanner go/token io io/fs os path/filepath strings
+internal/fuzz bytes context crypto/sha256 encoding/binary encoding/json errors fmt go/ast go/parser go/token internal/godebug io math math/bits os os/exec path/filepath reflect runtime strconv strings sync sync/atomic syscall time unicode/utf8 unsafe
+compress/flate bufio errors fmt io math math/bits sort strconv sync
+hash/crc32 errors hash internal/byteorder internal/cpu sync sync/atomic
+compress/gzip bufio compress/flate encoding/binary errors fmt hash/crc32 io time
+text/tabwriter fmt io unicode/utf8
+runtime/pprof bufio bytes cmp compress/gzip context encoding/binary errors fmt internal/abi internal/profilerecord io math os runtime slices sort strconv strings sync syscall text/tabwriter time unsafe
+testing/internal/testdeps bufio context internal/fuzz internal/testlog io os os/signal reflect regexp runtime/pprof strings sync time
+drydock/internal/contract [drydock/internal/contract.test] bytes encoding/json errors strings testing bytes crypto/sha256 encoding/hex encoding/json errors fmt io math reflect strconv strings time unicode/utf8
+drydock/internal/contract.test drydock/internal/contract [drydock/internal/contract.test] os reflect testing testing/internal/testdeps
+drydock/internal/storage [drydock/internal/storage.test] bufio bytes context database/sql drydock/internal/contract encoding/json errors fmt math os os/exec path/filepath reflect strings sync syscall testing time context crypto/rand crypto/sha256 database/sql database/sql/driver drydock/internal/contract encoding/hex encoding/json errors fmt io math modernc.org/sqlite net/url os path/filepath runtime sort strings sync syscall time
+drydock/internal/storage.test drydock/internal/storage [drydock/internal/storage.test] os reflect testing testing/internal/testdeps
+drydock/internal/controller [drydock/internal/controller.test] context drydock/internal/contract drydock/internal/storage encoding/json errors os os/exec path/filepath testing time context drydock/internal/contract drydock/internal/storage errors fmt time
+drydock/internal/controller.test drydock/internal/controller [drydock/internal/controller.test] os reflect testing testing/internal/testdeps
+finished_utc=2026-12-19T17:29:36Z
+exit_code=0

@@ -1,0 +1,36 @@
+started_utc=2026-12-19T17:29:32Z
+cwd=/Users/adam/dev/cross/DryDock
+GOTOOLCHAIN=local GOPROXY=off GOSUMDB=off GOWORK=off GOFLAGS=
+GOCACHE=/var/folders/fy/6pbmgbq14n14dwlwssb4clwm0000gn/T//drydock-rem004v001.5Jo0Kx/cache GOMODCACHE=/Users/adam/go/pkg/mod TMPDIR=/var/folders/fy/6pbmgbq14n14dwlwssb4clwm0000gn/T//drydock-rem004v001.5Jo0Kx/tmp
+argv= sh -c cd\ docs/evidence/i2-remediation-003\ \&\&\ shasum\ -a\ 256\ -c\ manifest.sha256
+README.md: OK
+baseline-build.txt: OK
+baseline-run.exit: OK
+baseline-run.txt: OK
+baseline.txt: OK
+before-build.txt: OK
+before.exit: OK
+candidate.sha256: OK
+design-test.exit: OK
+design-test.txt: OK
+harness/build.sh: OK
+harness/manifest.sha256: OK
+harness/q01_test.go.txt: OK
+harness/run.py: OK
+implementation.patch: OK
+integrity.txt: OK
+ownership-first.exit: OK
+ownership-first.txt: OK
+results/adjusted.log: OK
+results/build.log: OK
+results/current.log: OK
+results/exits.tsv: OK
+results/linux_compile.log: OK
+results/probes.log: OK
+results/q01.log: OK
+results/race.log: OK
+results/repeat.log: OK
+results/vet.log: OK
+verify.sh: OK
+finished_utc=2026-12-19T17:29:32Z
+exit_code=0

@@ -1,0 +1,65 @@
+--- before.go.txt	2026-12-19 13:21:15
++++ corrected.go.txt	2026-12-19 13:21:15
+@@ -888,7 +888,7 @@
+ 	}
+ }
+ 
+-func startOwnershipTransferContender(t *testing.T, ctx context.Context, path string) func() string {
++func startOwnershipTransferContender(t *testing.T, ctx context.Context, path string) (func() string, func()) {
+ 	t.Helper()
+ 	exe := ownershipTestExecutable(t)
+ 	cmd := exec.CommandContext(ctx, exe, "-test.run=^TestOwnershipTransferContenderProcess$")
+@@ -904,21 +904,24 @@
+ 	}
+ 	if err := cmd.Start(); err != nil {
+ 		t.Fatal(err)
+-	}
+-	reader := bufio.NewReader(stdout)
+-	ready, err := reader.ReadString('\n')
+-	if err != nil || strings.TrimSpace(ready) != "READY" {
+-		t.Fatalf("transfer contender did not become ready: %q %v", ready, err)
+ 	}
+-	t.Cleanup(func() {
+-		_, _ = fmt.Fprintln(stdin, "close")
++	stop := func() {
++		if _, err := fmt.Fprintln(stdin, "close"); err != nil {
++			t.Errorf("send transfer contender close: %v", err)
++		}
+ 		_ = stdin.Close()
+ 		if err := cmd.Wait(); err != nil {
+ 			t.Errorf("transfer contender did not exit cleanly: %v", err)
+ 		} else {
+ 			t.Log("schedule 3 child contender exited cleanly")
+ 		}
+-	})
++	}
++	reader := bufio.NewReader(stdout)
++	ready, err := reader.ReadString('\n')
++	if err != nil || strings.TrimSpace(ready) != "READY" {
++		stop()
++		t.Fatalf("transfer contender did not become ready: %q %v", ready, err)
++	}
+ 	return func() string {
+ 		t.Helper()
+ 		if _, err := fmt.Fprintln(stdin, "probe"); err != nil {
+@@ -929,7 +932,7 @@
+ 			t.Fatalf("read transfer contender result: %v", err)
+ 		}
+ 		return strings.TrimSpace(result)
+-	}
++	}, stop
+ }
+ 
+ func waitForQueuedLeaseWriter(t *testing.T, ctx context.Context, lease *OwnershipLease) {
+@@ -1029,7 +1032,10 @@
+ 		t.Fatal("transaction did not reach the pre-commit barrier")
+ 	}
+ 
+-	contenderProbe := startOwnershipTransferContender(t, ctx, path)
++	contenderProbe, stopContender := startOwnershipTransferContender(t, ctx, path)
++	// Reap the child before defer cancel runs. t.Cleanup runs after the
++	// test context is canceled, which can kill a healthy contender.
++	defer stopContender()
+ 	if result := contenderProbe(); result != "DENIED" {
+ 		t.Fatalf("separate-process contender during pending transaction: %s", result)
+ 	}

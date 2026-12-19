@@ -1,0 +1,26 @@
+started_utc=2026-12-19T17:29:35Z
+cwd=/Users/adam/dev/cross/DryDock
+GOTOOLCHAIN=local GOPROXY=off GOSUMDB=off GOWORK=off GOFLAGS=
+GOCACHE=/var/folders/fy/6pbmgbq14n14dwlwssb4clwm0000gn/T//drydock-rem004v001.5Jo0Kx/cache GOMODCACHE=/Users/adam/go/pkg/mod TMPDIR=/var/folders/fy/6pbmgbq14n14dwlwssb4clwm0000gn/T//drydock-rem004v001.5Jo0Kx/tmp
+argv= sh -c cd\ docs/evidence/i2-macos-q02-001\ \&\&\ shasum\ -a\ 256\ -c\ manifest.sha256\ \&\&\ shasum\ -a\ 256\ -c\ frozen.sha256
+README.md: OK
+binary.sha256: OK
+build.log: OK
+build.sh: OK
+delta.txt: OK
+dependencies.txt: OK
+execute.sh: OK
+execution.log: OK
+frozen.sha256: OK
+overlay.template.json: OK
+plan.md: OK
+probe.go.txt: OK
+run.log: OK
+source.sha256: OK
+plan.md: OK
+probe.go.txt: OK
+overlay.template.json: OK
+build.sh: OK
+execute.sh: OK
+finished_utc=2026-12-19T17:29:35Z
+exit_code=0

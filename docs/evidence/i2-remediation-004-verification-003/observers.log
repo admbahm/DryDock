@@ -1,0 +1,11 @@
+=== RUN   TestOpenObserversDoNotCreateOrMutate
+=== RUN   TestOpenObserversDoNotCreateOrMutate/missing/Open
+=== RUN   TestOpenObserversDoNotCreateOrMutate/missing/OpenReadOnly
+=== RUN   TestOpenObserversDoNotCreateOrMutate/existing/Open
+=== RUN   TestOpenObserversDoNotCreateOrMutate/existing/OpenReadOnly
+--- PASS: TestOpenObserversDoNotCreateOrMutate (0.01s)
+    --- PASS: TestOpenObserversDoNotCreateOrMutate/missing/Open (0.00s)
+    --- PASS: TestOpenObserversDoNotCreateOrMutate/missing/OpenReadOnly (0.00s)
+    --- PASS: TestOpenObserversDoNotCreateOrMutate/existing/Open (0.00s)
+    --- PASS: TestOpenObserversDoNotCreateOrMutate/existing/OpenReadOnly (0.00s)
+PASS

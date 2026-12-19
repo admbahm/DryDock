@@ -1,0 +1,39 @@
+=== RUN   TestOwnershipIdentity
+=== RUN   TestOwnershipIdentity/close
+=== RUN   TestOwnershipIdentity/close/same/absolute
+=== RUN   TestOwnershipIdentity/close/same/relative
+=== RUN   TestOwnershipIdentity/close/same/symlink
+=== RUN   TestOwnershipIdentity/close/same/hardlink
+=== RUN   TestOwnershipIdentity/close/distinct/absolute
+=== RUN   TestOwnershipIdentity/close/distinct/relative
+=== RUN   TestOwnershipIdentity/close/distinct/symlink
+=== RUN   TestOwnershipIdentity/close/distinct/hardlink
+=== RUN   TestOwnershipIdentity/kill
+=== RUN   TestOwnershipIdentity/kill/same/absolute
+=== RUN   TestOwnershipIdentity/kill/same/relative
+=== RUN   TestOwnershipIdentity/kill/same/symlink
+=== RUN   TestOwnershipIdentity/kill/same/hardlink
+=== RUN   TestOwnershipIdentity/kill/distinct/absolute
+=== RUN   TestOwnershipIdentity/kill/distinct/relative
+=== RUN   TestOwnershipIdentity/kill/distinct/symlink
+=== RUN   TestOwnershipIdentity/kill/distinct/hardlink
+--- PASS: TestOwnershipIdentity (0.05s)
+    --- PASS: TestOwnershipIdentity/close (0.02s)
+        --- PASS: TestOwnershipIdentity/close/same/absolute (0.00s)
+        --- PASS: TestOwnershipIdentity/close/same/relative (0.00s)
+        --- PASS: TestOwnershipIdentity/close/same/symlink (0.00s)
+        --- PASS: TestOwnershipIdentity/close/same/hardlink (0.00s)
+        --- PASS: TestOwnershipIdentity/close/distinct/absolute (0.00s)
+        --- PASS: TestOwnershipIdentity/close/distinct/relative (0.00s)
+        --- PASS: TestOwnershipIdentity/close/distinct/symlink (0.00s)
+        --- PASS: TestOwnershipIdentity/close/distinct/hardlink (0.00s)
+    --- PASS: TestOwnershipIdentity/kill (0.02s)
+        --- PASS: TestOwnershipIdentity/kill/same/absolute (0.00s)
+        --- PASS: TestOwnershipIdentity/kill/same/relative (0.00s)
+        --- PASS: TestOwnershipIdentity/kill/same/symlink (0.00s)
+        --- PASS: TestOwnershipIdentity/kill/same/hardlink (0.00s)
+        --- PASS: TestOwnershipIdentity/kill/distinct/absolute (0.00s)
+        --- PASS: TestOwnershipIdentity/kill/distinct/relative (0.00s)
+        --- PASS: TestOwnershipIdentity/kill/distinct/symlink (0.00s)
+        --- PASS: TestOwnershipIdentity/kill/distinct/hardlink (0.00s)
+PASS

@@ -1,0 +1,4 @@
+=== RUN   TestOwnershipAcquiredDuringObserverOpen
+    ownership_test.go:866: schedule 2 barrier entered before owner acquisition; inode=16777234:177724109 owner session=overlap-owner:61ef447b63e4923d3457f877cda460e9 observer session=store:e73d7f482292497441594d49d85ba400
+--- PASS: TestOwnershipAcquiredDuringObserverOpen (0.01s)
+PASS

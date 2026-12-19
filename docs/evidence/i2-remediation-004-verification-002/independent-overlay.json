@@ -1,0 +1,8 @@
+{
+  "Replace": {
+    "/Users/adam/dev/cross/DryDock/internal/contract/independent_remediation_001_test.go": "/Users/adam/dev/cross/DryDock/docs/evidence/i2-remediation-001/contract_adversarial_test.go.txt",
+    "/Users/adam/dev/cross/DryDock/internal/controller/independent_remediation_001_test.go": "/Users/adam/dev/cross/DryDock/docs/evidence/i2-remediation-001/controller_adversarial_test.go.txt",
+    "/Users/adam/dev/cross/DryDock/internal/storage/independent_remediation_001_test.go": "/Users/adam/dev/cross/DryDock/docs/evidence/i2-remediation-001/storage_adversarial_test.go.txt",
+    "/Users/adam/dev/cross/DryDock/internal/storage/independent_verification_003_test.go": "/Users/adam/dev/cross/DryDock/docs/evidence/i2-independent-verification-003/scratch/probe003/zz_independent_003_probe_test.go.txt"
+  }
+}

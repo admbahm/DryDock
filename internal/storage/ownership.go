@@ -41,7 +41,7 @@ var (
 // It does not defend against an unrestricted privileged actor unlinking/replacing
 // the database file or bypassing advisory locks.
 type OwnershipLease struct {
-	mu          sync.Mutex
+	mu          sync.RWMutex
 	lockFile    *os.File
 	sidecarPath string
 	dbPath      string
@@ -127,7 +127,7 @@ func AcquireControllerOwnership(dbPath, ownerID string) (*OwnershipLease, error)
 }
 
 // probeOwnershipHeld queries the same byte as acquisition without taking a
-// competing lock. Open uses this snapshot to select observer mode.
+// competing lock. It is diagnostic only and never grants mutation authority.
 func probeOwnershipHeld(dbPath string) (bool, error) {
 	f, err := os.OpenFile(dbPath, os.O_RDONLY|syscall.O_NONBLOCK, 0)
 	if errors.Is(err, os.ErrNotExist) {
@@ -184,8 +184,24 @@ func (l *OwnershipLease) Active(dbPath string) bool {
 	if l == nil {
 		return false
 	}
-	l.mu.Lock()
-	defer l.mu.Unlock()
+	l.mu.RLock()
+	defer l.mu.RUnlock()
+	return l.activeForPath(dbPath)
+}
+
+func (l *OwnershipLease) beginMutation(dbPath string) (func(), error) {
+	if l == nil {
+		return nil, ErrOwnershipRequired
+	}
+	l.mu.RLock()
+	if !l.activeForPath(dbPath) {
+		l.mu.RUnlock()
+		return nil, ErrOwnershipRequired
+	}
+	return l.mu.RUnlock, nil
+}
+
+func (l *OwnershipLease) activeForPath(dbPath string) bool {
 	if !l.active || l.lockFile == nil {
 		return false
 	}
@@ -217,7 +233,8 @@ func (l *OwnershipLease) SessionID() string {
 	return l.sessionID
 }
 
-// Release unlocks and closes the ownership lockfile.
+// Release waits for guarded mutations to resolve before unlocking and closing
+// the ownership lockfile.
 func (l *OwnershipLease) Release() error {
 	if l == nil {
 		return nil

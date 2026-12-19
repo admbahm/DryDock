@@ -1,0 +1,3 @@
+2026-12-19T18:23:04.425435+00:00 pgrep_rc=1 matches='' errors='' fixtures=[]
+scratch_removed=True
+runner_exit=0

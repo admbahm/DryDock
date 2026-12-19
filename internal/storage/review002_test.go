@@ -109,13 +109,10 @@ func Test002ProbeLateThenReconcileChargedOnce(t *testing.T) {
 	focusMust(t, e)
 	_ = r
 	focusMust(t, s.Close())
-	s2, e := Open(focusCtx, p)
+	s2, e := OpenOwned(focusCtx, p, "probe-successor")
 	focusMust(t, e)
 	defer s2.Close()
-	lease, e := AcquireControllerOwnership(p, "probe")
-	focusMust(t, e)
-	defer lease.Release()
-	_, e = s2.ReconcileInterrupted(focusCtx, lease, time.Now())
+	_, e = s2.ReconcileInterrupted(focusCtx, s2.Lease(), time.Now())
 	focusMust(t, e)
 	_, e = s2.RecordLateCompletion(focusCtx, CompletionRequest{TaskID: q.TaskID, ContractRevision: 1, OperationID: "op1", OutcomeClass: "TRANSIENT_FAILURE", ResultDigest: "sha256:x",
 		Settlements: []UsageSettlement{{ResourceKind: ResourceToolCalls, Known: true, ActualAmount: 1, Provenance: "late"}}, EventID: "late", Actor: "probe"})
@@ -188,8 +185,8 @@ func Test002Lifecycle(t *testing.T) {
 	other, err := Open(focusCtx, path)
 	focusMust(t, err)
 	defer other.Close()
-	if _, err = probeWorkerIntent(other, r, "foreign", nil, "a-first"); !errors.Is(err, ErrAttemptRequired) {
-		t.Fatal(err)
+	if _, err = probeWorkerIntent(other, r, "foreign", nil, "a-first"); !errors.Is(err, ErrOwnershipRequired) {
+		t.Fatalf("observer mutation was not denied by ownership boundary: %v", err)
 	}
 	q = probeFinish(t, s, r, "second", AttemptStateCancelled)
 	if _, err = probeWorkerIntent(s, q, "after", nil, "a-first"); !errors.Is(err, ErrAttemptRequired) {
@@ -252,7 +249,7 @@ func Test002UnsupportedEvidence(t *testing.T) {
 			focusMust(t, err)
 			if mode == "future-wal" {
 				// Main alone is supported. Only the uncheckpointed WAL rejects it.
-				seed, err := Open(focusCtx, path)
+				seed, err := OpenOwned(focusCtx, path, "unsupported-fixture")
 				focusMust(t, err)
 				focusMust(t, seed.Close())
 				_, err = db.Exec("INSERT INTO schema_migrations VALUES (99,'test')")

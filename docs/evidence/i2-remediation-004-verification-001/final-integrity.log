@@ -1,0 +1,258 @@
+started_utc=2026-12-19T17:32:40Z
+branch=feat/i2-persistent-control-plane
+head=5102d99b7a88d806c5bd24af25f88aacdfae3c22
+parent=db741204176f5ef0f8bdec17152531152bf897b5
+## feat/i2-persistent-control-plane
+ M internal/storage/correctness_test.go
+ M internal/storage/open.go
+ M internal/storage/ownership.go
+ M internal/storage/ownership_test.go
+ M internal/storage/review002_test.go
+ M internal/storage/store_test.go
+?? docs/evidence/i2-remediation-004-local/README.md
+?? docs/evidence/i2-remediation-004-local/acceptance.md
+?? docs/evidence/i2-remediation-004-local/manifest.sha256
+?? docs/evidence/i2-remediation-004-local/source.sha256
+?? docs/evidence/i2-remediation-004-verification-001/README.md
+?? docs/evidence/i2-remediation-004-verification-001/STOP.txt
+?? docs/evidence/i2-remediation-004-verification-001/acceptance.md
+?? docs/evidence/i2-remediation-004-verification-001/build-storage-focused.log
+?? docs/evidence/i2-remediation-004-verification-001/candidate-corrected.diff
+?? docs/evidence/i2-remediation-004-verification-001/candidate-diff-hashes.txt
+?? docs/evidence/i2-remediation-004-verification-001/candidate-initial.md
+?? docs/evidence/i2-remediation-004-verification-001/cleanup.txt
+?? docs/evidence/i2-remediation-004-verification-001/dependency-verification.log
+?? docs/evidence/i2-remediation-004-verification-001/environment.txt
+?? docs/evidence/i2-remediation-004-verification-001/execution-scope.md
+?? docs/evidence/i2-remediation-004-verification-001/executions.tsv
+?? docs/evidence/i2-remediation-004-verification-001/final-integrity.log
+?? docs/evidence/i2-remediation-004-verification-001/final-integrity.sh
+?? docs/evidence/i2-remediation-004-verification-001/final-report.md
+?? docs/evidence/i2-remediation-004-verification-001/findings-disposition.md
+?? docs/evidence/i2-remediation-004-verification-001/followup-test-changes.md
+?? docs/evidence/i2-remediation-004-verification-001/format-check.log
+?? docs/evidence/i2-remediation-004-verification-001/historical-i2-macos-q02-001-source.log
+?? docs/evidence/i2-remediation-004-verification-001/historical-i2-macos-q02-002-source.log
+?? docs/evidence/i2-remediation-004-verification-001/historical-q01-checkpoint-source.log
+?? docs/evidence/i2-remediation-004-verification-001/historical-q01-independent-003-manifest.log
+?? docs/evidence/i2-remediation-004-verification-001/historical-q01-remediation-003-manifest.log
+?? docs/evidence/i2-remediation-004-verification-001/historical-q02-001-packet.log
+?? docs/evidence/i2-remediation-004-verification-001/historical-q02-002-packet.log
+?? docs/evidence/i2-remediation-004-verification-001/historical-remediation-001-manifest.log
+?? docs/evidence/i2-remediation-004-verification-001/historical-remediation-004-original-manifest.log
+?? docs/evidence/i2-remediation-004-verification-001/historical-remediation-004-original-source.log
+?? docs/evidence/i2-remediation-004-verification-001/independent-assertions.md
+?? docs/evidence/i2-remediation-004-verification-001/independent-overlay.json
+?? docs/evidence/i2-remediation-004-verification-001/independent-source-hashes.txt
+?? docs/evidence/i2-remediation-004-verification-001/manifest.sha256
+?? docs/evidence/i2-remediation-004-verification-001/module-graph.log
+?? docs/evidence/i2-remediation-004-verification-001/module-list.log
+?? docs/evidence/i2-remediation-004-verification-001/ownership_test-from-head.diff
+?? docs/evidence/i2-remediation-004-verification-001/package-dependencies.log
+?? docs/evidence/i2-remediation-004-verification-001/source-hashes.txt
+?? docs/evidence/i2-remediation-004-verification-001/stop-report.md
+?? docs/evidence/i2-remediation-004-verification-001/test-package-list.log
+?? docs/evidence/i2-remediation-004-verification-001/verification-runner.sh
+?? docs/evidence/i2-remediation-004-verification-001/whitespace-check.log
+?? docs/investigations/issue-1/independent-local-pipe.json
+?? docs/investigations/issue-1/local-pipe.json
+?? docs/investigations/issue-1/local-pipe.py
+?? tools/m0probe/reproduce_backpressure.py
+expected_tracked_paths:
+internal/storage/correctness_test.go
+internal/storage/open.go
+internal/storage/ownership.go
+internal/storage/ownership_test.go
+internal/storage/review002_test.go
+internal/storage/store_test.go
+actual_tracked_paths:
+internal/storage/correctness_test.go
+internal/storage/open.go
+internal/storage/ownership.go
+internal/storage/ownership_test.go
+internal/storage/review002_test.go
+internal/storage/store_test.go
+production_source_hashes:
+b05e4f12efe6ddb1447e642f1ad9807e3007b657f8e7cf346f2af95570ddefa8  internal/storage/open.go
+3362d0cd07ee635d58a314de22ab39238b256b22c0248d7768d4b067a331a23d  internal/storage/ownership.go
+candidate_diff_hashes:
+51319b2c4683547de0bd85dd927411086551299eac46b05569bab51d41cfa5f2  /Users/adam/dev/cross/DryDock/docs/evidence/i2-remediation-004-verification-001/candidate-corrected.diff
+8ee01f49d3979c49d8556eb556a661b436f27eb26e5a34a431e0e4996a8b86b8  /Users/adam/dev/cross/DryDock/docs/evidence/i2-remediation-004-verification-001/ownership_test-from-head.diff
+preexisting_untracked_file_hashes:
+d572ae946ebb60008a89ba1247ef22affc68fd27ae9309302251a7013e022338  docs/investigations/issue-1/independent-local-pipe.json
+1600067f2ab55f67900c8e232f2630f1a9cb963bbc03a1275c321f255eeec3d6  docs/investigations/issue-1/local-pipe.json
+7e488a04b07cc18e8c5e17d563775dd42d861e4a2085d15e3ddfe14ff1a7019f  docs/investigations/issue-1/local-pipe.py
+b7ec91a1ad8523c0705155f58febd61d8df40f45f45347ace035cb7d33d3ba10  tools/m0probe/reproduce_backpressure.py
+original_remediation004_packet:
+original_manifest_sha256=012e1478b112724259050a9e3d3fd9eb038b01815b50a72a9f76ac375557ea6d
+README.md: OK
+acceptance.md: OK
+source.sha256: OK
+historical_q01_and_q02_manifests:
+README.md: OK
+concurrency.txt: OK
+contract_adversarial_test.go.txt: OK
+controller-correctness_test.go.txt: OK
+controller_adversarial_test.go.txt: OK
+current.txt: OK
+environment.json: OK
+original-focused/execution.txt: OK
+original-focused/focused_review_test.go.txt: OK
+original-focused/manifest.sha256: OK
+original-focused/operation-identity.txt: OK
+original-focused/overlay.json: OK
+original-focused/prd.txt: OK
+original-focused/preservation.txt: OK
+original-focused/report.md: OK
+original-focused/repository-before.json: OK
+preservation.txt: OK
+preserved.txt: OK
+race.txt: OK
+source.sha256: OK
+storage-correctness_test.go.txt: OK
+storage_adversarial_test.go.txt: OK
+v2-immutability.txt: OK
+vet.txt: OK
+README.md: OK
+baseline-build.txt: OK
+baseline-run.exit: OK
+baseline-run.txt: OK
+baseline.txt: OK
+before-build.txt: OK
+before.exit: OK
+candidate.sha256: OK
+design-test.exit: OK
+design-test.txt: OK
+harness/build.sh: OK
+harness/manifest.sha256: OK
+harness/q01_test.go.txt: OK
+harness/run.py: OK
+implementation.patch: OK
+integrity.txt: OK
+ownership-first.exit: OK
+ownership-first.txt: OK
+results/adjusted.log: OK
+results/build.log: OK
+results/current.log: OK
+results/exits.tsv: OK
+results/linux_compile.log: OK
+results/probes.log: OK
+results/q01.log: OK
+results/race.log: OK
+results/repeat.log: OK
+results/vet.log: OK
+verify.sh: OK
+README.md: OK
+checkpoint.sha256: OK
+i2-independent-verification-003.md: OK
+scratch/probe003/overlay.json: OK
+scratch/probe003/probe003-run.txt: OK
+scratch/probe003/zz_independent_003_probe_test.go.txt: OK
+scratch/run-003/ctrl_repeat.txt: OK
+scratch/run-003/current.txt: OK
+scratch/run-003/ownership_repeat.txt: OK
+scratch/run-003/q01-replay.txt: OK
+scratch/run-003/race.txt: OK
+scratch/run-003/results.json: OK
+scratch/run-003/vet.txt: OK
+README.md: OK
+binary.sha256: OK
+build.log: OK
+build.sh: OK
+delta.txt: OK
+dependencies.txt: OK
+execute.sh: OK
+execution.log: OK
+frozen.sha256: OK
+overlay.template.json: OK
+plan.md: OK
+probe.go.txt: OK
+run.log: OK
+source.sha256: OK
+plan.md: OK
+probe.go.txt: OK
+overlay.template.json: OK
+build.sh: OK
+execute.sh: OK
+README.md: OK
+binary.sha256: OK
+build.log: OK
+build.sh: OK
+delta.txt: OK
+dependencies.txt: OK
+execute.sh: OK
+execution.log: OK
+frozen.sha256: OK
+overlay.template.json: OK
+plan.md: OK
+probe.go.txt: OK
+run.log: OK
+source.sha256: OK
+plan.md: OK
+probe.go.txt: OK
+overlay.template.json: OK
+build.sh: OK
+execute.sh: OK
+runner_cleanup_record:
+runner_exit=1
+temporary_directory=/var/folders/fy/6pbmgbq14n14dwlwssb4clwm0000gn/T//drydock-rem004v001.5Jo0Kx
+temporary_directory_removed=yes
+final_status:
+## feat/i2-persistent-control-plane
+ M internal/storage/correctness_test.go
+ M internal/storage/open.go
+ M internal/storage/ownership.go
+ M internal/storage/ownership_test.go
+ M internal/storage/review002_test.go
+ M internal/storage/store_test.go
+?? docs/evidence/i2-remediation-004-local/README.md
+?? docs/evidence/i2-remediation-004-local/acceptance.md
+?? docs/evidence/i2-remediation-004-local/manifest.sha256
+?? docs/evidence/i2-remediation-004-local/source.sha256
+?? docs/evidence/i2-remediation-004-verification-001/README.md
+?? docs/evidence/i2-remediation-004-verification-001/STOP.txt
+?? docs/evidence/i2-remediation-004-verification-001/acceptance.md
+?? docs/evidence/i2-remediation-004-verification-001/build-storage-focused.log
+?? docs/evidence/i2-remediation-004-verification-001/candidate-corrected.diff
+?? docs/evidence/i2-remediation-004-verification-001/candidate-diff-hashes.txt
+?? docs/evidence/i2-remediation-004-verification-001/candidate-initial.md
+?? docs/evidence/i2-remediation-004-verification-001/cleanup.txt
+?? docs/evidence/i2-remediation-004-verification-001/dependency-verification.log
+?? docs/evidence/i2-remediation-004-verification-001/environment.txt
+?? docs/evidence/i2-remediation-004-verification-001/execution-scope.md
+?? docs/evidence/i2-remediation-004-verification-001/executions.tsv
+?? docs/evidence/i2-remediation-004-verification-001/final-integrity.log
+?? docs/evidence/i2-remediation-004-verification-001/final-integrity.sh
+?? docs/evidence/i2-remediation-004-verification-001/final-report.md
+?? docs/evidence/i2-remediation-004-verification-001/findings-disposition.md
+?? docs/evidence/i2-remediation-004-verification-001/followup-test-changes.md
+?? docs/evidence/i2-remediation-004-verification-001/format-check.log
+?? docs/evidence/i2-remediation-004-verification-001/historical-i2-macos-q02-001-source.log
+?? docs/evidence/i2-remediation-004-verification-001/historical-i2-macos-q02-002-source.log
+?? docs/evidence/i2-remediation-004-verification-001/historical-q01-checkpoint-source.log
+?? docs/evidence/i2-remediation-004-verification-001/historical-q01-independent-003-manifest.log
+?? docs/evidence/i2-remediation-004-verification-001/historical-q01-remediation-003-manifest.log
+?? docs/evidence/i2-remediation-004-verification-001/historical-q02-001-packet.log
+?? docs/evidence/i2-remediation-004-verification-001/historical-q02-002-packet.log
+?? docs/evidence/i2-remediation-004-verification-001/historical-remediation-001-manifest.log
+?? docs/evidence/i2-remediation-004-verification-001/historical-remediation-004-original-manifest.log
+?? docs/evidence/i2-remediation-004-verification-001/historical-remediation-004-original-source.log
+?? docs/evidence/i2-remediation-004-verification-001/independent-assertions.md
+?? docs/evidence/i2-remediation-004-verification-001/independent-overlay.json
+?? docs/evidence/i2-remediation-004-verification-001/independent-source-hashes.txt
+?? docs/evidence/i2-remediation-004-verification-001/manifest.sha256
+?? docs/evidence/i2-remediation-004-verification-001/module-graph.log
+?? docs/evidence/i2-remediation-004-verification-001/module-list.log
+?? docs/evidence/i2-remediation-004-verification-001/ownership_test-from-head.diff
+?? docs/evidence/i2-remediation-004-verification-001/package-dependencies.log
+?? docs/evidence/i2-remediation-004-verification-001/source-hashes.txt
+?? docs/evidence/i2-remediation-004-verification-001/stop-report.md
+?? docs/evidence/i2-remediation-004-verification-001/test-package-list.log
+?? docs/evidence/i2-remediation-004-verification-001/verification-runner.sh
+?? docs/evidence/i2-remediation-004-verification-001/whitespace-check.log
+?? docs/investigations/issue-1/independent-local-pipe.json
+?? docs/investigations/issue-1/local-pipe.json
+?? docs/investigations/issue-1/local-pipe.py
+?? tools/m0probe/reproduce_backpressure.py
+finished_utc=2026-12-19T17:32:40Z
+post_stop_integrity=PASS

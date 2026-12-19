@@ -1,0 +1,71 @@
+=== RUN   TestB1ContractValidationAndExactByteDigest
+--- PASS: TestB1ContractValidationAndExactByteDigest (0.00s)
+=== RUN   TestB1Rejections
+=== RUN   TestB1Rejections/duplicate_top_level_key
+=== RUN   TestB1Rejections/duplicate_nested_key
+=== RUN   TestB1Rejections/case_variant_key_rejected
+=== RUN   TestB1Rejections/missing_and_null_expected_exit_code_rejected
+=== RUN   TestB1Rejections/invalid_utf8_and_unpaired_surrogate_rejected
+=== RUN   TestB1Rejections/parsed_integrity_detects_post_parse_mutation
+=== RUN   TestB1Rejections/unknown_field
+=== RUN   TestB1Rejections/trailing_json
+=== RUN   TestB1Rejections/unsupported_version
+=== RUN   TestB1Rejections/traversal_allowed_path
+=== RUN   TestB1Rejections/absolute_allowed_path
+=== RUN   TestB1Rejections/forbidden_overlap
+=== RUN   TestB1Rejections/malformed_base_commit
+=== RUN   TestB1Rejections/malformed_profile_digest
+=== RUN   TestB1Rejections/unresolved_repo
+=== RUN   TestB1Rejections/unresolved_profile
+=== RUN   TestB1Rejections/unresolved_sandbox
+=== RUN   TestB1Rejections/unresolved_worker
+=== RUN   TestB1Rejections/unresolved_artifact
+=== RUN   TestB1Rejections/missing_checks
+=== RUN   TestB1Rejections/missing_criteria
+=== RUN   TestB1Rejections/unknown_criterion_check
+=== RUN   TestB1Rejections/empty_argv
+=== RUN   TestB1Rejections/zero_diff_limit
+=== RUN   TestB1Rejections/attempt_wall_gt_task_wall
+=== RUN   TestB1Rejections/reserve_exceeds_hard_limit
+=== RUN   TestB1Rejections/negative_reserve
+=== RUN   TestB1Rejections/frontier_allowed_enabled
+=== RUN   TestB1Rejections/escalation_enabled
+=== RUN   TestB1Rejections/network_not_none
+=== RUN   TestB1Rejections/env_embedded_secret
+=== RUN   TestB1Rejections/high_risk_class
+--- PASS: TestB1Rejections (0.00s)
+    --- PASS: TestB1Rejections/duplicate_top_level_key (0.00s)
+    --- PASS: TestB1Rejections/duplicate_nested_key (0.00s)
+    --- PASS: TestB1Rejections/case_variant_key_rejected (0.00s)
+    --- PASS: TestB1Rejections/missing_and_null_expected_exit_code_rejected (0.00s)
+    --- PASS: TestB1Rejections/invalid_utf8_and_unpaired_surrogate_rejected (0.00s)
+    --- PASS: TestB1Rejections/parsed_integrity_detects_post_parse_mutation (0.00s)
+    --- PASS: TestB1Rejections/unknown_field (0.00s)
+    --- PASS: TestB1Rejections/trailing_json (0.00s)
+    --- PASS: TestB1Rejections/unsupported_version (0.00s)
+    --- PASS: TestB1Rejections/traversal_allowed_path (0.00s)
+    --- PASS: TestB1Rejections/absolute_allowed_path (0.00s)
+    --- PASS: TestB1Rejections/forbidden_overlap (0.00s)
+    --- PASS: TestB1Rejections/malformed_base_commit (0.00s)
+    --- PASS: TestB1Rejections/malformed_profile_digest (0.00s)
+    --- PASS: TestB1Rejections/unresolved_repo (0.00s)
+    --- PASS: TestB1Rejections/unresolved_profile (0.00s)
+    --- PASS: TestB1Rejections/unresolved_sandbox (0.00s)
+    --- PASS: TestB1Rejections/unresolved_worker (0.00s)
+    --- PASS: TestB1Rejections/unresolved_artifact (0.00s)
+    --- PASS: TestB1Rejections/missing_checks (0.00s)
+    --- PASS: TestB1Rejections/missing_criteria (0.00s)
+    --- PASS: TestB1Rejections/unknown_criterion_check (0.00s)
+    --- PASS: TestB1Rejections/empty_argv (0.00s)
+    --- PASS: TestB1Rejections/zero_diff_limit (0.00s)
+    --- PASS: TestB1Rejections/attempt_wall_gt_task_wall (0.00s)
+    --- PASS: TestB1Rejections/reserve_exceeds_hard_limit (0.00s)
+    --- PASS: TestB1Rejections/negative_reserve (0.00s)
+    --- PASS: TestB1Rejections/frontier_allowed_enabled (0.00s)
+    --- PASS: TestB1Rejections/escalation_enabled (0.00s)
+    --- PASS: TestB1Rejections/network_not_none (0.00s)
+    --- PASS: TestB1Rejections/env_embedded_secret (0.00s)
+    --- PASS: TestB1Rejections/high_risk_class (0.00s)
+=== RUN   TestB9GenericSecondDomainProfile
+--- PASS: TestB9GenericSecondDomainProfile (0.00s)
+PASS

@@ -1,0 +1,14 @@
+## feat/i2-persistent-control-plane
+ M internal/storage/correctness_test.go
+ M internal/storage/open.go
+ M internal/storage/ownership.go
+ M internal/storage/ownership_test.go
+ M internal/storage/review002_test.go
+ M internal/storage/store_test.go
+?? docs/evidence/i2-remediation-004-local/
+?? docs/evidence/i2-remediation-004-verification-001/
+?? docs/evidence/i2-remediation-004-verification-002/
+?? docs/investigations/issue-1/independent-local-pipe.json
+?? docs/investigations/issue-1/local-pipe.json
+?? docs/investigations/issue-1/local-pipe.py
+?? tools/m0probe/reproduce_backpressure.py

@@ -101,6 +101,17 @@ It is a requirement for the next candidate. The reviewed implementation fails it
 The [assignment](i2-remediation-004-assignment.md) is a proposal. This decision
 grants no implementation, execution, integration or acceptance authority.
 
+*Status update (2026-12-19):* Following Junie's implementation, Codex's bounded
+test-helper cleanup correction, [Verification 003](evidence/i2-remediation-004-verification-003/README.md),
+and Antigravity's Independent Review 003 (**PASS**), the owner accepted Remediation 004
+within its bounded implementation scope, recorded limitation dispositions in
+[i2-remediation-004-disposition.md](evidence/i2-remediation-004-disposition.md), and
+authorized one selective local closeout commit (unpushed). For Q02 Schedule 5 (diagnostic
+sidecar hard-link concern; no formal qualification result), the owner selected Option B
+(pre-Q02 engineering disposition under separate work package **I2 Remediation 005 —
+Diagnostic Sidecar Integrity**). Formal Q02 requalification, Linux confirmation, #22
+closure, I2 acceptance, and M0 qualification remain open.
+
 ## Historical scope interpretation (2026-11-08)
 
 The following records the November decision state. The December deltas below

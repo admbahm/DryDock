@@ -106,9 +106,10 @@ func makeParsedContract(t *testing.T, taskID string, rev int64, mutate func(*con
 func openTempStore(t *testing.T) (*Store, string) {
 	t.Helper()
 	dbPath := filepath.Join(t.TempDir(), "drydock.db")
-	s, err := Open(context.Background(), dbPath)
+	// Mutating fixtures model an explicitly authorized controller owner.
+	s, err := OpenOwned(context.Background(), dbPath, "test-fixture")
 	if err != nil {
-		t.Fatalf("Open: %v", err)
+		t.Fatalf("OpenOwned: %v", err)
 	}
 	t.Cleanup(func() {
 		_ = s.CheckIntegrity(context.Background())
@@ -277,12 +278,12 @@ func TestB3AtomicTransitionsAndFaultInjection(t *testing.T) {
 		})
 	}
 
-	// Independent connection conflicting writer + single-active-attempt DB constraint.
-	t.Run("independent_connection_and_single_active_attempt", func(t *testing.T) {
+	// Independent observers are fenced while the owner still enforces state and attempt invariants.
+	t.Run("independent_observer_and_owner_invariants", func(t *testing.T) {
 		s1, dbPath := openTempStore(t)
 		s2, err := Open(ctx, dbPath)
 		if err != nil {
-			t.Fatalf("open second handle: %v", err)
+			t.Fatalf("open observer: %v", err)
 		}
 		defer s2.Close()
 
@@ -306,25 +307,37 @@ func TestB3AtomicTransitionsAndFaultInjection(t *testing.T) {
 			t.Fatalf("s1 start attempt: %v", err)
 		}
 
-		// s2 stale state version on task-a rejected.
-		if _, err := s2.CommitIntent(ctx, IntentRequest{
+		// An observer sees live work but cannot submit even an otherwise stale request.
+		staleRequest := IntentRequest{
 			TaskID: "task-a", ContractRevision: 1, ExpectedState: TaskStateQueued, ExpectedStateVersion: 1,
 			NextState: TaskStateRunning, OperationID: "op-a2", OperationType: "worker_step",
 			PayloadDigest: "sha256:a2", PolicyRevision: "pol-1", ToolRef: "t1",
 			EventID: "evt-a2", Actor: "ctrl2", Now: now,
-		}); !errors.Is(err, ErrStaleState) {
+		}
+		if task, err := s2.GetTask(ctx, "task-a"); err != nil || task.State != TaskStateRunning {
+			t.Fatalf("observer did not read owner state: %+v %v", task, err)
+		}
+		if _, err := s2.CommitIntent(ctx, staleRequest); !errors.Is(err, ErrOwnershipRequired) {
+			t.Fatalf("expected observer authority denial, got %v", err)
+		}
+		// A stale request through the owner is rejected by state/version checks.
+		if _, err := s1.CommitIntent(ctx, staleRequest); !errors.Is(err, ErrStaleState) {
 			t.Fatalf("expected ErrStaleState on stale writer, got %v", err)
 		}
 
-		// s2 attempting to start a second global active attempt on task-b must fail via DB unique index.
-		if _, err := s2.CommitIntent(ctx, IntentRequest{
+		// The observer cannot attempt a second active attempt; the owner still enforces the invariant.
+		secondAttempt := IntentRequest{
 			TaskID: "task-b", ContractRevision: 1, ExpectedState: TaskStateQueued, ExpectedStateVersion: 1,
 			NextState: TaskStateRunning, OperationID: "op-b1", OperationType: "worker_step",
 			PayloadDigest: "sha256:b1", PolicyRevision: "pol-1", ToolRef: "t1",
 			StartAttempt: &StartAttemptSpec{AttemptID: "att-b1", WorkerID: "fake-local-v1", LeaseID: "lease-b1"},
 			EventID:      "evt-b1", Actor: "ctrl2", Now: now,
-		}); !errors.Is(err, ErrActiveAttemptExists) {
-			t.Fatalf("expected ErrActiveAttemptExists across independent handles, got %v", err)
+		}
+		if _, err := s2.CommitIntent(ctx, secondAttempt); !errors.Is(err, ErrOwnershipRequired) {
+			t.Fatalf("expected observer authority denial for second attempt, got %v", err)
+		}
+		if _, err := s1.CommitIntent(ctx, secondAttempt); !errors.Is(err, ErrActiveAttemptExists) {
+			t.Fatalf("expected owner to enforce ErrActiveAttemptExists, got %v", err)
 		}
 	})
 }
@@ -460,7 +473,7 @@ func TestB4BudgetsMultiResourceReserveUnknownAndOverrun(t *testing.T) {
 	if err := s.Close(); err != nil {
 		t.Fatal(err)
 	}
-	sReopened, err := Open(ctx, dbPath)
+	sReopened, err := OpenOwned(ctx, dbPath, "budget-successor")
 	if err != nil {
 		t.Fatalf("reopen: %v", err)
 	}
@@ -652,7 +665,7 @@ func TestB8PersistenceFailuresOwnershipAndLockTimeout(t *testing.T) {
 	// 2. Newer/unsupported schema version fails closed.
 	t.Run("unsupported_schema_version", func(t *testing.T) {
 		dbPath := filepath.Join(t.TempDir(), "future.db")
-		s, err := Open(ctx, dbPath)
+		s, err := OpenOwned(ctx, dbPath, "future-fixture")
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -701,19 +714,18 @@ func TestB8PersistenceFailuresOwnershipAndLockTimeout(t *testing.T) {
 		}
 	})
 
-	// 4. Amendment #2: Recovery ownership boundaries.
+	// 4. Exclusive ownership and independent observer boundaries.
 	t.Run("exclusive_ownership_and_independent_handle_safety", func(t *testing.T) {
 		s, dbPath := openTempStore(t)
 		p := makeParsedContract(t, "task-own", 1, nil)
 		if _, err := s.AdmitContract(ctx, p, "evt-own-0", now); err != nil {
 			t.Fatal(err)
 		}
-		// Seed a RUNNING task owned by live controller 1.
-		lease1, err := AcquireControllerOwnership(dbPath, "controller-1")
-		if err != nil {
-			t.Fatalf("AcquireControllerOwnership 1: %v", err)
+		// The fixture store is controller 1 and retains its explicit lease.
+		lease1 := s.Lease()
+		if lease1 == nil || !lease1.Active(dbPath) {
+			t.Fatal("fixture owner has no active lease")
 		}
-		defer lease1.Release()
 
 		if _, err := s.CommitIntent(ctx, IntentRequest{
 			TaskID: "task-own", ContractRevision: 1, ExpectedState: TaskStateQueued, ExpectedStateVersion: 1,
@@ -726,7 +738,7 @@ func TestB8PersistenceFailuresOwnershipAndLockTimeout(t *testing.T) {
 		}
 
 		// Second controller cannot acquire ownership while controller-1 is alive.
-		if _, err := AcquireControllerOwnership(dbPath, "controller-2"); !errors.Is(err, ErrControllerOwned) {
+		if _, err := OpenOwned(ctx, dbPath, "controller-2"); !errors.Is(err, ErrControllerOwned) {
 			t.Fatalf("expected ErrControllerOwned, got %v", err)
 		}
 
@@ -767,11 +779,7 @@ func TestRegressionAllReviewFindings(t *testing.T) {
 		if _, err := s.AdmitContract(ctx, p, "evt-admit", now); err != nil {
 			t.Fatal(err)
 		}
-		lease, err := AcquireControllerOwnership(dbPath, "owner")
-		if err != nil {
-			t.Fatal(err)
-		}
-		defer lease.Release()
+		lease := s.Lease()
 
 		if _, err := s.CommitIntent(ctx, IntentRequest{
 			TaskID: "task-late", ContractRevision: 1, ExpectedState: TaskStateQueued, ExpectedStateVersion: 1,
@@ -783,6 +791,15 @@ func TestRegressionAllReviewFindings(t *testing.T) {
 		}); err != nil {
 			t.Fatal(err)
 		}
+		if err := s.Close(); err != nil {
+			t.Fatal(err)
+		}
+		s, err := OpenOwned(ctx, dbPath, "owner-successor")
+		if err != nil {
+			t.Fatalf("open recovery successor: %v", err)
+		}
+		t.Cleanup(func() { _ = s.Close() })
+		lease = s.Lease()
 		if _, err := s.ReconcileInterrupted(ctx, lease, now); err != nil {
 			t.Fatal(err)
 		}

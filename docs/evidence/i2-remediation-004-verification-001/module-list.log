@@ -1,0 +1,281 @@
+started_utc=2026-12-19T17:29:35Z
+cwd=/Users/adam/dev/cross/DryDock
+GOTOOLCHAIN=local GOPROXY=off GOSUMDB=off GOWORK=off GOFLAGS=
+GOCACHE=/var/folders/fy/6pbmgbq14n14dwlwssb4clwm0000gn/T//drydock-rem004v001.5Jo0Kx/cache GOMODCACHE=/Users/adam/go/pkg/mod TMPDIR=/var/folders/fy/6pbmgbq14n14dwlwssb4clwm0000gn/T//drydock-rem004v001.5Jo0Kx/tmp
+argv= go list -m -json all
+{
+	"Path": "drydock",
+	"Main": true,
+	"Dir": "/Users/adam/dev/cross/DryDock",
+	"GoMod": "/Users/adam/dev/cross/DryDock/go.mod",
+	"GoVersion": "1.24.0"
+}
+{
+	"Path": "github.com/dustin/go-humanize",
+	"Version": "v1.0.1",
+	"Time": "2023-01-10T06:44:38Z",
+	"Indirect": true,
+	"Dir": "/Users/adam/go/pkg/mod/github.com/dustin/go-humanize@v1.0.1",
+	"GoMod": "/Users/adam/go/pkg/mod/cache/download/github.com/dustin/go-humanize/@v/v1.0.1.mod",
+	"GoVersion": "1.16",
+	"Sum": "h1:GzkhY7T5VNhEkwH0PVJgjz+fX1rhBrR7pRT3mDkpeCY=",
+	"GoModSum": "h1:Mu1zIs6XwVuF/gI1OepvI0qD18qycQx+mFykh5fBlto="
+}
+{
+	"Path": "github.com/google/go-cmp",
+	"Version": "v0.6.0",
+	"Time": "2023-08-31T17:32:40Z",
+	"Indirect": true
+}
+{
+	"Path": "github.com/google/pprof",
+	"Version": "v0.0.0-20250317173921-a4b03ec1a45e",
+	"Time": "2025-03-17T17:39:21Z",
+	"Indirect": true,
+	"Dir": "/Users/adam/go/pkg/mod/github.com/google/pprof@v0.0.0-20250317173921-a4b03ec1a45e",
+	"GoMod": "/Users/adam/go/pkg/mod/cache/download/github.com/google/pprof/@v/v0.0.0-20250317173921-a4b03ec1a45e.mod",
+	"GoVersion": "1.23",
+	"Sum": "h1:ijClszYn+mADRFY17kjQEVQ1XRhq2/JR1M3sGqeJoxs=",
+	"GoModSum": "h1:boTsfXsheKC2y+lKOCMpSfarhxDeIzfZG1jqGcPl3cA="
+}
+{
+	"Path": "github.com/google/uuid",
+	"Version": "v1.6.0",
+	"Time": "2024-01-23T18:54:04Z",
+	"Indirect": true,
+	"Dir": "/Users/adam/go/pkg/mod/github.com/google/uuid@v1.6.0",
+	"GoMod": "/Users/adam/go/pkg/mod/cache/download/github.com/google/uuid/@v/v1.6.0.mod",
+	"Sum": "h1:NIvaJDMOsjHA8n1jAhLSgzrAzy1Hgr+hNrb57e+94F0=",
+	"GoModSum": "h1:TIyPZe4MgqvfeYDBFedMoGGpEw/LqOeaOT+nhxU+yHo="
+}
+{
+	"Path": "github.com/mattn/go-isatty",
+	"Version": "v0.0.20",
+	"Time": "2023-10-17T07:28:21Z",
+	"Indirect": true,
+	"Dir": "/Users/adam/go/pkg/mod/github.com/mattn/go-isatty@v0.0.20",
+	"GoMod": "/Users/adam/go/pkg/mod/cache/download/github.com/mattn/go-isatty/@v/v0.0.20.mod",
+	"GoVersion": "1.15",
+	"Sum": "h1:xfD0iDuEKnDkl03q4limB+vH+GxLEtL/jb4xVJSWWEY=",
+	"GoModSum": "h1:W+V8PltTTMOvKvAeJH7IuucS94S2C6jfK/D7dTCTo3Y="
+}
+{
+	"Path": "github.com/ncruces/go-strftime",
+	"Version": "v0.1.9",
+	"Time": "2023-01-27T15:14:50Z",
+	"Indirect": true,
+	"Dir": "/Users/adam/go/pkg/mod/github.com/ncruces/go-strftime@v0.1.9",
+	"GoMod": "/Users/adam/go/pkg/mod/cache/download/github.com/ncruces/go-strftime/@v/v0.1.9.mod",
+	"GoVersion": "1.17",
+	"Sum": "h1:bY0MQC28UADQmHmaF5dgpLmImcShSi2kHU9XLdhx/f4=",
+	"GoModSum": "h1:Fwc5htZGVVkseilnfgOVb9mKy6w1naJmn9CehxcKcls="
+}
+{
+	"Path": "github.com/remyoudompheng/bigfft",
+	"Version": "v0.0.0-20230129092748-24d4a6f8daec",
+	"Time": "2023-01-29T09:27:48Z",
+	"Indirect": true,
+	"Dir": "/Users/adam/go/pkg/mod/github.com/remyoudompheng/bigfft@v0.0.0-20230129092748-24d4a6f8daec",
+	"GoMod": "/Users/adam/go/pkg/mod/cache/download/github.com/remyoudompheng/bigfft/@v/v0.0.0-20230129092748-24d4a6f8daec.mod",
+	"GoVersion": "1.12",
+	"Sum": "h1:W09IVJc94icq4NjY3clb7Lk8O1qJ8BdBEF8z0ibU0rE=",
+	"GoModSum": "h1:qqbHyh8v60DhA7CoWK5oRCqLrMHRGoxYCSS9EjAz6Eo="
+}
+{
+	"Path": "golang.org/x/exp",
+	"Version": "v0.0.0-20250620022241-b7579e27df2b",
+	"Time": "2025-06-20T02:22:41Z",
+	"Indirect": true,
+	"Dir": "/Users/adam/go/pkg/mod/golang.org/x/exp@v0.0.0-20250620022241-b7579e27df2b",
+	"GoMod": "/Users/adam/go/pkg/mod/cache/download/golang.org/x/exp/@v/v0.0.0-20250620022241-b7579e27df2b.mod",
+	"GoVersion": "1.23.0",
+	"Sum": "h1:M2rDM6z3Fhozi9O7NWsxAkg/yqS/lQJ6PmkyIV3YP+o=",
+	"GoModSum": "h1:3//PLf8L/X+8b4vuAfHzxeRUl04Adcb341+IGKfnqS8="
+}
+{
+	"Path": "golang.org/x/mod",
+	"Version": "v0.25.0",
+	"Time": "2025-05-08T14:04:30Z",
+	"Indirect": true,
+	"Dir": "/Users/adam/go/pkg/mod/golang.org/x/mod@v0.25.0",
+	"GoMod": "/Users/adam/go/pkg/mod/cache/download/golang.org/x/mod/@v/v0.25.0.mod",
+	"GoVersion": "1.23.0",
+	"Sum": "h1:n7a+ZbQKQA/Ysbyb0/6IbB1H/X41mKgbhfv7AfG/44w=",
+	"GoModSum": "h1:IXM97Txy2VM4PJ3gI61r1YEk/gAj6zAHN3AdZt6S9Ww="
+}
+{
+	"Path": "golang.org/x/sync",
+	"Version": "v0.15.0",
+	"Time": "2025-05-28T15:13:15Z",
+	"Indirect": true,
+	"Dir": "/Users/adam/go/pkg/mod/golang.org/x/sync@v0.15.0",
+	"GoMod": "/Users/adam/go/pkg/mod/cache/download/golang.org/x/sync/@v/v0.15.0.mod",
+	"GoVersion": "1.23.0",
+	"Sum": "h1:KWH3jNZsfyT6xfAfKiz6MRNmd46ByHDYaZ7KSkCtdW8=",
+	"GoModSum": "h1:1dzgHSNfp02xaA81J2MS99Qcpr2w7fw1gpm99rleRqA="
+}
+{
+	"Path": "golang.org/x/sys",
+	"Version": "v0.34.0",
+	"Time": "2025-06-17T17:35:38Z",
+	"Indirect": true,
+	"Dir": "/Users/adam/go/pkg/mod/golang.org/x/sys@v0.34.0",
+	"GoMod": "/Users/adam/go/pkg/mod/cache/download/golang.org/x/sys/@v/v0.34.0.mod",
+	"GoVersion": "1.23.0",
+	"Sum": "h1:H5Y5sJ2L2JRdyv7ROF1he/lPdvFsd0mJHFw2ThKHxLA=",
+	"GoModSum": "h1:BJP2sWEmIv4KK5OTEluFJCKSidICx8ciO85XgH3Ak8k="
+}
+{
+	"Path": "golang.org/x/tools",
+	"Version": "v0.34.0",
+	"Time": "2025-06-05T21:20:03Z",
+	"Indirect": true,
+	"Dir": "/Users/adam/go/pkg/mod/golang.org/x/tools@v0.34.0",
+	"GoMod": "/Users/adam/go/pkg/mod/cache/download/golang.org/x/tools/@v/v0.34.0.mod",
+	"GoVersion": "1.23.0",
+	"Sum": "h1:qIpSLOxeCYGg9TrcJokLBG4KFA6d795g0xkBkiESGlo=",
+	"GoModSum": "h1:pAP9OwEaY1CAW3HOmg3hLZC5Z0CCmzjAF2UQMSqNARg="
+}
+{
+	"Path": "modernc.org/cc/v4",
+	"Version": "v4.26.2",
+	"Time": "2025-06-25T08:19:41Z",
+	"Indirect": true,
+	"Dir": "/Users/adam/go/pkg/mod/modernc.org/cc/v4@v4.26.2",
+	"GoMod": "/Users/adam/go/pkg/mod/cache/download/modernc.org/cc/v4/@v/v4.26.2.mod",
+	"GoVersion": "1.21",
+	"Sum": "h1:991HMkLjJzYBIfha6ECZdjrIYz2/1ayr+FL8GN+CNzM=",
+	"GoModSum": "h1:uVtb5OGqUKpoLWhqwNQo/8LwvoiEBLvZXIQ/SmO6mL0="
+}
+{
+	"Path": "modernc.org/ccgo/v4",
+	"Version": "v4.28.0",
+	"Time": "2025-05-09T15:20:55Z",
+	"Indirect": true,
+	"Dir": "/Users/adam/go/pkg/mod/modernc.org/ccgo/v4@v4.28.0",
+	"GoMod": "/Users/adam/go/pkg/mod/cache/download/modernc.org/ccgo/v4/@v/v4.28.0.mod",
+	"GoVersion": "1.23.0",
+	"Sum": "h1:rjznn6WWehKq7dG4JtLRKxb52Ecv8OUGah8+Z/SfpNU=",
+	"GoModSum": "h1:JygV3+9AV6SmPhDasu4JgquwU81XAKLd3OKTUDNOiKE="
+}
+{
+	"Path": "modernc.org/fileutil",
+	"Version": "v1.3.8",
+	"Time": "2025-04-07T10:17:41Z",
+	"Indirect": true,
+	"Dir": "/Users/adam/go/pkg/mod/modernc.org/fileutil@v1.3.8",
+	"GoMod": "/Users/adam/go/pkg/mod/cache/download/modernc.org/fileutil/@v/v1.3.8.mod",
+	"GoVersion": "1.21",
+	"Sum": "h1:qtzNm7ED75pd1C7WgAGcK4edm4fvhtBsEiI/0NQ54YM=",
+	"GoModSum": "h1:HxmghZSZVAz/LXcMNwZPA/DRrQZEVP9VX0V4LQGQFOc="
+}
+{
+	"Path": "modernc.org/gc/v2",
+	"Version": "v2.6.5",
+	"Time": "2025-03-12T16:49:23Z",
+	"Indirect": true,
+	"Dir": "/Users/adam/go/pkg/mod/modernc.org/gc/v2@v2.6.5",
+	"GoMod": "/Users/adam/go/pkg/mod/cache/download/modernc.org/gc/v2/@v/v2.6.5.mod",
+	"GoVersion": "1.21",
+	"Sum": "h1:nyqdV8q46KvTpZlsw66kWqwXRHdjIlJOhG6kxiV/9xI=",
+	"GoModSum": "h1:YgIahr1ypgfe7chRuJi2gD7DBQiKSLMPgBQe9oIiito="
+}
+{
+	"Path": "modernc.org/goabi0",
+	"Version": "v0.2.0",
+	"Time": "2025-07-02T15:46:44Z",
+	"Indirect": true,
+	"Dir": "/Users/adam/go/pkg/mod/modernc.org/goabi0@v0.2.0",
+	"GoMod": "/Users/adam/go/pkg/mod/cache/download/modernc.org/goabi0/@v/v0.2.0.mod",
+	"GoVersion": "1.23.0",
+	"Sum": "h1:HvEowk7LxcPd0eq6mVOAEMai46V+i7Jrj13t4AzuNks=",
+	"GoModSum": "h1:CEFRnnJhKvWT1c1JTI3Avm+tgOWbkOu5oPA8eH8LnMI="
+}
+{
+	"Path": "modernc.org/libc",
+	"Version": "v1.66.3",
+	"Time": "2025-07-08T09:19:11Z",
+	"Indirect": true,
+	"Dir": "/Users/adam/go/pkg/mod/modernc.org/libc@v1.66.3",
+	"GoMod": "/Users/adam/go/pkg/mod/cache/download/modernc.org/libc/@v/v1.66.3.mod",
+	"GoVersion": "1.23.0",
+	"Sum": "h1:cfCbjTUcdsKyyZZfEUKfoHcP3S0Wkvz3jgSzByEWVCQ=",
+	"GoModSum": "h1:XD9zO8kt59cANKvHPXpx7yS2ELPheAey0vjIuZOhOU8="
+}
+{
+	"Path": "modernc.org/mathutil",
+	"Version": "v1.7.1",
+	"Time": "2024-12-26T12:13:25Z",
+	"Indirect": true,
+	"Dir": "/Users/adam/go/pkg/mod/modernc.org/mathutil@v1.7.1",
+	"GoMod": "/Users/adam/go/pkg/mod/cache/download/modernc.org/mathutil/@v/v1.7.1.mod",
+	"GoVersion": "1.21",
+	"Sum": "h1:GCZVGXdaN8gTqB1Mf/usp1Y/hSqgI2vAGGP4jZMCxOU=",
+	"GoModSum": "h1:4p5IwJITfppl0G4sUEDtCr4DthTaT47/N3aT6MhfgJg="
+}
+{
+	"Path": "modernc.org/memory",
+	"Version": "v1.11.0",
+	"Time": "2025-05-17T20:55:10Z",
+	"Indirect": true,
+	"Dir": "/Users/adam/go/pkg/mod/modernc.org/memory@v1.11.0",
+	"GoMod": "/Users/adam/go/pkg/mod/cache/download/modernc.org/memory/@v/v1.11.0.mod",
+	"GoVersion": "1.23.0",
+	"Sum": "h1:o4QC8aMQzmcwCK3t3Ux/ZHmwFPzE6hf2Y5LbkRs+hbI=",
+	"GoModSum": "h1:/JP4VbVC+K5sU2wZi9bHoq2MAkCnrt2r98UGeSK7Mjw="
+}
+{
+	"Path": "modernc.org/opt",
+	"Version": "v0.1.4",
+	"Time": "2024-12-26T12:24:36Z",
+	"Indirect": true,
+	"Dir": "/Users/adam/go/pkg/mod/modernc.org/opt@v0.1.4",
+	"GoMod": "/Users/adam/go/pkg/mod/cache/download/modernc.org/opt/@v/v0.1.4.mod",
+	"GoVersion": "1.21",
+	"Sum": "h1:2kNGMRiUjrp4LcaPuLY2PzUfqM/w9N23quVwhKt5Qm8=",
+	"GoModSum": "h1:03fq9lsNfvkYSfxrfUhZCWPk1lm4cq4N+Bh//bEtgns="
+}
+{
+	"Path": "modernc.org/sortutil",
+	"Version": "v1.2.1",
+	"Time": "2024-12-28T00:09:37Z",
+	"Indirect": true,
+	"Dir": "/Users/adam/go/pkg/mod/modernc.org/sortutil@v1.2.1",
+	"GoMod": "/Users/adam/go/pkg/mod/cache/download/modernc.org/sortutil/@v/v1.2.1.mod",
+	"GoVersion": "1.21",
+	"Sum": "h1:+xyoGf15mM3NMlPDnFqrteY07klSFxLElE2PVuWIJ7w=",
+	"GoModSum": "h1:7ZI3a3REbai7gzCLcotuw9AC4VZVpYMjDzETGsSMqJE="
+}
+{
+	"Path": "modernc.org/sqlite",
+	"Version": "v1.38.2",
+	"Time": "2025-07-28T08:42:28Z",
+	"Dir": "/Users/adam/go/pkg/mod/modernc.org/sqlite@v1.38.2",
+	"GoMod": "/Users/adam/go/pkg/mod/cache/download/modernc.org/sqlite/@v/v1.38.2.mod",
+	"GoVersion": "1.23.0",
+	"Sum": "h1:Aclu7+tgjgcQVShZqim41Bbw9Cho0y/7WzYptXqkEek=",
+	"GoModSum": "h1:cPTJYSlgg3Sfg046yBShXENNtPrWrDX8bsbAQBzgQ5E="
+}
+{
+	"Path": "modernc.org/strutil",
+	"Version": "v1.2.1",
+	"Time": "2024-12-27T20:23:31Z",
+	"Indirect": true,
+	"Dir": "/Users/adam/go/pkg/mod/modernc.org/strutil@v1.2.1",
+	"GoMod": "/Users/adam/go/pkg/mod/cache/download/modernc.org/strutil/@v/v1.2.1.mod",
+	"GoVersion": "1.21",
+	"Sum": "h1:UneZBkQA+DX2Rp35KcM69cSsNES9ly8mQWD71HKlOA0=",
+	"GoModSum": "h1:EHkiggD70koQxjVdSBM3JKM7k6L0FbGE5eymy9i3B9A="
+}
+{
+	"Path": "modernc.org/token",
+	"Version": "v1.1.0",
+	"Time": "2022-11-13T14:28:03Z",
+	"Indirect": true,
+	"Dir": "/Users/adam/go/pkg/mod/modernc.org/token@v1.1.0",
+	"GoMod": "/Users/adam/go/pkg/mod/cache/download/modernc.org/token/@v/v1.1.0.mod",
+	"Sum": "h1:Xl7Ap9dKaEs5kLoOQeQmPWevfnk/DM5qcLcYlA8ys6Y=",
+	"GoModSum": "h1:UGzOrNV1mAFSEB63lOFHIpNRUVMvYTc6yu1SMY/XTDM="
+}
+finished_utc=2026-12-19T17:29:35Z
+exit_code=0

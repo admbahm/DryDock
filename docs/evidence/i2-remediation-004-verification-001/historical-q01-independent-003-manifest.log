@@ -1,0 +1,20 @@
+started_utc=2026-12-19T17:29:32Z
+cwd=/Users/adam/dev/cross/DryDock
+GOTOOLCHAIN=local GOPROXY=off GOSUMDB=off GOWORK=off GOFLAGS=
+GOCACHE=/var/folders/fy/6pbmgbq14n14dwlwssb4clwm0000gn/T//drydock-rem004v001.5Jo0Kx/cache GOMODCACHE=/Users/adam/go/pkg/mod TMPDIR=/var/folders/fy/6pbmgbq14n14dwlwssb4clwm0000gn/T//drydock-rem004v001.5Jo0Kx/tmp
+argv= sh -c cd\ docs/evidence/i2-independent-verification-003\ \&\&\ shasum\ -a\ 256\ -c\ manifest.sha256
+README.md: OK
+checkpoint.sha256: OK
+i2-independent-verification-003.md: OK
+scratch/probe003/overlay.json: OK
+scratch/probe003/probe003-run.txt: OK
+scratch/probe003/zz_independent_003_probe_test.go.txt: OK
+scratch/run-003/ctrl_repeat.txt: OK
+scratch/run-003/current.txt: OK
+scratch/run-003/ownership_repeat.txt: OK
+scratch/run-003/q01-replay.txt: OK
+scratch/run-003/race.txt: OK
+scratch/run-003/results.json: OK
+scratch/run-003/vet.txt: OK
+finished_utc=2026-12-19T17:29:32Z
+exit_code=0

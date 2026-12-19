@@ -1,0 +1,31 @@
+started_utc=2026-12-19T17:29:32Z
+cwd=/Users/adam/dev/cross/DryDock
+GOTOOLCHAIN=local GOPROXY=off GOSUMDB=off GOWORK=off GOFLAGS=
+GOCACHE=/var/folders/fy/6pbmgbq14n14dwlwssb4clwm0000gn/T//drydock-rem004v001.5Jo0Kx/cache GOMODCACHE=/Users/adam/go/pkg/mod TMPDIR=/var/folders/fy/6pbmgbq14n14dwlwssb4clwm0000gn/T//drydock-rem004v001.5Jo0Kx/tmp
+argv= sh -c cd\ docs/evidence/i2-remediation-001\ \&\&\ shasum\ -a\ 256\ -c\ manifest.sha256
+README.md: OK
+concurrency.txt: OK
+contract_adversarial_test.go.txt: OK
+controller-correctness_test.go.txt: OK
+controller_adversarial_test.go.txt: OK
+current.txt: OK
+environment.json: OK
+original-focused/execution.txt: OK
+original-focused/focused_review_test.go.txt: OK
+original-focused/manifest.sha256: OK
+original-focused/operation-identity.txt: OK
+original-focused/overlay.json: OK
+original-focused/prd.txt: OK
+original-focused/preservation.txt: OK
+original-focused/report.md: OK
+original-focused/repository-before.json: OK
+preservation.txt: OK
+preserved.txt: OK
+race.txt: OK
+source.sha256: OK
+storage-correctness_test.go.txt: OK
+storage_adversarial_test.go.txt: OK
+v2-immutability.txt: OK
+vet.txt: OK
+finished_utc=2026-12-19T17:29:32Z
+exit_code=0

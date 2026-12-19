@@ -1,31 +1,72 @@
-# Current handoff — Q02 suspended, Remediation 004 awaits authorization
+# Current handoff — Remediation 004 closed locally; Remediation 005 prepared before Q02
 
-**I2 UNACCEPTED · M0 UNQUALIFIED.** [Defect #22](https://github.com/admbahm/DryDock/issues/22)
-blocks [Q02 #11](https://github.com/admbahm/DryDock/issues/11) and
-[tracker #9](https://github.com/admbahm/DryDock/issues/9). The owner accepted
-[Antigravity's review and the two macOS outcomes](evidence/i2-macos-q02-disposition.md)
-on 19 December 2026. The tested candidate was `db741204176f5ef0f8bdec17152531152bf897b5`.
-001 remains INCONCLUSIVE. 002 failed schedule 1 when a previously opened
-unleased store committed a protected write during ownership. F-01 is a BLOCKER.
-F-02 is MAJOR and its additional paths need verification. Schedules 2–5 and
-Linux Q02 have not run. Q03 remains separate.
+**I2 UNACCEPTED · M0 UNQUALIFIED.** On 19 December 2026 the owner accepted
+[I2 Remediation 004 and Verification 003](evidence/i2-remediation-004-disposition.md)
+within bounded implementation scope (Antigravity Review 003: **PASS**) and authorized
+selective local closeout on `feat/i2-persistent-control-plane` over base
+`5102d99b7a88d806c5bd24af25f88aacdfae3c22` (reviewed pre-administration implementation
+diff SHA-256 `0b52ada8eebe6444f2ca4da64c0719ab29b3b78be2199870d5ed50b0f62bbf7b`, six
+files under `internal/storage/`). Resolve the resulting local unpushed closeout commit
+reproducibly with `git log -1 --format=%H -- docs/evidence/i2-remediation-004-disposition.md`.
+No push or merge is authorized.
 
-## Next decision
+[Defect #22](https://github.com/admbahm/DryDock/issues/22),
+[Q02 #11](https://github.com/admbahm/DryDock/issues/11), and
+[tracker #9](https://github.com/admbahm/DryDock/issues/9) remain **OPEN**.
+[Q02 macOS 001](evidence/i2-macos-q02-001/README.md) (**INCONCLUSIVE**) and
+[Q02 macOS 002](evidence/i2-macos-q02-002/README.md) (**FAIL**) remain immutable
+historical outcomes; formal Q02 remains **suspended** pending owner authorization.
+[Q01 acceptance](evidence/i2-linux-q01-001-disposition.md) on `e1aa2fe` stands;
+#10 and #20 remain **CLOSED**. (Note: read-only GitHub check on 2026-12-19 observed
+#21 still **OPEN** despite accepted commit `e1aa2fe`; owner disposition pending.)
 
-Review the [Junie assignment](i2-remediation-004-assignment.md) against
-[Alternative 3](decisions.md#i2-remediation-004). The approved direction requires
-explicit ownership for initialization and protected writes through transaction
-resolution. Implementation and regression execution await separate approval.
-Do not resume [Q02](q02-assignment.md) until independent review and owner
-authorization. Stop on the first required FAIL or INCONCLUSIVE, clean up and
-return to the owner before any correction or retry.
+## Primary implementation handoff (Antigravity)
 
-The local administrative checkpoint on `feat/i2-persistent-control-plane`
-adds evidence and documentation only. Confirm its SHA with #11. Preserve the
-four unrelated untracked investigation files listed below. The owner’s
-[Q01 acceptance](evidence/i2-linux-q01-001-disposition.md) for lease identity
-on `e1aa2fe` stands. #10 and #20 remain closed. The earlier macOS failure
-on `2228ca7` and the one-time Linux Q01 rerun exception remain historical.
+The owner transitioned primary implementation responsibility from Junie and Codex
+to Antigravity starting with this administrative closeout.
+
+- **Implementation baseline:** Alternative 3 ownership in `internal/storage/{open.go,ownership.go}`
+  (`Open`/`OpenReadOnly` = read-only `mode=ro` observers; `OpenOwned` = sole init/write
+  path; `OwnershipLease` `RWMutex` read guard across `withImmediateTx` through `conn.Close()`).
+- **Accepted evidence:** [Verification 003](evidence/i2-remediation-004-verification-003/README.md)
+  (macOS 27.2.1 arm64 APFS, Go 1.24.5; manifest `99f3d83f...`, 89 entries); stopped
+  attempts [001](evidence/i2-remediation-004-verification-001/README.md) and
+  [002](evidence/i2-remediation-004-verification-002/README.md) preserved separately.
+- **Tracked limitations:** 11 incompatible historical assertions excluded with zero credit;
+  Go 1.24.5 private `"sql: database is closed"` wording (`ownership_test.go:959`);
+  un-injected SQL rollback-command-failure branch (`open.go:470-478`, carried to Q04B #14);
+  mutation coverage across the 12 production write paths comprises three paths with direct
+  observer-denial assertions (`AdmitContract`, `CommitIntent`, `ReconcileInterrupted`), one
+  separately tested schema observation and initialization-prevention path (`ensureSchema`),
+  and eight remaining paths without individual direct observer-denial assertions
+  (`recordInspection` architecturally restricted via `OpenWithInspectionRecorder` plus 7
+  shared-gate mutators); Linux confirmation and formal Q02 Schedules 1–5 outstanding.
+- **Schedule 5 owner decision (Option B):** The owner selected pre-Q02 engineering
+  disposition for the diagnostic sidecar hard-link concern via a separate bounded work
+  package (**I2 Remediation 005 — Diagnostic Sidecar Integrity**, tracked in a dedicated
+  GitHub issue and proposed in `docs/i2-remediation-005-assignment.md` outside the
+  Remediation 004 closeout commit). Approved Schedule 5 criteria remain preserved unchanged,
+  **no formal Schedule 5 qualification result has been established**, and Remediation 004
+  acceptance is unaffected. Formal Q02 remains **SUSPENDED** pending Remediation 005.
+- **Preservation:** All closed evidence directories (`m0-*`, `i2-review-preparation-001`,
+  `i2-remediation-001`–`003`, `i2-independent-verification-003`, `i2-linux-q01-001`,
+  `i2-macos-q02-001/002`, `i2-remediation-004-{local,verification-001..003}`) and the four
+  pre-existing untracked Issue #1 files remain immutable and untouched.
+- **Independent review boundary:** Antigravity may implement, test, document, and prepare
+  evidence within explicitly authorized future assignments, but **must never independently
+  accept its own future changes**. All future Antigravity implementation, test, or
+  substantive doc changes require separate independent review or explicit owner review.
+  Prior independent reviews of Junie's and Codex's work do not review Antigravity's own
+  future edits. No standing agent permissions are added to `AGENTS.md`.
+- **Next bounded sequence (owner-reserved):** (1) Independent review and owner disposition
+  of the proposed **I2 Remediation 005 — Diagnostic Sidecar Integrity** assignment
+  (prepared uncommitted after the Remediation 004 closeout commit); (2) separately
+  authorized Remediation 005 implementation, verification, independent review, and local
+  closeout commit; (3) separate owner authorization for
+  [Q02 macOS requalification](q02-assignment.md) (Schedules 1–5, next unused packet
+  `i2-macos-q02-003`) against the exact committed, reviewed candidate resulting from all
+  applicable engineering work; (4) separate authorization for Linux Q02, Q03 (#12),
+  Q04A/B (#13/#14), Q05–Q09 (#15–#19), and I1/M0 (#3).
 
 ## Linux control-plane environment
 

@@ -364,3 +364,35 @@ blocks #11 and #9. Q01 remains accepted.
 [Alternative 3](decisions.md#i2-remediation-004) is approved. The
 [004 assignment](i2-remediation-004-assignment.md) awaits release. No later Q02
 schedules or Linux Q02 ran. I2 remains UNACCEPTED and M0 remains UNQUALIFIED.
+
+## 2026-12-19 — I2 Remediation 004 implementation accepted (macOS verification 003)
+
+Supersedes the awaiting-release status above for the Remediation 004 implementation
+candidate (uncommitted over `5102d99b`, pre-administration implementation diff SHA-256
+`0b52ada8eebe6444f2ca4da64c0719ab29b3b78be2199870d5ed50b0f62bbf7b`). Junie implemented
+Alternative 3 in `internal/storage/{open.go,ownership.go}` with permanent regressions
+and documented fixture adaptations; Codex completed the bounded Schedule 3 test-helper
+cleanup correction and ran [Verification 003](evidence/i2-remediation-004-verification-003/README.md)
+(manifest SHA-256 `99f3d83fe97f31538e0ee319bbeb6cc78223aef790a66213e6a3889ea7144bd2`,
+89 entries; 59/59 commands, 35/35 selections, 32/32 clean Schedule 3 child exits,
+10 compatible independent assertions, full/race suites with 75.5%/72.5%/78.3% coverage,
+`go vet`, and clean teardown on macOS 27.2.1 arm64 APFS, Go 1.24.5).
+
+Following Antigravity's Independent Review 003 (**PASS**) and Codex's administrative
+closeout reviews, the owner accepted Remediation 004 within bounded implementation scope,
+recorded limitation dispositions (including the 12-path mutation inventory: three paths with
+direct observer-denial assertions, one separately tested schema observation and
+initialization-prevention path, and eight remaining paths without individual direct
+observer-denial assertions) in [i2-remediation-004-disposition.md](evidence/i2-remediation-004-disposition.md),
+and authorized one selective local closeout commit (unpushed; resolve via
+`git log -1 --format=%H -- docs/evidence/i2-remediation-004-disposition.md`). Stopped
+attempts [Verification 001](evidence/i2-remediation-004-verification-001/README.md) and
+[Verification 002](evidence/i2-remediation-004-verification-002/README.md) remain
+immutable historical records. Primary implementation responsibility transitioned to
+Antigravity with separate independent review required for future changes. For Q02
+Schedule 5 (diagnostic sidecar hard-link concern; no formal qualification result), the
+owner selected Option B (pre-Q02 engineering disposition under separate work package
+**I2 Remediation 005 — Diagnostic Sidecar Integrity**). #22 remains OPEN pending formal
+Q02 confirmation; Q02 remains suspended pending Remediation 005 and separate authorization
+for [macOS requalification](q02-assignment.md); Linux confirmation remains outstanding;
+I2 remains UNACCEPTED and M0 remains UNQUALIFIED.

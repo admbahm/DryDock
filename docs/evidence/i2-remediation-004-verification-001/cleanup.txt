@@ -1,0 +1,3 @@
+runner_exit=1
+temporary_directory=/var/folders/fy/6pbmgbq14n14dwlwssb4clwm0000gn/T//drydock-rem004v001.5Jo0Kx
+temporary_directory_removed=yes
