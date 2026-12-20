@@ -1,0 +1,5 @@
+{"id": "S1", "names": ["TestQ02PreopenedObservers", "TestQ02PreopenedObservers/same_process", "TestQ02PreopenedObservers/separate_process"]}
+{"id": "S2", "names": ["TestQ02ObserverOpenOverlap", "TestQ02ObserverOpenOverlap/same_process", "TestQ02ObserverOpenOverlap/separate_process"]}
+{"id": "S3", "names": ["TestQ02Transfer", "TestQ02Transfer/release_commit", "TestQ02Transfer/release_rollback", "TestQ02Transfer/close_commit", "TestQ02Transfer/close_rollback"]}
+{"id": "S4", "names": ["TestQ02Recovery", "TestQ02Recovery/live", "TestQ02Recovery/confirmed_death"]}
+{"id": "S5", "names": ["TestQ02DiagnosticIntegrity", "TestQ02DiagnosticIntegrity/normal", "TestQ02DiagnosticIntegrity/sentinel", "TestQ02DiagnosticIntegrity/ledger"]}

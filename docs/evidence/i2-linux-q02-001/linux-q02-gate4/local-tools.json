@@ -1,0 +1,48 @@
+{
+  "utc": "2026-12-20T00:00:16.265531+00:00",
+  "tools": {
+    "/opt/homebrew/opt/python@3.14/bin/python3.14": {
+      "real": "/opt/homebrew/Cellar/python@3.14/3.14.6/Frameworks/Python.framework/Versions/3.14/bin/python3.14",
+      "sha256": "4f00ea2ad53d62437a6a3946b73c73614a97e8accdc5b96dc095ea1a0d9c6a56"
+    },
+    "/usr/bin/git": {
+      "real": "/usr/bin/git",
+      "sha256": "ed6f5284033aa2aae6a58427c25ba3ab119947b40365627b24e5d51a4b70a1cd"
+    },
+    "/opt/homebrew/bin/go": {
+      "real": "/opt/homebrew/Cellar/go/1.24.5/libexec/bin/go",
+      "sha256": "5d74ac527d9f679e8321edf6c8655627c5d461e84ae61a1d79e6ff03739b7065"
+    },
+    "/bin/cat": {
+      "real": "/bin/cat",
+      "sha256": "2d839ffe60c9119a8c30256a04dec5a84751d3c07c3a63aa3762215b7c27996d"
+    },
+    "/usr/bin/shasum": {
+      "real": "/usr/bin/shasum",
+      "sha256": "0812595f981a26f813d98dc380af14d4af427626c9339eda29eb849ae13de1e3"
+    },
+    "/usr/bin/sftp": {
+      "real": "/usr/bin/sftp",
+      "sha256": "1ee3764ec85ff29e423ee93b360ab3ca9baef98cec080b698c0dd9c3b7a12c6b"
+    },
+    "/usr/bin/ssh": {
+      "real": "/usr/bin/ssh",
+      "sha256": "2e9c9f8f01f7f1fb77e0b79598fa29fe10e443ef474ff2d338bb86e417b2f1c9"
+    }
+  },
+  "python": "3.14.6 (main, Jun 10 2026, 10:03:53) [Clang 21.0.0 (clang-2100.0.123.102)]",
+  "git": "git version 2.54.0 (Apple Git-157)",
+  "os": [
+    "Darwin",
+    "bridge",
+    "27.2.0",
+    "Darwin Kernel Version 27.2.0: Wed Oct 14 23:44:56 PDT 2026; root:xnu-13432.41.4~25/RELEASE_ARM64_T6041",
+    "arm64"
+  ],
+  "free": 356352000000,
+  "cache": "/Users/adam/go/pkg/mod",
+  "head": "1d986c5019a88cc60b31a583e6fc3b72ca669e85",
+  "parent": "ecfc0e5004d780156f4c25be1798c59a1641cd08",
+  "branch": "feat/i2-persistent-control-plane",
+  "clean": true
+}

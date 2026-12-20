@@ -1,0 +1,11 @@
+{
+  "wrapper_pid": 75653,
+  "child_pid": 75654,
+  "child_pgid": 75654,
+  "exit": 0,
+  "group_absent": true,
+  "end": "2026-12-20T00:02:31.842037+00:00",
+  "elapsed": 0.2925694999867119,
+  "stdout": "13a146e02dc9870702f002a88b37d13adcd8e81563f19810a8d8858594647c0a",
+  "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

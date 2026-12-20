@@ -1,0 +1,7 @@
+# Antigravity · Linux Q02 Gate 3 Independent Environment Review 001
+
+Read only this administrative directory and the local DryDock checkout. Use AGENTS.md and truthful engineering. Verify the owner-supplied manifest digest, membership, procedure.sha256, local pre/post preservation, exact tested and administrative revisions, approved plan and harness pins, A-01 and historical mapping. Treat report.md as claims. Inspect command text as data only. Do not run any recorded script.
+
+Compare the single launcher, strict SSH options, Q01 guest record, observed identity and external times with guest.jsonl and the approved Gate 3 operations contract. Independently assess all thresholds including effective CPU, memory and process headroom, mount and device identity, shared capacity, permission limits, Python and tools, hard-link identity and cleanup and inert group direct wait and ESRCH. Check first-stop compliance, authority and scope. Separate observed facts from estimates and later launch prerequisites. Assess LH-01 through LH-03 and any gaps before Gate 4.
+
+Return PASS, PASS WITH NON-BLOCKING FINDINGS, FAIL or INCONCLUSIVE, with file and line evidence, severity, required corrections and a recommendation on owner disposition and separate Gate 4 readiness. Stop on the first failed or inconclusive required verification and identify unreviewed items. No retry, host contact, transfer, clone, builds, harness imports, tests, changes, tracker actions or acceptance decisions. Gate 5 remains reserved.

@@ -1,0 +1,10 @@
+{
+  "path": "/private/tmp/drydock-q02-build-7a841f2c/storage.test",
+  "utc": "2026-12-20T00:14:38.579724+00:00",
+  "sha256": "f519ddc3625df4061373b6a767ac39328060ec7c43d38ab4acd5da0b0774c355",
+  "size": 12061247,
+  "sole_file": [
+    "storage.test"
+  ],
+  "verified_retrieval": true
+}

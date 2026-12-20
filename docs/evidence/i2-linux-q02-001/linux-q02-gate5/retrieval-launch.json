@@ -1,0 +1,27 @@
+{
+  "wrapper_pid": 76435,
+  "argv": [
+    "/usr/bin/sftp",
+    "-oBatchMode=yes",
+    "-oStrictHostKeyChecking=yes",
+    "-oUpdateHostKeys=no",
+    "-oConnectTimeout=15",
+    "-oConnectionAttempts=1",
+    "-oForwardAgent=no",
+    "-oClearAllForwardings=yes",
+    "-oControlMaster=no",
+    "-oControlPath=none",
+    "-b",
+    "/Users/adam/Documents/ChatGPT/DryDockUpdate/linux-q02-gate5/return.batch",
+    "adam@192.168.50.99"
+  ],
+  "cwd": "/Users/adam/Documents/ChatGPT/DryDockUpdate/linux-q02-gate5",
+  "env": {
+    "HOME": "/Users/adam",
+    "PATH": "/opt/homebrew/bin:/usr/bin:/bin",
+    "TZ": "UTC",
+    "LC_ALL": "C"
+  },
+  "start": "2026-12-20T00:13:42.934718+00:00",
+  "limit": 180
+}

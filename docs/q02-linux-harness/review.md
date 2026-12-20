@@ -1,0 +1,9 @@
+# Antigravity · Linux Q02 Independent Harness Review 001
+
+Review only docs/q02-linux-harness and the separate A-01 index delta in admbahm/DryDock against the owner-supplied frozen.sha256 digest. Apply AGENTS.md and truthful engineering. Independently verify plan a6b59db0e78dd53410061194c5a0031c6b1febaa06ddc388ca563819b0980b63, implementation ecfc0e5004d780156f4c25be1798c59a1641cd08, administrative child 1d986c5019a88cc60b31a583e6fc3b72ca669e85, all pins, exact inventory and prior preservation. Check the one-row index correction separately.
+
+Read the assignment, approved plan, r2, previous findings, acceptance checklist, matrix, operations and all code. Compare the five schedules, 13 selections, eight helpers, causal barriers, snapshot pairs, integrity checks, DD-E09/DD-E10 and S5 evidence. Assess F-01–03, H-01–03, C-01, L-01 and L-02 individually. Trace the parent extraction, offline Go settings, overlay, ELF constraints, work and data mounts, host capabilities, launch records, approval gates, receipt binding, transfer evidence, first-stop and bounded cleanup including partial stages. Distinguish mechanical checks from operator duties and runtime uncertainties. Identify any unsupported PASS or avoidable stop before release.
+
+Return exact identities, a schedule parity table, findings with severity and file/line references, consequences and bounded corrections, remaining owner decisions and an explicit recommendation about Gate 3 capability review only. Give PASS, PASS WITH NON-BLOCKING FINDINGS, FAIL or INCONCLUSIVE. Stop at first failed or inconclusive required verification and list unreviewed items. No retry.
+
+Static read-only inspection only. Do not import or run harness code, build, execute tests, contact hosts or infrastructure, transfer files, allocate an identifier, change files or issues, commit, push, merge or authorize further work.

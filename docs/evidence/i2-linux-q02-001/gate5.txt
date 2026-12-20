@@ -1,0 +1,136 @@
+Ran verify workspace baseline and 28 historical manifests
+Ran verify Gate 5 combined and guest manifests and read review.md
+Ran audit Gate 5 provenance and cleanup · Exited with code 1
+Ran inspect executions, processes, and outer logs · Exited with code 1
+Ran inspect Gate 5 root files and ledgers
+Ran verify outer command outputs and logs
+Ran audit logs, traces, snapshots, and pairs · Exited with code 1
+Ran inspect trace and cases.json schema
+Ran audit all 5 schedules, snapshots, and accounting · Exited with code 1
+Ran audit checkpoints, pairs, S3, S4, and S5 · Exited with code 1
+Ran audit S4 accounting and S5 integrity · Exited with code 1
+Ran verify S4 accounting and S5 integrity · Exited with code 1
+Ran verify S4 budget buckets and S5 files
+Ran verify S4 budget accounts and S5 metadata
+Ran verify S5 diagnostic metadata records
+
+# DryDock — Linux Q02 Gate 5 Independent Qualification Evidence Review 001
+
+Read-only independent evidence review of Codex's completed Gate 5 Linux Q02 qualification execution for attempt `i2-linux-q02-001` under [review.md](file:///Users/adam/Documents/ChatGPT/DryDockUpdate/linux-q02-gate5/review.md). No harness, runner, reconciler, or evidence script was executed or imported; no guest contact, rebuild, cleanup, repository modification, or GitHub/status change occurred.
+
+---
+
+## 1. Independent Overall Verdict
+
+**PASS** (within the defined Linux Q02 Gate 5 qualification scope for implementation candidate `ecfc0e5004d780156f4c25be1798c59a1641cd08` on `drydock-exec`, Linux `6.8.0-149-generic` `x86_64`, local `ext4`, `CGO_ENABLED=0`).
+
+### Verified Baseline, Provenance, and Manifest Integrity
+- **Repository:** `/Users/adam/dev/cross/DryDock`, branch `feat/i2-persistent-control-plane`, `HEAD = 1d986c5019a88cc60b31a583e6fc3b72ca669e85` (tree `bc123b1597b6f91eee1fec3fbb3f0c4979ded1fd`), parent `ecfc0e5004d780156f4c25be1798c59a1641cd08`. Tracked diff is strictly the authorized `A-01` row in [docs/evidence/README.md](file:///Users/adam/dev/cross/DryDock/docs/evidence/README.md); index clean; no Linux Q02 evidence directory in the repo; approved Linux harness [frozen.sha256](file:///Users/adam/dev/cross/DryDock/docs/q02-linux-harness/frozen.sha256) matches `2aa7912eaf70f04174c5f92f8f0adf83eea85f1475cd0178ab1bc951359cd741`.
+- **Historical preservation:** All **28** historical manifests (**614** entries, including the documented `original-focused` `.txt` mapping) verified `PASS`; [before.log](file:///Users/adam/Documents/ChatGPT/DryDockUpdate/linux-q02-gate5/before.log) and [after.log](file:///Users/adam/Documents/ChatGPT/DryDockUpdate/linux-q02-gate5/after.log) are byte-identical (49 lines).
+- **Gate 5 combined manifest:** [manifest.sha256](file:///Users/adam/Documents/ChatGPT/DryDockUpdate/linux-q02-gate5/manifest.sha256) SHA-256 = `87f8b41c892dcfe3a2e9a69da3ca930fb51f3075c5a7e7c9f4c201b6ccb51df0`; **91** entries + manifest = **92** files; exact membership, zero extras, zero symlinks, 91/91 digests verified.
+- **Guest evidence seal:** [guest/manifest.sha256](file:///Users/adam/Documents/ChatGPT/DryDockUpdate/linux-q02-gate5/i2-linux-q02-001/guest/manifest.sha256) SHA-256 = `d4773a9fbcf6c6b90a35824cccc4cbc6e24e0f9010d6ff117109c8816bef7176`; **31** entries + manifest = **32** files; 31/31 digests verified; all **36/36** files listed in [guest-inventory.out](file:///Users/adam/Documents/ChatGPT/DryDockUpdate/linux-q02-gate5/guest-inventory.out) match retrieved bytes.
+- **Build-stage continuity:** [build/manifest.sha256](file:///Users/adam/Documents/ChatGPT/DryDockUpdate/linux-q02-gate5/i2-linux-q02-001/build/manifest.sha256) SHA-256 = `3480819c5db9f5c8e76cab3b620db88ffd88686a66a400264ddb6cf5096bb94a`; all **19/19** files under `i2-linux-q02-001/build/` are byte-identical to Gate 4.
+- **Executable & single-attempt discipline:** `storage.test` SHA-256 = `f519ddc3625df4061373b6a767ac39328060ec7c43d38ab4acd5da0b0774c355` (`12061247` bytes, ELF `x86_64`) across [transport.json](file:///Users/adam/Documents/ChatGPT/DryDockUpdate/linux-q02-gate5/i2-linux-q02-001/transport.json), [received.json](file:///Users/adam/Documents/ChatGPT/DryDockUpdate/linux-q02-gate5/i2-linux-q02-001/guest/received.json), all 5 `before`/`after` records in [executions.jsonl](file:///Users/adam/Documents/ChatGPT/DryDockUpdate/linux-q02-gate5/i2-linux-q02-001/guest/executions.jsonl), [before-removal.json](file:///Users/adam/Documents/ChatGPT/DryDockUpdate/linux-q02-gate5/i2-linux-q02-001/guest/before-removal.json), and [local-before-removal.json](file:///Users/adam/Documents/ChatGPT/DryDockUpdate/linux-q02-gate5/local-before-removal.json). No `STOP.json` exists. All outer wrappers (`preflight`, `gate5`, `guest-inventory`, `retrieval`, `joined`) and [guest-exit.json](file:///Users/adam/Documents/ChatGPT/DryDockUpdate/linux-q02-gate5/i2-linux-q02-001/guest-exit.json) exited `0` with empty `.err` files, `group_absent: true`, and verified `.out` digests.
+- **Guest environment & mounts:** [host.json](file:///Users/adam/Documents/ChatGPT/DryDockUpdate/linux-q02-gate5/i2-linux-q02-001/guest/host.json) (`Linux`, `drydock-exec`, `6.8.0-149-generic`, `x86_64`, `uid=1000`, `Python 3.12.3`), [capability.json](file:///Users/adam/Documents/ChatGPT/DryDockUpdate/linux-q02-gate5/i2-linux-q02-001/guest/capability.json) (`observed_presence=true`, `observed_absence=true`), and [mounts.json](file:///Users/adam/Documents/ChatGPT/DryDockUpdate/linux-q02-gate5/i2-linux-q02-001/guest/mounts.json) (mount `30`, `ext4`, `rw,relatime`, `work` executable, `fixtures`/`guest` non-executable) match [guest-approval.json](file:///Users/adam/Documents/ChatGPT/DryDockUpdate/linux-q02-gate5/guest-approval.json) (`one_attempt: true`).
+
+---
+
+## 2. Schedule-by-Schedule Verdicts
+
+All 5 schedules and 13 subtests passed in raw Go test logs (`S1.log`–`S5.log`, zero `FAIL`/`SKIP`/`DATA RACE`/`panic`) and independently reconciled against raw `trace-*.jsonl` records:
+
+| Schedule | Subtest | Verdict | Direct Raw Evidence |
+|---|---|---|---|
+| **S1** Pre-existing observers | `same_process` | **PASS** | Pre-opened read-only observer denied (`exclusive controller ownership lease is required`); owner lease held; control and protected-state equality pairs verified. |
+| **S1** Pre-existing observers | `separate_process` | **PASS** | Helper PID `140430` (`early`, exit `0`) pre-opened observer on matching dev:ino (`64512:2228278`), denied mutation with `exclusive controller ownership lease is required`; state unchanged. |
+| **S2** Observer-open overlap | `same_process` | **PASS** | Concurrent observer open while owner lease held (`held=true`); observer mutation denied (`exclusive controller ownership lease is required`); state unchanged. |
+| **S2** Observer-open overlap | `separate_process` | **PASS** | Helper PID `140443` (`overlap`, exit `0`) opened observer across process boundary and was denied (`exclusive controller ownership lease is required`); state unchanged. |
+| **S3** Ownership transfer | `release_commit` | **PASS** | Helper PID `140456` (`contender`, exit `0`) denied twice during `before_commit` and `TryRLock refused` barriers (`database is exclusively owned by another live controller`), then `ACQUIRED` post-transfer; stale owner denied (`exclusive controller ownership lease is required`). |
+| **S3** Ownership transfer | `release_rollback` | **PASS** | Helper PID `140462` (`contender`, exit `0`) denied twice across barriers, `ACQUIRED` post-rollback release; stale owner denied; rolled-back state preserved. |
+| **S3** Ownership transfer | `close_commit` | **PASS** | Helper PID `140468` (`contender`, exit `0`) denied twice across `before_commit` and `live context: sql: database is closed` barriers, `ACQUIRED` post-close; stale owner denied; committed state preserved. |
+| **S3** Ownership transfer | `close_rollback` | **PASS** | Helper PID `140474` (`contender`, exit `0`) denied twice across `before_commit` and `live context: sql: database is closed` barriers, `ACQUIRED` post-close; stale owner denied; rolled-back state preserved. |
+| **S4** Recovery | `live` | **PASS** | Helper PID `140487` (`competitor`, exit `0`) denied both ownership (`database is exclusively owned by another live controller`) and recovery (`exclusive controller ownership lease is required`); live owner self-recovery denied (`cannot run startup recovery on active work owned by the current live controller session: live_attempts=1 live_intents=1`). |
+| **S4** Recovery | `confirmed_death` | **PASS** | Helper PID `140493` (`death`) funded `child-owner:...`, emitted `death-ready` snapshot equal to parent `before-death`, terminated via `SIGKILL` (`signal=9`, `exit=-1`, `killed=true`); recovery owner transitioned task to `BLOCKED`/`BLOCKED_CLEANUP` (v3), attempt to domain `INCONCLUSIVE`, reservations to `HELD_AMBIGUOUS`; stale completion rejected (`got (BLOCKED, v3) want (RUNNING, v2)`); settlement (`SETTLED`, `local_attempts=1`, `task_wall_seconds=7`, 5 other buckets `0`) and idempotent repeat (`AlreadyCompleted=true`) verified. |
+| **S5** Diagnostic integrity | `normal` | **PASS** | Normal ownership lifecycle wrote 4-field metadata (`owner_id`, `session_id`, `pid=140499`, `acquired_at`) at `0600`; release clean. |
+| **S5** Diagnostic integrity | `sentinel` | **PASS** | Hard-linked sentinel (`nlink=2`, `ino=2228299`, `size=24`, digest `ecfde704...`) refused by both `OpenOwned` and `AcquireControllerOwnership` (`unsafe diagnostic sidecar target`, `held=false`); sentinel and ledger (`eeae02de...`) byte- and stat-identical before/after; subsequent normal acquisition succeeded with 4-field metadata. |
+| **S5** Diagnostic integrity | `ledger` | **PASS** | Hard-linked ledger alias (`nlink=2`, `ino=2228295`, `size=135168`, digest `99e05b81...`) refused by both `OpenOwned` and `AcquireControllerOwnership` (`unsafe diagnostic sidecar target`, `held=false`); ledger and alias identical before/after; subsequent normal acquisition succeeded with 4-field metadata. |
+
+---
+
+## 3. Independently Reconciled Counts
+
+| Dimension | Expected | Independently Observed | Status |
+|---|---|---|---|
+| Historical manifests / entries (`before.log == after.log`) | 28 / 614 | 28 / 614 (byte-identical) | Match |
+| Gate 5 combined manifest entries (+ manifest file) | 91 (+1 = 92) | 91 (+1 = 92) | Match |
+| Guest manifest entries (+ manifest file) | 31 (+1 = 32) | 31 (+1 = 32) | Match |
+| Build-stage files byte-identical to Gate 4 | 19 | 19 | Match |
+| Retrieved files matching `guest-inventory.out` | 36 | 36 | Match |
+| Schedule executions (`executions.jsonl` / `processes.jsonl`) | 5 / 5 | 5 / 5 (all `exit=0`, `gone=true`, `interrupted=false`) | Match |
+| Go test selections (`=== RUN` & `--- PASS:`) | 18 (5 parents + 13 subtests) | 18 (5 parents + 13 subtests) | Match |
+| Raw `trace-*.jsonl` files | 13 (5 parents + 8 helpers) | 13 (5 parents + 8 helpers) | Match |
+| Helper spawns & waits | 8 / 8 | 8 / 8 (7 exit `0`, 1 `SIGKILL` `signal=9`) | Match |
+| Snapshots (all 11 schema-v2 tables + column widths) | 61 (60 parent + 1 helper) | 61 (60 parent + 1 helper), 0 errors | Match |
+| `PRAGMA integrity_check` / `foreign_key_check` | 61 / 61 | 61 (`[["ok"]]`) / 61 (`[]`) | Match |
+| `files` records with valid phase (`live` / `quiescent`) | 70 | 70 (`61` live, `9` quiescent), 0 invalid | Match |
+| Planned logical equality pairs (`cases.json["equal"]`) | 27 | 27 / 27 PASS | Match |
+| S4 helper `death-ready` == parent `before-death` | 1 | 1 / 1 PASS | Match |
+| S5 4-field diagnostic metadata records | 3 | 3 / 3 valid | Match |
+
+---
+
+## 4. Severity-Ranked Findings
+
+- **Blocking findings:** None.
+- **Non-blocking defects:** None.
+- **Informational observation (not a defect):**
+  - **OBS-G5-01 (Formatting-only hash difference on approval record):** [guest-approval.json](file:///Users/adam/Documents/ChatGPT/DryDockUpdate/linux-q02-gate5/guest-approval.json) (`84d804f2ef59...`) is pretty-printed, whereas [guest/approval.json](file:///Users/adam/Documents/ChatGPT/DryDockUpdate/linux-q02-gate5/i2-linux-q02-001/guest/approval.json) (`63968645f7bb...`) is canonically serialized by the runner. Both parse to identical JSON objects, and `guest-inventory.out` records `approval_hash: 84d804f2ef59...` matching the transferred `guest-approval.json`.
+
+---
+
+## 5. Unsupported or Overstated Codex Conclusions
+
+None identified. Codex's [report.md](file:///Users/adam/Documents/ChatGPT/DryDockUpdate/linux-q02-gate5/report.md) accurately reports the executed evidence, distinguishes the domain `INCONCLUSIVE` attempt status in `S4/confirmed_death` from the qualification outcome, does not claim owner acceptance or I2/M0 closure, and explicitly records remaining scope boundaries and retained cleanup obligations.
+
+---
+
+## 6. Remaining Limitations and Cleanup Obligations
+
+### Scope Limitations (Carry Forward Explicitly)
+- **No race detector:** Executed binary was cross-compiled with `CGO_ENABLED=0` without `-race` (consistent with the approved Linux plan).
+- **Single host and filesystem:** Demonstrates behavior on `drydock-exec` (Linux `6.8.0-149-generic`, `x86_64`, local `ext4`, `rw,relatime`), not arbitrary kernels, network filesystems, or power-loss/crash-consistency scenarios.
+- **Unexercised exceptional branches:** First-failure `STOP.json` generation, runner timeout/interrupt cleanup, and SQL rollback-command-failure paths were not triggered because all 5 schedules succeeded cleanly.
+- **Broader I2 / M0 gates remain open:** Q03, Q07, I1/M0 runtime qualification, and full I2 acceptance remain unverified and separate from Q02.
+
+### Cleanup Status and Retained Obligations
+- **Completed:**
+  - Guest runtime work/fixtures and staged `storage.test` were removed inside Gate 5 ([cleanup.json](file:///Users/adam/Documents/ChatGPT/DryDockUpdate/linux-q02-gate5/i2-linux-q02-001/guest/cleanup.json): `completed=true`, `work_exists=false`, `fixture_exists=false`, `binary_retained=false`, `errors=[]`).
+  - Local staged temporary binary `/private/tmp/drydock-q02-build-7a841f2c/storage.test` and its empty work directory were removed post-retrieval ([local-cleanup.json](file:///Users/adam/Documents/ChatGPT/DryDockUpdate/linux-q02-gate5/local-cleanup.json)), independently confirmed absent locally.
+- **Still Retained (require separate owner cleanup authorization):**
+  1. Dedicated Gate 4 build clone `/Users/adam/Documents/ChatGPT/DryDockUpdate/linux-q02-gate4/checkout`.
+  2. Remote guest directory `/tmp/drydock-i2-linux-q02-001-79d310fe/` (`package/`, `guest-approval.json`, `guest/`, and outer launch/exit/stdout/stderr records).
+
+---
+
+## 7. Recommendation on Gate 5 Acceptance
+
+**Recommend ACCEPT** Gate 5 qualification execution evidence for attempt `i2-linux-q02-001` (`manifest.sha256` = `87f8b41c892dcfe3a2e9a69da3ca930fb51f3075c5a7e7c9f4c201b6ccb51df0`, guest seal `d4773a9fbcf6c6b90a35824cccc4cbc6e24e0f9010d6ff117109c8816bef7176`).
+
+## 8. Recommendation on Linux Q02 Acceptance
+
+**Recommend ACCEPT** Linux Q02 qualification for implementation candidate `ecfc0e5004d780156f4c25be1798c59a1641cd08` within its documented Linux `ext4` / `x86_64` / `CGO_ENABLED=0` scope.
+
+## 9. Recommendation on Overall Q02 Acceptance
+
+**Recommend ACCEPT** overall Q02 qualification for candidate `ecfc0e5004d780156f4c25be1798c59a1641cd08` (combining previously accepted macOS `i2-macos-q02-003` and Linux `i2-linux-q02-001`), subject to formal owner disposition, administrative closeout (archiving/committing the Linux Q02 evidence packet and updated status docs), and separately authorized cleanup of the retained Gate 4 checkout and remote guest directory.
+
+## 10. Recommended Dispositions for GitHub Issues `#9`, `#11`, `#22`, and `#23`
+
+- **`#11` (Q02 exclusive ownership and recovery fencing):** **Ready to CLOSE** after owner acceptance of Linux/overall Q02 and administrative closeout.
+- **`#22` (I2 Remediation 004 — Exclusive protected-state mutation authority):** **Ready to CLOSE** after owner acceptance of Q02 and administrative closeout.
+- **`#23` (I2 Remediation 005 — Diagnostic Sidecar Integrity):** **Ready to CLOSE** after owner acceptance of Q02 and administrative closeout.
+- **`#9` (I2 remaining qualification):** **KEEP OPEN** — Q03, Q07, and remaining I2 acceptance gates remain outstanding.
+
+---
+
+**Current preserved status (unchanged by this read-only review):** `Q01` = ACCEPTED; `Q02 macOS 003` = ACCEPTED (macOS scope); `Linux Q02` = pending owner disposition; `I2` = UNACCEPTED; `M0` = UNQUALIFIED. Stopping at the independent review gate.

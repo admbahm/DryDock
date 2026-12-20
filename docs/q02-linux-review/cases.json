@@ -1,0 +1,378 @@
+{
+  "candidate": "ecfc0e5004d780156f4c25be1798c59a1641cd08",
+  "helpers": {
+    "S1": [
+      [
+        "separate_process",
+        "early"
+      ]
+    ],
+    "S2": [
+      [
+        "separate_process",
+        "overlap"
+      ]
+    ],
+    "S3": [
+      [
+        "release_commit",
+        "contender"
+      ],
+      [
+        "release_rollback",
+        "contender"
+      ],
+      [
+        "close_commit",
+        "contender"
+      ],
+      [
+        "close_rollback",
+        "contender"
+      ]
+    ],
+    "S4": [
+      [
+        "live",
+        "competitor"
+      ],
+      [
+        "confirmed_death",
+        "death"
+      ]
+    ],
+    "S5": []
+  },
+  "checkpoints": {
+    "S1": {
+      "same_process": [
+        "control-before",
+        "control-after",
+        "eligible",
+        "denied",
+        "owner-write"
+      ],
+      "separate_process": [
+        "control-before",
+        "control-after",
+        "eligible",
+        "denied",
+        "owner-write"
+      ]
+    },
+    "S2": {
+      "same_process": [
+        "seed",
+        "owner-write",
+        "readback",
+        "control-before",
+        "control-after",
+        "before-admission",
+        "after-admission"
+      ],
+      "separate_process": [
+        "seed",
+        "owner-write",
+        "readback",
+        "control-before",
+        "control-after",
+        "before-admission",
+        "after-admission"
+      ]
+    },
+    "S3": {
+      "release_commit": [
+        "queued",
+        "resolved",
+        "after-stale",
+        "successor-write"
+      ],
+      "release_rollback": [
+        "queued",
+        "resolved",
+        "after-stale",
+        "successor-write"
+      ],
+      "close_commit": [
+        "queued",
+        "resolved",
+        "after-stale",
+        "successor-write"
+      ],
+      "close_rollback": [
+        "queued",
+        "resolved",
+        "after-stale",
+        "successor-write"
+      ]
+    },
+    "S4": {
+      "live": [
+        "live-ready",
+        "live-denied",
+        "live-recover",
+        "live-self"
+      ],
+      "confirmed_death": [
+        "before-death",
+        "before-recovery",
+        "recovered",
+        "recovered-repeat",
+        "after-stale-completion",
+        "settled",
+        "settled-repeat"
+      ]
+    },
+    "S5": {
+      "normal": [
+        "seed",
+        "before-normal",
+        "normal"
+      ],
+      "sentinel": [
+        "seed",
+        "before-normal",
+        "normal"
+      ],
+      "ledger": [
+        "seed",
+        "before-normal",
+        "normal"
+      ]
+    }
+  },
+  "equal": {
+    "S1": {
+      "same_process": [
+        [
+          "eligible",
+          "denied"
+        ]
+      ],
+      "separate_process": [
+        [
+          "eligible",
+          "denied"
+        ]
+      ]
+    },
+    "S2": {
+      "same_process": [
+        [
+          "owner-write",
+          "readback"
+        ],
+        [
+          "owner-write",
+          "before-admission"
+        ],
+        [
+          "owner-write",
+          "after-admission"
+        ]
+      ],
+      "separate_process": [
+        [
+          "owner-write",
+          "readback"
+        ],
+        [
+          "owner-write",
+          "before-admission"
+        ],
+        [
+          "owner-write",
+          "after-admission"
+        ]
+      ]
+    },
+    "S3": {
+      "release_commit": [
+        [
+          "resolved",
+          "after-stale"
+        ]
+      ],
+      "release_rollback": [
+        [
+          "resolved",
+          "after-stale"
+        ],
+        [
+          "queued",
+          "resolved"
+        ]
+      ],
+      "close_commit": [
+        [
+          "resolved",
+          "after-stale"
+        ]
+      ],
+      "close_rollback": [
+        [
+          "resolved",
+          "after-stale"
+        ],
+        [
+          "queued",
+          "resolved"
+        ]
+      ]
+    },
+    "S4": {
+      "live": [
+        [
+          "live-ready",
+          "live-denied"
+        ],
+        [
+          "live-ready",
+          "live-recover"
+        ],
+        [
+          "live-ready",
+          "live-self"
+        ]
+      ],
+      "confirmed_death": [
+        [
+          "before-death",
+          "before-recovery"
+        ],
+        [
+          "recovered",
+          "recovered-repeat"
+        ],
+        [
+          "recovered",
+          "after-stale-completion"
+        ],
+        [
+          "settled",
+          "settled-repeat"
+        ]
+      ]
+    },
+    "S5": {
+      "normal": [
+        [
+          "seed",
+          "before-normal"
+        ],
+        [
+          "seed",
+          "normal"
+        ]
+      ],
+      "sentinel": [
+        [
+          "seed",
+          "before-normal"
+        ],
+        [
+          "seed",
+          "normal"
+        ]
+      ],
+      "ledger": [
+        [
+          "seed",
+          "before-normal"
+        ],
+        [
+          "seed",
+          "normal"
+        ]
+      ]
+    }
+  },
+  "replies": {
+    "early": [
+      "READY",
+      "rejected",
+      "closed"
+    ],
+    "overlap": [
+      "PRECONNECT",
+      "READY",
+      "rejected",
+      "closed"
+    ],
+    "contender": [
+      "READY",
+      "DENIED",
+      "DENIED",
+      "ACQUIRED",
+      "closed"
+    ],
+    "competitor": [
+      "READY",
+      "DENIED",
+      "rejected",
+      "closed"
+    ],
+    "death": [
+      "READY"
+    ]
+  },
+  "tables": [
+    "schema_migrations",
+    "contract_revisions",
+    "tasks",
+    "attempts",
+    "operation_intents",
+    "operation_completions",
+    "budget_accounts",
+    "budget_reservations",
+    "events",
+    "findings",
+    "artifact_refs"
+  ],
+  "selections": [
+    {
+      "schedule": "S1",
+      "parent": "TestQ02PreopenedObservers",
+      "subtests": [
+        "TestQ02PreopenedObservers/same_process",
+        "TestQ02PreopenedObservers/separate_process"
+      ]
+    },
+    {
+      "schedule": "S2",
+      "parent": "TestQ02ObserverOpenOverlap",
+      "subtests": [
+        "TestQ02ObserverOpenOverlap/same_process",
+        "TestQ02ObserverOpenOverlap/separate_process"
+      ]
+    },
+    {
+      "schedule": "S3",
+      "parent": "TestQ02Transfer",
+      "subtests": [
+        "TestQ02Transfer/release_commit",
+        "TestQ02Transfer/release_rollback",
+        "TestQ02Transfer/close_commit",
+        "TestQ02Transfer/close_rollback"
+      ]
+    },
+    {
+      "schedule": "S4",
+      "parent": "TestQ02Recovery",
+      "subtests": [
+        "TestQ02Recovery/live",
+        "TestQ02Recovery/confirmed_death"
+      ]
+    },
+    {
+      "schedule": "S5",
+      "parent": "TestQ02DiagnosticIntegrity",
+      "subtests": [
+        "TestQ02DiagnosticIntegrity/normal",
+        "TestQ02DiagnosticIntegrity/sentinel",
+        "TestQ02DiagnosticIntegrity/ledger"
+      ]
+    }
+  ],
+  "execution_authorized": false
+}

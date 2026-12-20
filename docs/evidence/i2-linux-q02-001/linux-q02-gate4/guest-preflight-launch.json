@@ -1,0 +1,27 @@
+{
+  "wrapper_pid": 75624,
+  "argv": [
+    "/usr/bin/ssh",
+    "-T",
+    "-oBatchMode=yes",
+    "-oStrictHostKeyChecking=yes",
+    "-oUpdateHostKeys=no",
+    "-oConnectTimeout=15",
+    "-oConnectionAttempts=1",
+    "-oForwardAgent=no",
+    "-oClearAllForwardings=yes",
+    "-oControlMaster=no",
+    "-oControlPath=none",
+    "adam@192.168.50.99",
+    "/usr/bin/python3 -I -B -c 'import os,sys,json,subprocess as sp,hashlib,platform,pwd,stat,time\nfrom pathlib import Path\ndef need(v,label):\n if not v:raise ValueError(label)\ndef record(**kw):print(json.dumps(kw),flush=True)\nrecord(node=platform.node(),user=pwd.getpwuid(os.getuid()).pw_name,uid=os.getuid(),kernel=platform.release(),arch=platform.machine(),python=sys.version,pid=os.getpid(),parent_pid=os.getppid(),utc=time.time())\nneed(platform.node()=='\"'\"'drydock-exec'\"'\"' and platform.release()=='\"'\"'6.8.0-149-generic'\"'\"' and platform.machine()=='\"'\"'x86_64'\"'\"' and os.getuid()==1000 and pwd.getpwuid(os.getuid()).pw_name=='\"'\"'adam'\"'\"' and sys.version_info[:3]==(3,12,3),'\"'\"'identity'\"'\"')\nimport re,resource,shutil\nroot=Path('\"'\"'/tmp'\"'\"')\nneed(not os.path.lexists('\"'\"'/tmp/drydock-i2-linux-q02-001-79d310fe'\"'\"'),'\"'\"'collision'\"'\"')\nneed('\"'\"'Ubuntu 24.04.5 LTS'\"'\"' in Path('\"'\"'/etc/os-release'\"'\"').read_text(),'\"'\"'OS'\"'\"')\nfd=os.open(root,os.O_RDONLY|os.O_DIRECTORY|os.O_NOFOLLOW)\nmid,=re.findall(r'\"'\"'^mnt_id:\\s*(\\d+)$'\"'\"',Path(f'\"'\"'/proc/self/fdinfo/{fd}'\"'\"').read_text(),re.M)\nline,=[l for l in Path('\"'\"'/proc/self/mountinfo'\"'\"').read_text().splitlines() if l.split()[0]==mid]\ns=os.fstatvfs(fd)\nos.close(fd)\nrecord(mount=line,free=s.f_bavail*s.f_frsize,inodes=s.f_favail)\nneed(line=='\"'\"'30 1 252:0 / / rw,relatime shared:1 - ext4 /dev/mapper/ubuntu--vg-ubuntu--lv rw'\"'\"' and os.access(root,os.W_OK|os.X_OK) and s.f_bavail*s.f_frsize>=512*1024**2 and s.f_favail>=1024,'\"'\"'mount'\"'\"')\nmem=int(re.search(r'\"'\"'MemAvailable:\\s+(\\d+)'\"'\"',Path('\"'\"'/proc/meminfo'\"'\"').read_text()).group(1))*1024\nnofile=resource.getrlimit(resource.RLIMIT_NOFILE)[0]\ncpu=len(os.sched_getaffinity(0))\nrecord(mem=mem,affinity=cpu,open_files=nofile)\nneed(cpu>=2 and mem>=1024**3 and nofile>=256,'\"'\"'capacity'\"'\"')\ncg=Path('\"'\"'/sys/fs/cgroup'\"'\"')\ncur=cg/Path('\"'\"'/proc/self/cgroup'\"'\"').read_text().strip().split('\"'\"'0::/'\"'\"')[1]\nneed(cur.is_dir() and '\"'\"'..'\"'\"' not in cur.parts,'\"'\"'scope'\"'\"')\nwhile cur!=cg:\n for k in ('\"'\"'cpu'\"'\"','\"'\"'memory'\"'\"','\"'\"'pids'\"'\"'):\n  limit=(cur/(k+'\"'\"'.max'\"'\"')).read_text().split()\n  used=None if k=='\"'\"'cpu'\"'\"' else int((cur/(k+'\"'\"'.current'\"'\"')).read_text())\n  record(cgroup=str(cur),controller=k,limit=limit,used=used)\n  if limit[0]!='\"'\"'max'\"'\"':\n   need(int(limit[0])>=(2*int(limit[1]) if k=='\"'\"'cpu'\"'\"' else used+(64 if k=='\"'\"'pids'\"'\"' else 1024**3)),k)\n cur=cur.parent\nsoft=resource.getrlimit(resource.RLIMIT_NPROC)[0]\nnum=0\nfor f in Path('\"'\"'/proc'\"'\"').glob('\"'\"'[0-9]*/status'\"'\"'):\n try:t=f.read_text()\n except (FileNotFoundError,ProcessLookupError):continue\n if int(re.search(r'\"'\"'^Uid:\\s+(\\d+)'\"'\"',t,re.M).group(1))==os.getuid():num+=int(re.search(r'\"'\"'^Threads:\\s+(\\d+)'\"'\"',t,re.M).group(1))\nglobal_free=int(Path('\"'\"'/proc/sys/kernel/threads-max'\"'\"').read_text())-int(Path('\"'\"'/proc/loadavg'\"'\"').read_text().split()[3].split('\"'\"'/'\"'\"')[1])\nrecord(nproc=soft,uid_threads=num,global_free=global_free)\nneed((soft==-1 or soft-num>=64) and global_free>=64,'\"'\"'process capacity'\"'\"')\nfor tool in ['\"'\"'/usr/bin/python3'\"'\"','\"'\"'/bin/cat'\"'\"','\"'\"'/usr/bin/sha256sum'\"'\"','\"'\"'/usr/bin/stat'\"'\"','\"'\"'/usr/bin/findmnt'\"'\"','\"'\"'/usr/bin/df'\"'\"','\"'\"'/usr/bin/uname'\"'\"','\"'\"'/usr/bin/id'\"'\"','\"'\"'/usr/bin/mkdir'\"'\"','\"'\"'/usr/bin/ln'\"'\"','\"'\"'/usr/bin/unlink'\"'\"','\"'\"'/usr/bin/rmdir'\"'\"','\"'\"'/usr/bin/touch'\"'\"']:\n p=Path(tool)\n need(os.access(p,os.X_OK),tool)\n record(tool=tool,path=str(p.resolve(strict=True)),digest=hashlib.sha256(p.read_bytes()).hexdigest())\nrecord(eligible=True)\n'"
+  ],
+  "cwd": "/Users/adam/Documents/ChatGPT/DryDockUpdate/linux-q02-gate4",
+  "env": {
+    "HOME": "/Users/adam",
+    "PATH": "/opt/homebrew/bin:/usr/bin:/bin",
+    "TZ": "UTC",
+    "LC_ALL": "C"
+  },
+  "start": "2026-12-20T00:01:46.942043+00:00",
+  "limit": 90
+}

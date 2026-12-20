@@ -1,0 +1,13 @@
+{
+  "utc": "2026-12-19T23:59:54.658571+00:00",
+  "attempt": "i2-linux-q02-001",
+  "existing_local_records": 0,
+  "git_history_matches": 0,
+  "gate3": "4a764c1c6ef55e98ca8bff0f99046af2c5cdef13725e371def7eb51fde4b1dad",
+  "guest": "drydock-exec",
+  "host_access": "only after build checkpoint",
+  "candidate": "ecfc0e5004d780156f4c25be1798c59a1641cd08",
+  "admin": "1d986c5019a88cc60b31a583e6fc3b72ca669e85",
+  "freeze": "2aa7912eaf70f04174c5f92f8f0adf83eea85f1475cd0178ab1bc951359cd741",
+  "plan": "a6b59db0e78dd53410061194c5a0031c6b1febaa06ddc388ca563819b0980b63"
+}

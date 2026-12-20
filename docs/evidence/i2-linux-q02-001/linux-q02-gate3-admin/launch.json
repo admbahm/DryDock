@@ -1,0 +1,35 @@
+{
+  "start": "2026-12-19T23:21:47.580818+00:00",
+  "argv": [
+    "/usr/bin/ssh",
+    "-T",
+    "-o",
+    "BatchMode=yes",
+    "-o",
+    "StrictHostKeyChecking=yes",
+    "-o",
+    "UpdateHostKeys=no",
+    "-o",
+    "ConnectTimeout=8",
+    "-o",
+    "ConnectionAttempts=1",
+    "-o",
+    "ForwardAgent=no",
+    "-o",
+    "ClearAllForwardings=yes",
+    "-o",
+    "ControlMaster=no",
+    "-o",
+    "ControlPath=none",
+    "adam@192.168.50.99"
+  ],
+  "remote_argv": [
+    "/usr/bin/python3",
+    "-I",
+    "-B",
+    "-c",
+    "<observations.txt contents>"
+  ],
+  "pid": 73406,
+  "timeout": 180
+}

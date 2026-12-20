@@ -1,0 +1,8 @@
+{"data":["competitor",140480,140480,"/tmp/drydock-i2-linux-q02-001-79d310fe/fixtures/TestQ02Recoverylive2727031772/001/ledger.db"],"elapsed_ns":135131,"kind":"helper","pid":140487,"utc":"2026-12-20T00:13:08.253147636Z"}
+{"data":["database is exclusively owned by another live controller: /tmp/drydock-i2-linux-q02-001-79d310fe/fixtures/TestQ02Recoverylive2727031772/001/ledger.db","database is exclusively owned by another live controller"],"elapsed_ns":7248041,"kind":"denial","pid":140487,"utc":"2026-12-20T00:13:08.260260397Z"}
+{"data":["*fmt.wrapError","database is exclusively owned by another live controller: /tmp/drydock-i2-linux-q02-001-79d310fe/fixtures/TestQ02Recoverylive2727031772/001/ledger.db"],"elapsed_ns":7302081,"kind":"error-chain","pid":140487,"utc":"2026-12-20T00:13:08.260314518Z"}
+{"data":["*errors.errorString","database is exclusively owned by another live controller"],"elapsed_ns":7323445,"kind":"error-chain","pid":140487,"utc":"2026-12-20T00:13:08.260336038Z"}
+{"data":[true,true,"store:cf965998767a3ade29eefa21f31d96c1","64512:2228288"],"elapsed_ns":18093716,"kind":"observer","pid":140487,"utc":"2026-12-20T00:13:08.271106056Z"}
+{"data":["/tmp/drydock-i2-linux-q02-001-79d310fe/fixtures/TestQ02Recoverylive2727031772/001/ledger.db",true],"elapsed_ns":18134317,"kind":"held","pid":140487,"utc":"2026-12-20T00:13:08.271146869Z"}
+{"data":["exclusive controller ownership lease is required","exclusive controller ownership lease is required"],"elapsed_ns":18155030,"kind":"denial","pid":140487,"utc":"2026-12-20T00:13:08.271167634Z"}
+{"data":["*errors.errorString","exclusive controller ownership lease is required"],"elapsed_ns":18167807,"kind":"error-chain","pid":140487,"utc":"2026-12-20T00:13:08.271180378Z"}

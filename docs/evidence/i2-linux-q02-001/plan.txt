@@ -1,0 +1,94 @@
+Ran verify closeout commit 1d986c50 and Linux review manifest
+Analyzed i2-macos-q02-003-disposition.md:L1-35
+Analyzed README.md:L1-34
+Analyzed review-prompt.md:L1-10
+Analyzed evidence.md:L1-25
+Analyzed cases.json:L1-378
+Ran verify Linux inputs.sha256 and check closeout doc diff stat
+Ran verify JSON parity and inspect closeout status doc diffs
+
+### Verdicts
+- **Part A — Q02 macOS 003 Administrative Closeout Verification:** **PASS WITH NON-BLOCKING FINDINGS** (1 `MINOR` index omission `A-01`).
+- **Part B — Linux Q02 Independent Qualification Plan Review 001:** **PASS WITH NON-BLOCKING FINDINGS** (2 `MINOR` harness-preparation refinements `L-01`, `L-02`).
+
+- **Q01 — ACCEPTED.**
+- **Q02 macOS 001 — INCONCLUSIVE · Q02 macOS 002 — FAIL · Q02 macOS 003 — ACCEPTED WITHIN MACOS SCOPE.**
+- **Linux Q02 — OUTSTANDING.**
+- **I2 — UNACCEPTED · M0 — UNQUALIFIED.**
+
+---
+
+### 1. Verified identities and inventory counts
+Independently verified read-only:
+- **Repository & branch:** `/Users/adam/dev/cross/DryDock`, `feat/i2-persistent-control-plane` (tracked tree and index clean; all 4 pre-existing untracked Issue #1 files verified unchanged).
+- **Administrative closeout commit:** `1d986c5019a88cc60b31a583e6fc3b72ca669e85`; **Parent (tested implementation candidate):** `ecfc0e5004d780156f4c25be1798c59a1641cd08`; **Administrative tree:** `bc123b1597b6f91eee1fec3fbb3f0c4979ded1fd`.
+- **Exact closeout inventory:** **118** files = **6** modified status docs (`README.md`, `docs/HANDOFF.md`, `docs/decisions.md`, `docs/progress.md`, `docs/requirement-traceability.md`, `docs/roadmap.md`) + **112** additions (`60` `i2-macos-q02-003` + `10` `i2-macos-q02-003-external` + `6` `q02-macos-review` + `16` `q02-macos-harness` + `18` `q02-macos-harness-r2` + `i2-macos-q02-003-disposition.md` + `i2-macos-q02-003-review-001.txt`). **Zero** changes to `internal/`, `cmd/`, `go.mod`, `go.sum`, or `AGENTS.md`.
+- **Committed & archived seals verified:**
+  - `docs/evidence/i2-macos-q02-003/manifest.sha256`: `116511f087604ad3ee4a662b73fdad2fb32c6aac10ba8b6ff8b100fc50f872df` (59 entries).
+  - `docs/evidence/i2-macos-q02-003-external/manifest.sha256`: `ee76c257122f4de3565c7d96f90b4058cf9f317e974e66615cfe3fbe60f02628` (9 entries).
+  - `docs/q02-macos-review/review.sha256`: `fa2af72a1063bac0632682d144d812bea8aad0b9ee7091a09f920c4951c65b9a` (5 entries).
+  - `docs/q02-macos-harness/frozen.sha256`: `e0081a902cd1f65f86b3c7bdce88a50da26bae72288e430d0d88fc5d404fd795` (15 entries).
+  - `docs/q02-macos-harness-r2/frozen.sha256`: `0224138bbebe0600e798dfee9272d9a55863d4d34492318d4dc76bc9a673a4b0` (17 entries).
+  - `candidate.sha256` against parent `ecfc0e50` Git blobs: **57 / 57** `PASS`; exact 2 administrative-doc differences in `1d986c50` are `docs/HANDOFF.md` and `docs/decisions.md`.
+  - All **28** historical manifests (**614** entries, including `original-focused` `.txt` mapping): `PASS`.
+- **Linux proposal ([docs/q02-linux-review/](file:///Users/adam/dev/cross/DryDock/docs/q02-linux-review/README.md)):**
+  - `review.sha256`: `a6b59db0e78dd53410061194c5a0031c6b1febaa06ddc388ca563819b0980b63` (**5 / 5** entries verified: `README.md`, `cases.json`, `evidence.md`, `inputs.sha256`, `review-prompt.md`).
+  - `inputs.sha256`: **24 / 24** entries verified against `1d986c50`.
+- **Part A disposition accuracy:** [docs/evidence/i2-macos-q02-003-disposition.md](file:///Users/adam/dev/cross/DryDock/docs/evidence/i2-macos-q02-003-disposition.md) and the 6 updated status documents accurately record the macOS-only acceptance, preserve Q01 `ACCEPTED` and macOS 001/002 `INCONCLUSIVE`/`FAIL`, keep `#22`/`#23`/`#11`/`#9` open, separate Q07/I1/M0, and explicitly note the three required qualifications (no race-detector qualification, temporary binary removed by scratch cleanup, and unexercised exceptional C-01 stop branches).
+
+---
+
+### 2. Five-schedule parity assessment (Part B)
+Programmatically verified [docs/q02-linux-review/cases.json](file:///Users/adam/dev/cross/DryDock/docs/q02-linux-review/cases.json) against `docs/q02-macos-harness-r2/{expected.json,matrix.json}`: **100% exact JSON parity**:
+- **S1** (`TestQ02PreopenedObservers`: `same_process`, `separate_process`; 1 helper `early`; 10 snapshots; 2 equality pairs) — **EXACT PARITY**.
+- **S2** (`TestQ02ObserverOpenOverlap`: `same_process`, `separate_process`; 1 helper `overlap`; 14 snapshots; 6 equality pairs) — **EXACT PARITY**.
+- **S3** (`TestQ02Transfer`: `release_commit`, `release_rollback`, `close_commit`, `close_rollback`; 4 helpers `contender`; 16 snapshots; 6 equality pairs) — **EXACT PARITY**.
+- **S4** (`TestQ02Recovery`: `live`, `confirmed_death`; 2 helpers `competitor`, `death`; 11 parent + 1 `death-ready` helper snapshots; 7 equality pairs; DD-E09/DD-E10 accounting preserved verbatim) — **EXACT PARITY**.
+- **S5** (`TestQ02DiagnosticIntegrity`: `normal`, `sentinel`, `ledger`; 0 helpers; 9 snapshots; 6 equality pairs; fresh `0600` 4-field metadata + hard-linked sentinel/ledger fail-closed `ErrUnsafeDiagnosticSidecar` + recovery acquisition) — **EXACT PARITY**.
+- Totals preserved: **5** parents, **13** subtests, **8** helpers (0 behavioral credit), **11** schema-v2 tables, **61** snapshots, **27** equality pairs, `"execution_authorized": false`.
+
+---
+
+### 3. Linux-specific adaptation assessment
+- **Build & execution route:** Offline Go 1.24.5 cross-build on macOS (`GOOS=linux GOARCH=amd64 GOAMD64=v1 CGO_ENABLED=0`, cached `modernc.org/sqlite v1.38.2`), executed natively on one approved Linux x86-64 guest with local disposable ext4 storage. Avoids assuming Go on the guest, forbids emulation/installs/fetches, and explicitly gives build-only zero Linux runtime credit.
+- **Linux OFD locking:** Correctly targets `internal/storage/ownership.go:160-161` (`F_OFD_GETLK=36`, `F_OFD_SETLK=37` on byte 0 of the database inode) with no alternate lock protocol or diagnostic-sidecar authority.
+- **Host independence & boundaries:** Explicitly treats Q01's host record as historical context only (no assumed IP, user, resources, or tool paths), separates Linux Q02 from Q07, Q03, power-loss, workers, and I1/M0, and enforces a 5-gate authorization sequence (plan review -> local harness prep & review -> bounded host capability preflight -> build/transfer/execution auth -> single serial attempt & independent evidence review).
+
+---
+
+### 4. Evidence and cleanup assessment
+- [docs/q02-linux-review/evidence.md](file:///Users/adam/dev/cross/DryDock/docs/q02-linux-review/evidence.md) cleanly separates build-host, transport, and guest ledgers; requires matching binary SHA-256 before dispatch, on receipt, before/after every schedule, and before removal; requires retrieving and verifying the complete guest seal before remote cleanup; preserves `C-01` paired command/process ledgers, `H-01` live/quiescent file phases, `H-02` S5 target/alias/ledger checks, `F-03` process-group `ESRCH` cleanup without signaling historical groups, and strict first-failure stop discipline (explicitly noting Q01's one-time deviation grants no retry authority).
+
+---
+
+### 5. Findings
+
+#### A-01 — MINOR (Part A, non-blocking): `docs/evidence/README.md` index not updated for `i2-macos-q02-003`
+- **Reference:** [docs/evidence/README.md](file:///Users/adam/dev/cross/DryDock/docs/evidence/README.md) §`Isolated I2 records` vs. commit `1d986c50`.
+- **Observed discrepancy:** Commit `1d986c50` updated 6 status docs (`README.md`, `HANDOFF.md`, `decisions.md`, `progress.md`, `requirement-traceability.md`, `roadmap.md`) but did not add a row for `i2-macos-q02-003` to `docs/evidence/README.md`.
+- **Consequence:** Purely navigational; all manifests, dispositions, and `HANDOFF.md` links are intact.
+- **Recommended bounded correction:** Add an `i2-macos-q02-003` row to `docs/evidence/README.md` during the next administrative closeout commit.
+
+#### L-01 — MINOR (Part B, non-blocking for harness prep): Portable ELF static-binary verification without assuming guest `readelf`/`file`
+- **Reference:** [docs/q02-linux-review/evidence.md](file:///Users/adam/dev/cross/DryDock/docs/q02-linux-review/evidence.md) line 20.
+- **Observed discrepancy:** `evidence.md` requires confirming Linux amd64 artifact type and absence of an external runtime loader dependency, without specifying whether that check uses a portable Python ELF header/`PT_INTERP` parser or guest CLI tools (`file`/`readelf`/`ldd`) that may be absent on a minimal Linux guest.
+- **Consequence:** Relying on an uninstalled guest binary could cause an avoidable Gate 3/Gate 4 preflight stop.
+- **Recommended bounded correction:** Implement portable Python ELF header (`e_machine == EM_X86_64`) and `PT_INTERP`-absence verification in the local harness (Gate 2) rather than assuming `readelf`/`file` is present on the guest.
+
+#### L-02 — MINOR (Part B, non-blocking for harness prep): Explicit `noexec` / `ro` mount-option check for executable scratch
+- **Reference:** [docs/q02-linux-review/README.md](file:///Users/adam/dev/cross/DryDock/docs/q02-linux-review/README.md) line 24 & [docs/q02-linux-review/evidence.md](file:///Users/adam/dev/cross/DryDock/docs/q02-linux-review/evidence.md) line 21.
+- **Observed discrepancy:** The plan requires "isolated executable scratch" and mount-option capture, without explicitly listing `noexec` and `ro` mount-option rejection.
+- **Consequence:** A guest whose default `/tmp` is mounted `noexec` would fail executing the transferred `storage.test` binary unless caught at preflight.
+- **Recommended bounded correction:** Explicitly check and reject `noexec` and `ro` mount options on the selected scratch/fixture mount during Gate 2 harness prep and Gate 3 host preflight.
+
+---
+
+### 6. Remaining owner decisions
+1. Accept Part A (Q02 macOS 003 administrative closeout `1d986c50`) and Part B (Linux Q02 Plan Review 001, `docs/q02-linux-review/`).
+2. Confirm the proposed platform choices for Gate 2 local harness prep: Linux x86-64 guest with local disposable ext4 storage, offline macOS-to-`linux/amd64` (`GOAMD64=v1`, `CGO_ENABLED=0`) Go 1.24.5 cross-build, and binary retention/cleanup policy.
+3. Explicitly authorize **Gate 2 only** (local Linux harness preparation on macOS, incorporating `L-01` and `L-02`, with zero host contact, zero transfers, and zero Linux evidence identifier allocation), reserving Gates 3–5 for separate authorizations.
+
+---
+
+### 7. Explicit recommendation
+**YES — Codex should proceed with separately authorized local Linux Q02 harness preparation (Gate 2 only)** against implementation candidate `ecfc0e5004d780156f4c25be1798c59a1641cd08` (administrative child `1d986c5019a88cc60b31a583e6fc3b72ca669e85`), incorporating `L-01` and `L-02` for subsequent independent Linux harness review. Stopping at the independent review gate.

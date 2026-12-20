@@ -1,0 +1,173 @@
+I accept Antigravity’s Linux Q02 Gate 4 Independent
+Build, Artifact Provenance and Receipt Review 001
+and Codex’s assessment.
+
+Formally accept:
+
+- Phase 4A — PASS.
+- Phase 4B — PASS.
+- Overall Gate 4 — PASS.
+
+Accept the reporting clarifications concerning
+dependency provenance, checkpoint timestamp precision
+and independent review activity.
+
+Preserve all original Gate 4 evidence unchanged.
+
+Accepted Gate 4 administrative manifest SHA-256:
+4e94ddfe2d71ee147958018d016da44e9ff1fc0119527ca39993e1e8b6b7a198
+
+Accepted build-stage manifest SHA-256:
+3480819c5db9f5c8e76cab3b620db88ffd88686a66a400264ddb6cf5096bb94a
+
+I authorize Gate 5 — exactly one Linux Q02
+qualification execution using the existing approved
+attempt and staged artifacts.
+
+Qualification attempt:
+i2-linux-q02-001
+
+Implementation candidate:
+ecfc0e5004d780156f4c25be1798c59a1641cd08
+
+Administrative child:
+1d986c5019a88cc60b31a583e6fc3b72ca669e85
+
+Approved Linux plan manifest SHA-256:
+a6b59db0e78dd53410061194c5a0031c6b1febaa06ddc388ca563819b0980b63
+
+Approved frozen Linux harness SHA-256:
+2aa7912eaf70f04174c5f92f8f0adf83eea85f1475cd0178ab1bc951359cd741
+
+Approved qualification executable SHA-256:
+f519ddc3625df4061373b6a767ac39328060ec7c43d38ab4acd5da0b0774c355
+
+Authorized guest:
+The same dedicated DryDock Linux execution guest
+verified during Gates 3 and 4.
+
+Authorize the following within the approved frozen
+qualification contract.
+
+PRE-EXECUTION
+
+1. Verify the approved candidate, administrative
+   child, historical preservation requirements,
+   Gate 3 and Gate 4 evidence, harness identity
+   and local executable identity.
+
+2. Reconfirm the authorized guest identity,
+   applicable resource eligibility, staged package,
+   executable identity, permissions and filesystem
+   requirements.
+
+3. Confirm the existing qualification attempt has
+   no prior guest behavioral execution.
+
+4. Prepare the required guest-stage authorization
+   record and external operator evidence.
+
+5. Preserve the sealed Gate 4 administrative
+   directory unchanged. Use a separate Gate 5
+   evidence and combined reconciliation directory.
+
+EXECUTION
+
+6. Execute exactly one approved Linux Q02 guest
+   qualification attempt using the existing frozen
+   harness and verified executable.
+
+7. Execute the five approved schedules serially,
+   continuing only while required checks pass.
+
+8. Preserve all approved behavioral assertions,
+   thirteen subtests, eight helper roles, eleven
+   schema tables, sixty-one planned snapshots,
+   twenty-seven equality pairs and the applicable
+   DD-E09 and DD-E10 obligations.
+
+9. Capture complete raw execution, environment,
+   process, helper, synchronization, storage,
+   accounting and cleanup evidence.
+
+10. Preserve independent external launcher records
+    and actual exit status.
+
+EVIDENCE RETRIEVAL AND CLEANUP
+
+11. Authorize the reviewed bounded guest teardown,
+    including verified qualification executable
+    removal and disposable fixture cleanup as
+    prescribed by the frozen harness.
+
+12. Retrieve the complete guest evidence packet,
+    including partial evidence in the event of a
+    stopped attempt, under the approved transport
+    contract.
+
+13. Verify received evidence identities, manifests,
+    membership, raw records and external exits.
+
+14. Following successful retrieval and verification,
+    authorize the prescribed rehash and removal of
+    the retained local qualification executable
+    and its empty temporary work directory.
+
+15. Preserve the dedicated build clone, remaining
+    guest evidence and frozen guest package pending
+    independent review and owner disposition.
+
+16. Complete the applicable transport records,
+    independent joined reconciliation and final
+    evidence sealing.
+
+17. Perform the required external historical
+    preservation checks before and after execution.
+
+18. Return the complete Gate 5 qualification report,
+    schedule-by-schedule results, evidence inventory,
+    manifest identities, outstanding cleanup
+    obligations and independent Antigravity evidence
+    review prompt.
+
+STOP CONDITIONS
+
+Stop on the first required FAIL or INCONCLUSIVE,
+including any prerequisite, execution, evidence,
+transport, cleanup or reconciliation failure.
+
+Preserve any earlier direct FAIL over subsequent
+cleanup or evidence uncertainty.
+
+Following a stop, perform only authorized bounded
+cleanup, preservation, available evidence retrieval
+and reporting.
+
+Do not retry without explicit owner authorization.
+
+RESTRICTIONS
+
+No rebuild.
+No replacement outbound qualification transfer.
+No new qualification attempt identifier.
+No harness modification.
+No production remediation.
+No alternate guest.
+No infrastructure configuration changes.
+No dependency installation or downloads.
+No Q03, Q07 or other qualification activity.
+No GitHub updates.
+No commit, push or merge.
+No issue closure.
+No acceptance status changes.
+
+Independent Antigravity evidence review and owner
+disposition are required before Linux Q02 acceptance.
+
+Return to me before further qualification activity.
+
+Q01 remains ACCEPTED.
+Q02 macOS 003 remains ACCEPTED within macOS scope.
+Linux Q02 awaits qualification and owner acceptance.
+I2 remains UNACCEPTED.
+M0 remains UNQUALIFIED.

@@ -1,10 +1,10 @@
-# Current handoff — Q02 macOS 003 accepted · Linux planning only
+# Current handoff — Q02 accepted on macOS and Linux
 
-**I2 UNACCEPTED · M0 UNQUALIFIED.** The owner accepted [macOS 003](evidence/i2-macos-q02-003-disposition.md)
-on `ecfc0e5004d780156f4c25be1798c59a1641cd08` after Antigravity Review 001.
-All five schedules passed (13/13), including Schedule 5. Linux Q02 remains outstanding.
-The administrative commit on feat/i2-persistent-control-plane preserves that parent as
-the tested candidate. Resolve the commit using the disposition record. No push or merge.
+**Q01 ACCEPTED · Q02 ACCEPTED · I2 UNACCEPTED · M0 UNQUALIFIED.**
+The owner accepted [macOS 003 and Linux 001](evidence/i2-linux-q02-001/README.md)
+on ecfc0e5004d780156f4c25be1798c59a1641cd08. Administrative parent 1d986c5 and this
+local documentation commit preserve the implementation. No push or merge.
+Formal S1–3 and S5 confirmation covers Remediations 004 and 005 respectively.
 
 - **Remediation 004 — ACCEPTED WITHIN IMPLEMENTATION SCOPE** (`381993d0f6e026738cec5c05a833669e838a8751`,
   [disposition](evidence/i2-remediation-004-disposition.md)).
@@ -14,10 +14,9 @@ the tested candidate. Resolve the commit using the disposition record. No push o
   #10 and #20 remain **CLOSED**. (Read-only check on 2026-12-19 observed #21 still **OPEN**
   despite accepted `e1aa2fe`; owner disposition pending.)
 - [Q02 macOS 001 and 002](evidence/i2-macos-q02-disposition.md) remain INCONCLUSIVE and FAIL.
-- **Open issues:** [#23](https://github.com/admbahm/DryDock/issues/23),
-  [#22](https://github.com/admbahm/DryDock/issues/22),
-  [#11](https://github.com/admbahm/DryDock/issues/11), and
-  [#9](https://github.com/admbahm/DryDock/issues/9) remain **OPEN**.
+- **Tracker disposition** — Check live criteria for #22, #23 and #11 before closing. Keep #9 open.
+- **Closeout** — After local archive verification, record tracker actions and bounded checkout and guest
+  cleanup separately. Preserve all seals. Expect only the four unrelated untracked files after commit.
 
 ## Primary implementation handoff (back to Codex)
 
@@ -50,7 +49,7 @@ Codex-authored implementation and evidence.
   - Remediation 005: `OBS-01` (deferred test maintenance at `ownership_test.go:1570-1572`
     nil-`preFI` risk on `Lstat` error); `OBS-02` (future runner reconciliation to check exact
     command identities and 1:1 `processes.jsonl`/`executions.jsonl` correspondence); `OBS-03`
-    (implementation verification != formal qualification); no Linux runtime verification;
+    (implementation verification != formal qualification); no Linux runtime verification during that implementation review;
     process-group cleanup scoped to recorded verification processes; single-host non-hostile-admin
     trust boundary unchanged.
 - **Preservation:** All closed evidence directories (`m0-*`, `i2-review-preparation-001`,
@@ -59,15 +58,9 @@ Codex-authored implementation and evidence.
   `i2-remediation-005-verification-001..002`), the reviewed
   [docs/i2-remediation-005-assignment.md](i2-remediation-005-assignment.md) (`abf81959...`),
   and the four pre-existing untracked Issue #1 files remain immutable and untouched.
-- **Review roles** — Codex prepares the Linux proposal. Antigravity reviews independently.
-  The owner controls acceptance and further authorization. Preserve macOS 003, external
-  records, both freezes and the original plan unchanged.
-- **Issue closure boundaries:** `#22` (formal Q02 Schedules 1–3 + owner disposition); `#23`
-  (formal Q02 Schedule 5 + owner disposition); `#11` (complete formal Q02 macOS + Linux +
-  owner acceptance); `#9` (complete applicable I2 acceptance requirements).
-- **Next gate** — Independent review of the Linux Q02 plan and evidence requirements.
-  No harness implementation, host access, transfer, Linux packet allocation or execution.
-  Each requires separate owner authorization. Q03–Q09 and I1/M0 are outside scope.
+- **Next gate** — Codex prepares the Q03 proposal for independent Antigravity review.
+  Owner approval is required before implementation, harness construction or execution.
+  Preserve both macOS freezes, Linux plan and harness, and all accepted evidence.
 
 ## Linux control-plane environment
 

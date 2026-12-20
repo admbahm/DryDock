@@ -1,0 +1,27 @@
+{"node": "drydock-exec", "user": "adam", "uid": 1000, "kernel": "6.8.0-149-generic", "arch": "x86_64", "python": "3.12.3 (main, Dec 15 2026, 18:28:39) [GCC 13.3.0]", "pid": 140162, "parent_pid": 140161, "utc": 1797724907.428871}
+{"mount": "30 1 252:0 / / rw,relatime shared:1 - ext4 /dev/mapper/ubuntu--vg-ubuntu--lv rw", "free": 40458309632, "inodes": 3073027}
+{"mem": 3271958528, "affinity": 4, "open_files": 1024}
+{"cgroup": "/sys/fs/cgroup/user.slice/user-1000.slice/session-6083.scope", "controller": "cpu", "limit": ["max", "100000"], "used": null}
+{"cgroup": "/sys/fs/cgroup/user.slice/user-1000.slice/session-6083.scope", "controller": "memory", "limit": ["max"], "used": 8617984}
+{"cgroup": "/sys/fs/cgroup/user.slice/user-1000.slice/session-6083.scope", "controller": "pids", "limit": ["max"], "used": 3}
+{"cgroup": "/sys/fs/cgroup/user.slice/user-1000.slice", "controller": "cpu", "limit": ["max", "100000"], "used": null}
+{"cgroup": "/sys/fs/cgroup/user.slice/user-1000.slice", "controller": "memory", "limit": ["max"], "used": 247779328}
+{"cgroup": "/sys/fs/cgroup/user.slice/user-1000.slice", "controller": "pids", "limit": ["20748"], "used": 50}
+{"cgroup": "/sys/fs/cgroup/user.slice", "controller": "cpu", "limit": ["max", "100000"], "used": null}
+{"cgroup": "/sys/fs/cgroup/user.slice", "controller": "memory", "limit": ["max"], "used": 247791616}
+{"cgroup": "/sys/fs/cgroup/user.slice", "controller": "pids", "limit": ["max"], "used": 50}
+{"nproc": 31437, "uid_threads": 49, "global_free": 62640}
+{"tool": "/usr/bin/python3", "path": "/usr/bin/python3.12", "digest": "665275d9e92ca17f6d04903b20c235ff1071d121c0a920ce1e08b6f234c7091a"}
+{"tool": "/bin/cat", "path": "/usr/bin/cat", "digest": "0d5c6788b9e87eb2f6672ae7dd1fb1fc9e4d13b930d988f28e4c040ff5b79c19"}
+{"tool": "/usr/bin/sha256sum", "path": "/usr/bin/sha256sum", "digest": "4d2db56c867e5324e0084c9e897f6360d37517de77ac96f2bd31494223d69a60"}
+{"tool": "/usr/bin/stat", "path": "/usr/bin/stat", "digest": "166809d4415b69e598e9ad20539e85223394cb7db38903b0b0a9104a13434739"}
+{"tool": "/usr/bin/findmnt", "path": "/usr/bin/findmnt", "digest": "dda5c871d93d7465e1e22eb6900d2193639eb60ac0bee2d2bdcb4d566c66add4"}
+{"tool": "/usr/bin/df", "path": "/usr/bin/df", "digest": "83dbe7428a5c042b6199c2ee147684fa578b71e9fd4b83e7d1bdb03b9510bba8"}
+{"tool": "/usr/bin/uname", "path": "/usr/bin/uname", "digest": "c6e023b172383fae5318c600e6f2f3a153513df62bf06ad6c9269296d2a78e89"}
+{"tool": "/usr/bin/id", "path": "/usr/bin/id", "digest": "0e967a87e22a60b330c6dbdc7affe1dda41f342f14d20877725f0486d8777df2"}
+{"tool": "/usr/bin/mkdir", "path": "/usr/bin/mkdir", "digest": "430c3f949d7d328cd835722f5bbddeac0956fbdfbbb6a197e0abb1def3ed27e2"}
+{"tool": "/usr/bin/ln", "path": "/usr/bin/ln", "digest": "059a363e62adcc10e14e55b5c82df6945509303eb32370b02c461311329ad261"}
+{"tool": "/usr/bin/unlink", "path": "/usr/bin/unlink", "digest": "82c2871463fe1f21c481814743d9fa066d8b40dbd24c2f8d3c12a6cb0363294b"}
+{"tool": "/usr/bin/rmdir", "path": "/usr/bin/rmdir", "digest": "a5f021a2a7ebbde761e035114aacc1ef071bbc81d85e6431b843d9e25a0ce85f"}
+{"tool": "/usr/bin/touch", "path": "/usr/bin/touch", "digest": "7b8215bcfe35218b0c084d89a2e0c42d921b94a7d92af525e72bbb460c68b9dc"}
+{"eligible": true}

@@ -1,0 +1,161 @@
+{
+  "schedules": {
+    "S1": {
+      "pid": 140423,
+      "names": [
+        "TestQ02PreopenedObservers",
+        "TestQ02PreopenedObservers/same_process",
+        "TestQ02PreopenedObservers/separate_process"
+      ],
+      "snapshots": 10,
+      "elapsed_ns": 214849184
+    },
+    "S2": {
+      "pid": 140436,
+      "names": [
+        "TestQ02ObserverOpenOverlap",
+        "TestQ02ObserverOpenOverlap/same_process",
+        "TestQ02ObserverOpenOverlap/separate_process"
+      ],
+      "snapshots": 14,
+      "elapsed_ns": 214501348
+    },
+    "S3": {
+      "pid": 140449,
+      "names": [
+        "TestQ02Transfer",
+        "TestQ02Transfer/release_commit",
+        "TestQ02Transfer/release_rollback",
+        "TestQ02Transfer/close_commit",
+        "TestQ02Transfer/close_rollback"
+      ],
+      "snapshots": 16,
+      "elapsed_ns": 314728928
+    },
+    "S4": {
+      "pid": 140480,
+      "names": [
+        "TestQ02Recovery",
+        "TestQ02Recovery/live",
+        "TestQ02Recovery/confirmed_death"
+      ],
+      "snapshots": 11,
+      "elapsed_ns": 164310078
+    },
+    "S5": {
+      "pid": 140499,
+      "names": [
+        "TestQ02DiagnosticIntegrity",
+        "TestQ02DiagnosticIntegrity/normal",
+        "TestQ02DiagnosticIntegrity/sentinel",
+        "TestQ02DiagnosticIntegrity/ledger"
+      ],
+      "snapshots": 9,
+      "elapsed_ns": 164320108
+    }
+  },
+  "waits": [
+    [
+      "TestQ02PreopenedObservers/separate_process",
+      140430,
+      0,
+      -1,
+      false
+    ],
+    [
+      "TestQ02ObserverOpenOverlap/separate_process",
+      140443,
+      0,
+      -1,
+      false
+    ],
+    [
+      "TestQ02Transfer/release_commit",
+      140456,
+      0,
+      -1,
+      false
+    ],
+    [
+      "TestQ02Transfer/release_rollback",
+      140462,
+      0,
+      -1,
+      false
+    ],
+    [
+      "TestQ02Transfer/close_commit",
+      140468,
+      0,
+      -1,
+      false
+    ],
+    [
+      "TestQ02Transfer/close_rollback",
+      140474,
+      0,
+      -1,
+      false
+    ],
+    [
+      "TestQ02Recovery/live",
+      140487,
+      0,
+      -1,
+      false
+    ],
+    [
+      "TestQ02Recovery/confirmed_death",
+      140493,
+      -1,
+      9,
+      true
+    ]
+  ],
+  "snapshots": 61,
+  "pairs": 27,
+  "recovered": {
+    "charges": {},
+    "events": [
+      "CONTRACT_ADMITTED",
+      "OPERATION_INTENT_COMMITTED",
+      "INTERRUPTED_WORK_BLOCKED"
+    ],
+    "reservations": [
+      [
+        "local_attempts",
+        "HELD_AMBIGUOUS",
+        "<nil>"
+      ],
+      [
+        "task_wall_seconds",
+        "HELD_AMBIGUOUS",
+        "<nil>"
+      ]
+    ]
+  },
+  "settled": {
+    "charges": {
+      "local_attempts": 1,
+      "task_wall_seconds": 7
+    },
+    "events": [
+      "CONTRACT_ADMITTED",
+      "OPERATION_INTENT_COMMITTED",
+      "INTERRUPTED_WORK_BLOCKED",
+      "LATE_OPERATION_COMPLETION_RECORDED"
+    ],
+    "reservations": [
+      [
+        "local_attempts",
+        "SETTLED",
+        "1"
+      ],
+      [
+        "task_wall_seconds",
+        "SETTLED",
+        "7"
+      ]
+    ]
+  }
+}

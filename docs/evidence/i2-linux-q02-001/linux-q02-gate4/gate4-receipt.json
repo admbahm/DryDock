@@ -1,0 +1,19 @@
+{
+  "attempt": "i2-linux-q02-001",
+  "guest": "adam@192.168.50.99",
+  "root": "/tmp/drydock-i2-linux-q02-001-79d310fe",
+  "dispatch": "f519ddc3625df4061373b6a767ac39328060ec7c43d38ab4acd5da0b0774c355",
+  "receipt": "f519ddc3625df4061373b6a767ac39328060ec7c43d38ab4acd5da0b0774c355",
+  "transfer_exit": 0,
+  "receipt_exit": 0,
+  "verified_members": 16,
+  "build_seal": "3480819c5db9f5c8e76cab3b620db88ffd88686a66a400264ddb6cf5096bb94a",
+  "stage": "Gate 4 only",
+  "guest_execution_authorized": false,
+  "approved_freeze": "2aa7912eaf70f04174c5f92f8f0adf83eea85f1475cd0178ab1bc951359cd741",
+  "pending": [
+    "guest execution disposition",
+    "artifact recheck and cleanup",
+    "final retrieval and joined reconciliation"
+  ]
+}

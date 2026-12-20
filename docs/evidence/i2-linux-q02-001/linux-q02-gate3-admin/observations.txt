@@ -1,0 +1,128 @@
+import os, sys, json, time, datetime, subprocess as sp, pathlib, shutil, hashlib, errno, signal, resource, re
+P=pathlib.Path
+os.umask(0o077)
+def log(label,**v):
+ print(json.dumps(dict(label=label,utc=datetime.datetime.now(datetime.timezone.utc).isoformat(),**v)),flush=True)
+def need(ok,what):
+ if not ok:raise ValueError(what)
+def run(*args):
+ start=time.monotonic()
+ p=sp.run(args,capture_output=True,text=True,timeout=15)
+ log("observation",argv=args,exit=p.returncode,out=p.stdout,err=p.stderr,seconds=time.monotonic()-start)
+ need(p.returncode==0 and not p.stderr,args)
+ return p.stdout.strip()
+def main():
+ u=run("uname","-smrn").split()
+ need(u[0:2]==["Linux","drydock-exec"] and u[-1]=="x86_64","guest identity")
+ need(run("id","-un")=="adam" and int(run("id","-u"))>0,"ordinary Q01 account")
+ log("identity",uname=list(os.uname()),python=sys.executable,pid=os.getpid(),uid=os.getuid(),pgid=os.getpgrp())
+ run("cat","/etc/os-release")
+ mounts=run("cat","/proc/self/mountinfo")
+ mem=run("cat","/proc/meminfo")
+ run("cat","/proc/self/limits")
+ cpus=int(run("getconf","_NPROCESSORS_ONLN"))
+ need(cpus>=2 and len(os.sched_getaffinity(0))>=2,"cpu")
+ run(sys.executable,"-I","-B","-V")
+ need(sys.version_info>=(3,11) and os.access("/bin/cat",os.X_OK),"python or cat")
+ need(resource.getrlimit(resource.RLIMIT_NOFILE)[0] in (-1,) or resource.getrlimit(resource.RLIMIT_NOFILE)[0]>=256,"nofile")
+ avail=int(re.search(r"MemAvailable:\s+(\d+)",mem).group(1))*1024
+ need(avail>=1024**3,"memory")
+ root=P("/tmp")
+ need(root.resolve(strict=True)==root and os.access(root,os.W_OK|os.X_OK),"parent")
+ for flag in ("-Pi","-Pk"):run("df",flag,*([str(root)]*3))
+ run("findmnt","-T",str(root),"-n","-o","TARGET,SOURCE,FSTYPE,OPTIONS")
+ fd=os.open(root,os.O_DIRECTORY|os.O_RDONLY|os.O_NOFOLLOW)
+ try:
+  mid,=re.findall(r"^mnt_id:\s*(\d+)$",P("/proc/self/fdinfo/%d"%fd).read_text(),re.M)
+  line,=[l for l in mounts.splitlines() if l.split()[0]==mid]
+  left,right=line.split(" - ",1)
+  fs,src,sup=right.split()
+  opt=left.split()[5].split(",")
+  dev=os.fstat(fd).st_dev
+  stats=os.fstatvfs(fd)
+  free=stats.f_bavail*stats.f_frsize
+  log("mount",raw=line,device=src,free=free,inodes=stats.f_favail,roles=["work","fixtures","out"])
+  need(fs=="ext4" and src.startswith("/dev/") and P(src).is_block_device() and os.stat(src).st_rdev==dev and left.split()[2]==f"{os.major(dev)}:{os.minor(dev)}","storage identity")
+  need("rw" in opt and not ({"ro","noexec"} & set(opt+sup.split(","))),"mount options")
+  need(free>=512*1024**2 and stats.f_favail>=1024,"storage capacity")
+ finally:os.close(fd)
+ tools={n:shutil.which(n) for n in ["mkdir","touch","ln","stat","unlink","rmdir","sha256sum"]}
+ log("tools",paths=tools,sha256_empty=hashlib.sha256(b"").hexdigest())
+ need(all(tools.values()),"missing tool")
+ group=run("cat","/proc/self/cgroup")
+ rel,=[l[3:] for l in group.splitlines() if l.startswith("0::/")]
+ need(".." not in P(rel).parts,"ambiguous cgroup")
+ cg=P("/sys/fs/cgroup")
+ cur=cg/rel.lstrip("/")
+ need(cur.is_dir(),"cgroup")
+ heads=[]
+ while cur!=cg:
+  for k in ("memory","pids","cpu"):
+   if not (cur/(k+".max")).exists():
+    need(k not in (cur/"cgroup.controllers").read_text().split(),"missing controller limit")
+    log("controller-disabled",path=str(cur),controller=k)
+    continue
+   limit=(cur/(k+".max")).read_text().strip()
+   used=int((cur/(k+".current")).read_text()) if k!="cpu" else None
+   log("limit",path=str(cur),controller=k,maximum=limit,current=used)
+   val=limit.split()[0]
+   if val!="max":
+    if k=="cpu":need(int(val)>=2*int(limit.split()[1]),"CPU quota")
+    elif k=="memory":
+     avail=min(avail,int(val)-used)
+     need(avail>=1024**3,"memory headroom")
+    else:
+     heads.append(int(val)-used)
+     need(heads[-1]>=64,"pids headroom")
+  cur=cur.parent
+ soft=resource.getrlimit(resource.RLIMIT_NPROC)[0]
+ threads=0
+ for f in P("/proc").glob("[0-9]*/status"):
+  try:s=f.read_text()
+  except (FileNotFoundError,ProcessLookupError):continue
+  if int(re.search(r"^Uid:\s+(\d+)",s,re.M).group(1))==os.getuid():
+   threads+=int(re.search(r"^Threads:\s+(\d+)",s,re.M).group(1))
+ if soft!=-1:heads.append(soft-threads)
+ heads.append(int(P("/proc/sys/kernel/threads-max").read_text())-int(P("/proc/loadavg").read_text().split()[3].split("/")[1]))
+ log("capacity",cpus=cpus,affinity=len(os.sched_getaffinity(0)),mem_available=avail,uid_threads=threads,headroom=heads)
+ need(min(heads)>=64,"process slots")
+ p=P("/tmp/drydock-g3-cap-8e72b1dc")
+ a,b=p/"one",p/"two"
+ need(not os.path.lexists(p),"probe collision")
+ run("mkdir","-m","700",str(p))
+ try:
+  run("touch",str(a))
+  run("ln",str(a),str(b))
+  obs=run("stat","-c","%d:%i:%h",str(a),str(b)).splitlines()
+  need(len(obs)==2 and obs[0]==obs[1] and obs[0].endswith(":2"),"hard link")
+ finally:
+  for x in (b,a):
+   if os.path.lexists(x):run("unlink",str(x))
+  run("rmdir",str(p))
+  log("link-cleanup",absent=not os.path.lexists(p))
+  need(not os.path.lexists(p),"probe residue")
+ child=sp.Popen(["/bin/cat"],stdin=sp.PIPE,stdout=sp.DEVNULL,start_new_session=True)
+ try:
+  need(os.getpgid(child.pid)==child.pid,"group membership")
+  os.killpg(child.pid,0)
+  log("group-present",pid=child.pid,pgid=child.pid)
+ finally:
+  child.stdin.close()
+  try:rc=child.wait(timeout=5)
+  except sp.TimeoutExpired:
+   child.kill()
+   log("timeout-cleanup",exit=child.wait(timeout=5))
+   raise
+  log("direct-wait",exit=rc,pid=child.pid)
+ need(rc==0,"cat exit")
+ try:os.killpg(child.pid,0)
+ except OSError as e:
+  need(e.errno==errno.ESRCH,"absence ambiguous")
+  log("group-absent",pid=child.pid,errno=e.errno)
+ else:raise ValueError("group remains")
+ log("completed")
+try:main()
+except BaseException as e:
+ log("STOP",reason=repr(e))
+ sys.exit(1)
+

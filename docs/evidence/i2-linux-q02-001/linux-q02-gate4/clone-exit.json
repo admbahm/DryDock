@@ -1,0 +1,11 @@
+{
+  "wrapper_pid": 74861,
+  "child_pid": 74862,
+  "child_pgid": 74862,
+  "exit": 0,
+  "group_absent": true,
+  "end": "2026-12-20T00:00:16.137941+00:00",
+  "elapsed": 1.5480609579826705,
+  "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderr": "108f61ed89337f743b11b6ed64dd7829182ad99bc84e17da4d90e151621f38ce"
+}

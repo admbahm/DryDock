@@ -1,0 +1,33 @@
+{
+  "wrapper_pid": 75629,
+  "argv": [
+    "/usr/bin/shasum",
+    "-a",
+    "256",
+    "/Users/adam/dev/cross/DryDock/docs/q02-linux-harness/README.md",
+    "/Users/adam/dev/cross/DryDock/docs/q02-linux-harness/acceptance.md",
+    "/Users/adam/dev/cross/DryDock/docs/q02-linux-harness/candidate.sha256",
+    "/Users/adam/dev/cross/DryDock/docs/q02-linux-harness/cases.json",
+    "/Users/adam/dev/cross/DryDock/docs/q02-linux-harness/checks.py",
+    "/Users/adam/dev/cross/DryDock/docs/q02-linux-harness/frozen.sha256",
+    "/Users/adam/dev/cross/DryDock/docs/q02-linux-harness/launch.py",
+    "/Users/adam/dev/cross/DryDock/docs/q02-linux-harness/matrix.json",
+    "/Users/adam/dev/cross/DryDock/docs/q02-linux-harness/operations.md",
+    "/Users/adam/dev/cross/DryDock/docs/q02-linux-harness/overlay.go.txt",
+    "/Users/adam/dev/cross/DryDock/docs/q02-linux-harness/reconcile.py",
+    "/Users/adam/dev/cross/DryDock/docs/q02-linux-harness/review.md",
+    "/Users/adam/dev/cross/DryDock/docs/q02-linux-harness/runner.py",
+    "/Users/adam/dev/cross/DryDock/docs/q02-linux-harness/source.sha256",
+    "/Users/adam/dev/cross/DryDock/docs/q02-linux-harness/static.md",
+    "/private/tmp/drydock-q02-build-7a841f2c/storage.test"
+  ],
+  "cwd": "/Users/adam/Documents/ChatGPT/DryDockUpdate/linux-q02-gate4",
+  "env": {
+    "HOME": "/Users/adam",
+    "PATH": "/opt/homebrew/bin:/usr/bin:/bin",
+    "TZ": "UTC",
+    "LC_ALL": "C"
+  },
+  "start": "2026-12-20T00:01:56.650426+00:00",
+  "limit": 30
+}

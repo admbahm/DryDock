@@ -1,0 +1,35 @@
+{"node": "drydock-exec", "user": "adam", "uid": 1000, "kernel": "6.8.0-149-generic", "arch": "x86_64", "python": "3.12.3 (main, Dec 15 2026, 18:28:39) [GCC 13.3.0]", "pid": 140367, "parent_pid": 140366, "utc": 1797725567.2290046}
+{"directory": "/tmp/drydock-i2-linux-q02-001-79d310fe", "uid": 1000, "mode": "0o700", "members": ["package", "work"]}
+{"directory": "/tmp/drydock-i2-linux-q02-001-79d310fe/package", "uid": 1000, "mode": "0o700", "members": ["README.md", "acceptance.md", "candidate.sha256", "cases.json", "checks.py", "frozen.sha256", "launch.py", "matrix.json", "operations.md", "overlay.go.txt", "reconcile.py", "review.md", "runner.py", "source.sha256", "static.md"]}
+{"directory": "/tmp/drydock-i2-linux-q02-001-79d310fe/work", "uid": 1000, "mode": "0o700", "members": ["storage.test"]}
+{"verified_tools": {"/usr/bin/python3": "665275d9e92ca17f6d04903b20c235ff1071d121c0a920ce1e08b6f234c7091a", "/bin/cat": "0d5c6788b9e87eb2f6672ae7dd1fb1fc9e4d13b930d988f28e4c040ff5b79c19", "/usr/bin/sha256sum": "4d2db56c867e5324e0084c9e897f6360d37517de77ac96f2bd31494223d69a60", "/usr/bin/stat": "166809d4415b69e598e9ad20539e85223394cb7db38903b0b0a9104a13434739", "/usr/bin/findmnt": "dda5c871d93d7465e1e22eb6900d2193639eb60ac0bee2d2bdcb4d566c66add4", "/usr/bin/df": "83dbe7428a5c042b6199c2ee147684fa578b71e9fd4b83e7d1bdb03b9510bba8", "/usr/bin/uname": "c6e023b172383fae5318c600e6f2f3a153513df62bf06ad6c9269296d2a78e89", "/usr/bin/id": "0e967a87e22a60b330c6dbdc7affe1dda41f342f14d20877725f0486d8777df2", "/usr/bin/mkdir": "430c3f949d7d328cd835722f5bbddeac0956fbdfbbb6a197e0abb1def3ed27e2", "/usr/bin/ln": "059a363e62adcc10e14e55b5c82df6945509303eb32370b02c461311329ad261", "/usr/bin/unlink": "82c2871463fe1f21c481814743d9fa066d8b40dbd24c2f8d3c12a6cb0363294b", "/usr/bin/rmdir": "a5f021a2a7ebbde761e035114aacc1ef071bbc81d85e6431b843d9e25a0ce85f", "/usr/bin/touch": "7b8215bcfe35218b0c084d89a2e0c42d921b94a7d92af525e72bbb460c68b9dc"}}
+{"name": "package/README.md", "size": 5053, "sha256": "bc075bef188d69340453a5ced61c607c49f6150db75f2575ff91d80c20f70a6b", "mode": "0o644"}
+{"name": "package/acceptance.md", "size": 5766, "sha256": "95477e99d04641cb0ec91ebe0bd551c235fc59146d69cb4a464064ff085281a9", "mode": "0o644"}
+{"name": "package/candidate.sha256", "size": 6157, "sha256": "c8576e9d54967e10ec77644d36a6c9a2985a1c0f5b0bc6fb5c4c753ea3f82ccb", "mode": "0o644"}
+{"name": "package/cases.json", "size": 6709, "sha256": "36a51c8fcc4fb14c81ce05b7fc1f0cc1b01c64f427289a9e9b5a2878014e6630", "mode": "0o644"}
+{"name": "package/checks.py", "size": 2949, "sha256": "131ed7b257982179e26db740affedbb2c1df797ec00d7fd2ad00a7013cdd3988", "mode": "0o644"}
+{"name": "package/frozen.sha256", "size": 1094, "sha256": "2aa7912eaf70f04174c5f92f8f0adf83eea85f1475cd0178ab1bc951359cd741", "mode": "0o644"}
+{"name": "package/launch.py", "size": 1824, "sha256": "edc821880090114be87c5d3046fd5542d1a7b254b73b56a28cc02782c6108d9d", "mode": "0o644"}
+{"name": "package/matrix.json", "size": 9223, "sha256": "15ea81bd970eaa8706198b869c2f84c4ca858757a10c470536563ccf95821327", "mode": "0o644"}
+{"name": "package/operations.md", "size": 10714, "sha256": "ece6a91e4740e1323e5a6c04f0fd8d8e57fc43ff906d7645aa582ee557f909ed", "mode": "0o644"}
+{"name": "package/overlay.go.txt", "size": 26674, "sha256": "95cc07838a2482ef7e649443fe88e9b2d3debcc135864c0bfa66ef3c454d5177", "mode": "0o644"}
+{"name": "package/reconcile.py", "size": 12233, "sha256": "9535d30dfb0ca5392356f5d74b94e05b106754fe5f66dc37b6464013fc358c64", "mode": "0o644"}
+{"name": "package/review.md", "size": 1879, "sha256": "d20f4ccb4491c98550ad7606204ae7f7fb2251dd0b910b726dd46e5a1d9f1267", "mode": "0o644"}
+{"name": "package/runner.py", "size": 14500, "sha256": "76d608d236f6e2b9bc351aca94b8119fbf727326f855aa883e2704481fa79d74", "mode": "0o644"}
+{"name": "package/source.sha256", "size": 2016, "sha256": "930ad33e4f4e1f31ba58d7831fa1093956217b4d544dbe98f1afab18430b0b4e", "mode": "0o644"}
+{"name": "package/static.md", "size": 2469, "sha256": "1c76af0410b964508f50b5bbf7808d852342fe8a5dc4f380ff888e5cc5e4ad9a", "mode": "0o644"}
+{"name": "work/storage.test", "size": 12061247, "sha256": "f519ddc3625df4061373b6a767ac39328060ec7c43d38ab4acd5da0b0774c355", "mode": "0o700"}
+{"path": "/tmp/drydock-i2-linux-q02-001-79d310fe", "mount": "30 1 252:0 / / rw,relatime shared:1 - ext4 /dev/mapper/ubuntu--vg-ubuntu--lv rw", "free": 40445841408, "inodes": 3073012}
+{"path": "/tmp/drydock-i2-linux-q02-001-79d310fe/work", "mount": "30 1 252:0 / / rw,relatime shared:1 - ext4 /dev/mapper/ubuntu--vg-ubuntu--lv rw", "free": 40445841408, "inodes": 3073012}
+{"mem": 3269382144, "affinity": 4, "nofile": 1024}
+{"scope": "/sys/fs/cgroup/user.slice/user-1000.slice/session-6087.scope", "controller": "cpu", "limit": ["max", "100000"], "current": null}
+{"scope": "/sys/fs/cgroup/user.slice/user-1000.slice/session-6087.scope", "controller": "memory", "limit": ["max"], "current": 8663040}
+{"scope": "/sys/fs/cgroup/user.slice/user-1000.slice/session-6087.scope", "controller": "pids", "limit": ["max"], "current": 3}
+{"scope": "/sys/fs/cgroup/user.slice/user-1000.slice", "controller": "cpu", "limit": ["max", "100000"], "current": null}
+{"scope": "/sys/fs/cgroup/user.slice/user-1000.slice", "controller": "memory", "limit": ["max"], "current": 260587520}
+{"scope": "/sys/fs/cgroup/user.slice/user-1000.slice", "controller": "pids", "limit": ["20748"], "current": 50}
+{"scope": "/sys/fs/cgroup/user.slice", "controller": "cpu", "limit": ["max", "100000"], "current": null}
+{"scope": "/sys/fs/cgroup/user.slice", "controller": "memory", "limit": ["max"], "current": 260599808}
+{"scope": "/sys/fs/cgroup/user.slice", "controller": "pids", "limit": ["max"], "current": 50}
+{"nproc": 31437, "uid_threads": 49, "global_free": 62646}
+{"ready": true}

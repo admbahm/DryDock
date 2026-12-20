@@ -1,0 +1,82 @@
+Ran verify workspace baseline and 28 historical manifests
+Ran verify Gate 4 manifests, checkout identity, and file inventory
+Ran audit Phase 4A build provenance, checkpoint, and ELF bytes
+Ran audit Phase 4B chronology, batch, receipt, and preservation · Exited with code 1
+Ran reconcile Phase 4B batch, dispatch hashes, preflight, and receipt
+Ran verify 16/16 receipt SHA-256 continuity and guest preflight records
+
+### 1–3. Verdicts
+- **1. Phase 4A verdict:** **PASS**
+- **2. Phase 4B verdict:** **PASS**
+- **3. Overall Gate 4 verdict:** **PASS**
+
+- **Q01 — ACCEPTED · Q02 macOS 003 — ACCEPTED WITHIN MACOS SCOPE.**
+- **Linux Q02 — OUTSTANDING (Gate 4 awaits owner disposition; Gate 5 remains unauthorized).**
+- **I2 — UNACCEPTED · M0 — UNQUALIFIED.**
+
+---
+
+### 4. Verified identities and inventory counts
+Independently verified read-only (zero scripts executed, zero binaries executed, zero guest contact):
+- **Original repository (`/Users/adam/dev/cross/DryDock`):** `feat/i2-persistent-control-plane`, `HEAD` `1d986c5019a88cc60b31a583e6fc3b72ca669e85`, parent `ecfc0e5004d780156f4c25be1798c59a1641cd08`, tree `bc123b1597b6f91eee1fec3fbb3f0c4979ded1fd`; tracked change strictly `A-01` (`docs/evidence/README.md`); clean index; no Linux Q02 evidence dir allocated in repo.
+- **Dedicated build clone (`/Users/adam/Documents/ChatGPT/DryDockUpdate/linux-q02-gate4/checkout/`):** `feat/i2-persistent-control-plane`, exact `HEAD` `1d986c50...`, parent `ecfc0e50...`, tree `bc123b15...`, completely clean working tree and index.
+- **Approved plan, harness, and Gate 3 seals:** Plan `a6b59db0e78dd53410061194c5a0031c6b1febaa06ddc388ca563819b0980b63`, Harness `2aa7912eaf70f04174c5f92f8f0adf83eea85f1475cd0178ab1bc951359cd741`, Gate 3 `4a764c1c6ef55e98ca8bff0f99046af2c5cdef13725e371def7eb51fde4b1dad` — all verified unchanged.
+- **Gate 4 administrative manifest (`linux-q02-gate4/manifest.sha256`):** `4e94ddfe2d71ee147958018d016da44e9ff1fc0119527ca39993e1e8b6b7a198` — **62** entries + `manifest.sha256` = **63** files (excluding `checkout/`).
+- **Subset seals verified:**
+  - `i2-linux-q02-001/build/manifest.sha256`: `3480819c5db9f5c8e76cab3b620db88ffd88686a66a400264ddb6cf5096bb94a` (**18** entries).
+  - `phase4a.sha256`: `9e67193f8611b17311c6bcb20d3cc381791f87a375d4b2299b71b441ab32e47b` (**38** entries).
+  - `outbound.sha256`: `ed0fe0246b0d3d632766ac6049cb808fae61859e2b23548de71c8270d95a17c8` (**4** entries).
+  - Retained local executable (`/private/tmp/drydock-q02-build-7a841f2c/storage.test`): `f519ddc3625df4061373b6a767ac39328060ec7c43d38ab4acd5da0b0774c355` (sole file in work dir).
+
+---
+
+### 5. Local build and artifact provenance assessment (Phase 4A)
+- **Single offline build:** Clean checkout supplied exact parent `ecfc0e50` blobs with single virtual overlay `internal/storage/zz_q02_linux_test.go`. All **6** build commands (`version`, `toolchain`, `modules`, `dependencies`, `build`, `metadata`) and **6** process records reconciled 1:1 (`exit=0`, `gone=true`, `interrupted=false`, `first=null`, `action=null`, `cleanup_errors=[]`, `recording_errors=[]`, exact raw `.log` SHA-256s).
+- **Toolchain & dependencies:** `go version go1.24.5 darwin/arm64`, `modules.log` = `all modules verified`, `metadata.log` confirms `GOOS=linux`, `GOARCH=amd64`, `GOAMD64=v1`, `CGO_ENABLED=0`, and `modernc.org/sqlite v1.38.2` (`h1:Aclu7+tgjgcQVShZqim41Bbw9Cho0y/7WzYptXqkEek=`). All 7 local tool paths and SHA-256s recorded in `local-tools.json` (`G3-01` satisfied).
+- **Launcher & cleanup:** `build-exit.json` exited `0` (`elapsed_ns=7659614959`), empty `build-stderr.log`, `build-stdout.log` = `build 3480819c...` (exact match). Temporary build scratch removed; `storage.test` retained by design (`cleanup.json`: `completed=true`, `errors=[]`, `binary_retained=true`).
+- **Independent ELF data inspection (not executed):** Independently parsed `/private/tmp/drydock-q02-build-7a841f2c/storage.test` bytes: `12,061,247` bytes, mode `0700`, `nlink=1`, ELF64 little-endian `ET_EXEC` (`2`), `EM_X86_64` (`62`), `e_entry=0x47c680` inside executable `PT_LOAD`, zero `PT_INTERP` (`3`) and zero `PT_DYNAMIC` (`2`), segments `[6, 4, 1, 1, 1, 1685382481]`, SHA-256 `f519ddc3...` matching `artifact.json`.
+
+---
+
+### 6. Mandatory checkpoint assessment
+Directly verified from retained UTC timestamps (`clone`: `00:00:14`–`00:00:16` -> `local-tools`: `00:00:16` -> `build`: `00:00:28`–`00:00:36` -> `phase4a.json` checkpoint: `00:01:07.707` -> `guest-preflight`: `00:01:46.942`–`00:01:47.561` -> `dispatch-hashes`: `00:01:56` -> `transfer`: `00:02:13`–`00:02:14` -> `receipt`: `00:02:31`):
+- Phase 4A completed, reconciled (`build/reconciliation.json`), and sealed (`phase4a.sha256`, 38 entries) **39.2 seconds before** Phase 4B's first guest contact (`guest-preflight`). No retries or substitutions occurred. (Note: wall-clock ordering rests on local preparation-host UTC timestamps.)
+
+---
+
+### 7. Transport and receipt assessment (Phase 4B)
+- **Guest identity & preflight:** Reconfirmed `drydock-exec`, `adam` (`uid=1000`), `Linux 6.8.0-149-generic x86_64`, `Python 3.12.3`, shared local `ext4` mount `30` (`252:0`, `rw,relatime`, `40,458,309,632` bytes free, `3,073,027` free inodes), and recorded all 13 guest tool paths & SHA-256s (`G3-01` satisfied).
+- **Outbound batch & transfer:** Single `outbound.batch` created `0700` `/tmp/drydock-i2-linux-q02-001-79d310fe/{package,work}`, uploaded exactly 15 frozen harness files + `storage.test`, and set `chmod 700` on `work/storage.test`. `transfer-exit.json` exited `0`, empty `transfer.err`.
+- **16/16 SHA-256 continuity:** Independently verified **16 / 16** exact matches across `Source (docs/q02-linux-harness/ + storage.test) == dispatch-hashes.out == receipt.out` (via guest `/usr/bin/sha256sum`), including `work/storage.test` (`f519ddc3...`, `12,061,247` bytes, `mode=0o700`), exact directory membership (`package`: 15 files; `work`: `["storage.test"]`; root: `["package", "work"]`, all owned by `uid=1000`, `0o700`), zero unexpected files/links, and `gate4-receipt.json` marks `guest_execution_authorized: false`.
+
+---
+
+### 8. Historical preservation & prior-finding dispositions
+- **Preservation:** `before.log == after-build.log == after-receipt.log` byte-for-byte; independently re-verified all **28** historical manifests (**614** entries, including `original-focused` `.txt` mapping), `A-01` preserved untouched in `/Users/adam/dev/cross/DryDock`, and all 4 pre-existing Issue #1 files intact.
+- **Prior findings:** `A-01` (preserved), `LH-01` (clean dedicated clone at `1d986c50` used), `LH-02` (`cases.json` used), `LH-03` (`before`/`after-build`/`after-receipt` preservation logs verified), `G3-01` (local + guest tool SHA-256s recorded), `G3-02` (`operator_pid`/`launch_pid`/`runner_pid` separated), `L-01` (ELF64 static profile verified), `L-02` (ext4 mount `30` verified).
+
+---
+
+### 9. Outstanding cleanup obligations & temporary-storage implications
+- **Retained by design pending Gate 5:**
+  1. Local executable & work directory: `/private/tmp/drydock-q02-build-7a841f2c/storage.test` (must be re-hashed before authorized deletion and empty work dir removal after Gate 5 retrieval/reconciliation per `operations.md:75`).
+  2. Dedicated build clone: `/Users/adam/Documents/ChatGPT/DryDockUpdate/linux-q02-gate4/checkout/` (retain or remove under post-Gate-5 closeout authority).
+  3. Remote staged root on `drydock-exec`: `/tmp/drydock-i2-linux-q02-001-79d310fe/{package,work}` (`runner.py` removes `work/storage.test` and `fixtures` upon verified Gate 5 teardown; `package` and guest evidence `out` remain until separately authorized remote cleanup after local seal retrieval).
+- **Temporary-storage note:** Both `/private/tmp` (macOS) and `/tmp` (Linux guest) are non-persistent across host reboots; Gate 5 `runner.py` re-verifies `received.json == auth["binary"]`, `mounts`, and `frozen.sha256` before running any schedule, so any reboot or drift fails closed.
+
+---
+
+### 10. Findings
+**None.** Zero findings (`0` BLOCKER, `0` MAJOR, `0` MINOR).
+
+---
+
+### 11. Remaining owner decisions
+1. Accept Gate 4 (Phase 4A + Phase 4B, manifest `4e94ddfe2d71ee147958018d016da44e9ff1fc0119527ca39993e1e8b6b7a198`) as **PASS** within its build, artifact provenance, and guest receipt scope.
+2. Decide whether to issue separate owner authorization for **Gate 5** (one serial Linux Q02 qualification attempt `i2-linux-q02-001` on `adam@192.168.50.99`, followed by authorized guest evidence retrieval, `reconcile.py` offline joined check, and independent Gate 5 evidence review).
+
+---
+
+### 12–13. Explicit recommendations
+- **12. Gate 4 acceptance:** **YES — recommend the owner accept Gate 4 (Phase 4A PASS, Phase 4B PASS, Overall PASS)** for attempt `i2-linux-q02-001` on implementation `ecfc0e5004d780156f4c25be1798c59a1641cd08`.
+- **13. Proceeding to Gate 5:** **YES — no evidence or procedural issue blocks advancing to a separately authorized single Gate 5 Linux qualification attempt** against the verified staged package and executable (`f519ddc3...`). Stopping at the owner decision gate.

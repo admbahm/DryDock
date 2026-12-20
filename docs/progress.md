@@ -434,3 +434,12 @@ subtests passed in one attempt. The sealed packet and external launcher records
 are preserved separately. No race-detector qualification was performed. Q01 remains
 accepted. macOS 001 remains INCONCLUSIVE and 002 remains FAIL. Linux Q02 planning
 is next. #9, #11, #22 and #23 stay open. I2 UNACCEPTED · M0 UNQUALIFIED.
+
+## Q02 owner acceptance · macOS 003 and Linux 001
+
+Superseding the earlier Linux pending status, the owner accepted [overall Q02](evidence/i2-linux-q02-001/README.md) on ecfc0e5.
+Each platform passed all five schedules and thirteen subtests. S1–3 confirm Remediation 004,
+S4 covers live and confirmed-death recovery with single settlement, and S5 confirms Remediation 005.
+Gate 5 manifest 87f8b41c892dcfe3a2e9a69da3ca930fb51f3075c5a7e7c9f4c201b6ccb51df0.
+Q01 remains accepted. macOS 001 remains INCONCLUSIVE and 002 remains FAIL.
+Q03 planning only. Q07 remains outstanding. I2 UNACCEPTED · M0 UNQUALIFIED.

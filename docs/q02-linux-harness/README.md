@@ -1,0 +1,25 @@
+# Linux Q02 · Gate 2 harness proposal
+
+**Dormant. Independent static review only.** No authority record, host, evidence identifier or runtime result is supplied. The [approved plan](../q02-linux-review/README.md), [evidence rules](../q02-linux-review/evidence.md), [assignment](../q02-assignment.md) and [case criteria](acceptance.md) apply in full. Historical pre-run language describes the original macOS proposal. macOS 003 is accepted only on macOS. Linux Q02 remains outstanding. I2 UNACCEPTED · M0 UNQUALIFIED.
+
+## Identity and scope
+
+Build input is implementation ecfc0e5004d780156f4c25be1798c59a1641cd08, tree cf0cef6039ac9cb0ff062deecfc6cd9eac29bc13. Administrative HEAD 1d986c5019a88cc60b31a583e6fc3b72ca669e85 has that sole parent. Only HANDOFF and decisions differ among 57 parent pins. Resolve candidate.sha256 against parent blobs. Check source.sha256 at both revisions, inputs.sha256 from the approved plan at administrative HEAD and the local package seal relative to this folder. Preserve original historical manifests, including the original-focused filename mapping. A-01 is a separate working-tree edit. Before any later build require clean tracked status at that administrative HEAD in a dedicated checkout. Do not discard the index correction or other work. New HEAD requires review.
+
+Only cooperating trusted processes on one native x86-64 Linux guest, disposable local ext4, current schema and synthetic data. Use existing Linux OFD calls against ledger byte zero (ownership.go, GETLK 36 and SETLK 37). Require real held/free probes and normal acquisition. No substitute protocol, simulated results, Q03, Q07, workers, providers or power-loss credit.
+
+## Inventory and changes
+
+- overlay.go.txt, source.sha256, candidate.sha256 and acceptance.md are byte copies from macOS r2. cases.json is the approved Linux inventory. The build maps one new virtual zz_q02_linux_test.go. No tracked Go edits. Test bodies and helper deadlines remain unchanged.
+- matrix.json contains the exact build and guest argv, environment and deadlines. Six build commands include metadata inspection. Five guest parents use the original selections, 180 s internal, 195 s outer and 55 s helper limits. No macOS-specific host commands on the guest.
+- checks.py implements L-01 and L-02. The fixed build profile requires a bounded ELF64 little-endian x86-64 ET_EXEC with a file-backed executable entry, no PT_INTERP and no PT_DYNAMIC. Check build settings separately and bind the received bytes. Unsupported or incomplete headers stop. Mount evidence uses the open directory's kernel mount ID and device plus exact mountinfo, including superblock flags. Reject read-only anywhere, noexec on executable scratch only. Require directory search even on data-only mounts. Do not change host settings.
+- runner.py separates parent materialization/build and guest execution. Retains r2 command wait, interruption and group checks. launch.py independently captures outer output and exit. reconcile.py carries forward r2 case, phase and target checks and adds stage and cross-host checks. [Operations](operations.md) specifies the external operator ledger, controls and exact substitutions. Transport and approval remain human-controlled. No automatic remote connection or deletion of guest evidence.
+- [Static report](static.md) and [review instructions](review.md) belong to this freeze. No executable, credentials, lease, host inventory, approval token or build output is included.
+
+## Required results
+
+The 13 subtests must preserve all five schedules. S1 and S2 cover both observer arrangements. S3 crosses release and close with commit and rollback. S4 distinguishes live work from confirmed death, preserves zero prior charges and settles one attempt and seven worker seconds exactly once. S5 covers fresh 0600 creation and both linked fixtures across both APIs. Enforce all positive and negative controls, recorded checkpoints, integrity checks and allowed changes under the original contract.
+
+F-01 preserves unsafe-target attribution, metadata, free probes and legitimate reacquisition. F-02 preserves ordered observer checks and stale normal completion before late settlement. F-03 requires actual group membership and direct waits. H-01 records controlled live versus quiescent phases. H-02 compares full alias, target and ledger triplets. H-03 covers fresh creation only. C-01 records interruptions and secondary errors and stops on surviving groups even after successful bounded cleanup. Signals to historical groups are forbidden.
+
+Stop immediately on the first required FAIL or INCONCLUSIVE, including preflight. No automatic retry. Direct contradictions remain FAIL through later uncertainty. Missing or ambiguous proof, failed controls, cleanup, transfer loss or invalid seals prevent PASS. Preserve the stopped prefix, unrun items and outer logs even if the runner cannot seal. Only bounded cleanup, evidence preservation and owner reporting may follow. A successful mechanical check still requires independent raw review and owner disposition.

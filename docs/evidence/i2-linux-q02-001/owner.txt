@@ -1,0 +1,175 @@
+I accept Antigravity’s Linux Q02 Gate 5 Independent
+Qualification Evidence Review 001 and Codex’s
+assessment and recommendations.
+
+Formally accept:
+
+- Linux Q02 Gate 5 — PASS.
+- Linux Q02 qualification — PASS.
+- Overall Q02 qualification — PASS within the
+  approved macOS and Linux scope.
+
+Implementation candidate:
+ecfc0e5004d780156f4c25be1798c59a1641cd08
+
+Administrative child:
+1d986c5019a88cc60b31a583e6fc3b72ca669e85
+
+Accepted Linux Gate 5 combined manifest SHA-256:
+87f8b41c892dcfe3a2e9a69da3ca930fb51f3075c5a7e7c9f4c201b6ccb51df0
+
+Accepted Linux guest manifest SHA-256:
+d4773a9fbcf6c6b90a35824cccc4cbc6e24e0f9010d6ff117109c8816bef7176
+
+Accept OBS-G5-01 as informational and non-blocking.
+
+Accept Codex’s mount eligibility reporting
+clarification and distinction between independent
+review inspection activity and qualification execution.
+
+Accept the documented platform, race-detector,
+synchronization, exceptional-path and temporary
+executable retention limitations.
+
+Preserve the following historical dispositions:
+
+- Q01 remains ACCEPTED.
+- Q02 macOS 001 remains INCONCLUSIVE.
+- Q02 macOS 002 remains FAIL.
+- Q02 macOS 003 remains ACCEPTED.
+- Q02 Linux 001 is ACCEPTED.
+- Overall Q02 is ACCEPTED within its defined scope.
+
+I authorize Codex to complete overall Q02
+administrative closeout.
+
+PHASE 1 — EVIDENCE AND DOCUMENTATION
+
+1. Verify the approved baseline, historical evidence,
+   preservation pins and all applicable manifests.
+
+2. Preserve all original accepted evidence, frozen
+   harnesses, qualification packages and historical
+   dispositions unchanged.
+
+3. Archive the complete applicable Linux Q02 plan,
+   harness, Gate 3, Gate 4 and Gate 5 evidence in
+   the project evidence history, preserving original
+   manifests and nested identities.
+
+4. Exclude the dedicated build checkout, temporary
+   artifacts and unrelated files from the archive.
+
+5. Record Antigravity’s independent reviews, owner
+   dispositions, reporting clarifications, limitations
+   and verified provenance in separate administrative
+   records.
+
+6. Record overall Q02 acceptance and the formal
+   qualification confirmation of Remediations 004
+   and 005.
+
+7. Incorporate the pending A-01 evidence index
+   correction.
+
+8. Update HANDOFF.md, progress.md,
+   requirement-traceability.md, applicable evidence
+   indexes and other directly affected status
+   documentation.
+
+9. Verify documentation consistency, historical
+   preservation, archive completeness, manifest
+   integrity and exact commit inventory.
+
+10. Commit the accepted evidence, qualification
+    packages and administrative documentation
+    locally, excluding unrelated and pre-existing
+    untracked files.
+
+PHASE 2 — GITHUB DISPOSITION
+
+11. Verify the current acceptance criteria and
+    status of GitHub issues #9, #11, #22 and #23.
+
+12. Update all four issues with the verified
+    cross-platform results, limitations, evidence
+    references and local commit identity.
+
+13. Close #11, #22 and #23 as completed within
+    their defined scope, provided their applicable
+    acceptance criteria are satisfied.
+
+14. Keep #9 open and identify remaining qualification
+    and acceptance gates.
+
+PHASE 3 — RETAINED ARTIFACT CLEANUP
+
+15. Only after successful archival, verification
+    and local commit, perform bounded cleanup of
+    the dedicated Gate 4 build checkout and retained
+    Gate 5 guest qualification directory.
+
+16. Reconfirm the approved guest identity and exact
+    cleanup targets before removal.
+
+17. Verify expected membership and preservation
+    requirements. Stop if unexpected material,
+    identity discrepancies or preservation
+    uncertainty are encountered.
+
+18. Preserve a separate cleanup record and verify
+    removal of the authorized temporary locations.
+
+19. Do not modify or remove any sealed evidence,
+    unrelated files, infrastructure configuration
+    or other guest resources.
+
+PHASE 4 — NEXT ASSIGNMENT
+
+20. Review the governing documentation, dependencies
+    and applicable GitHub issues for Q03.
+
+21. Prepare the proposed Q03 qualification assignment,
+    acceptance criteria, evidence requirements,
+    platform requirements, authorization gates,
+    stop conditions and independent review prompt.
+
+22. Identify any prerequisite decisions or conflicts
+    requiring owner disposition.
+
+23. Return the complete Q02 administrative closeout
+    report, local commit inventory, GitHub dispositions,
+    cleanup evidence, proposed Q03 assignment and
+    independent Antigravity review prompt.
+
+STOP CONDITIONS
+
+Stop on the first failed or inconclusive required
+verification.
+
+Do not retry without my explicit approval.
+
+Preserve available evidence and report the first
+observed discrepancy.
+
+RESTRICTIONS
+
+No Q02 re-execution.
+No Q03 implementation, harness construction or execution.
+No other qualification activity.
+No production changes.
+No dependency installation or downloads.
+No infrastructure changes.
+No guest contact except the explicitly authorized
+bounded cleanup.
+No push or merge.
+No additional issue closures.
+No I2 or M0 acceptance changes.
+
+Return to me before further implementation or
+qualification activity.
+
+Q01 remains ACCEPTED.
+Q02 is ACCEPTED within its approved scope.
+I2 remains UNACCEPTED.
+M0 remains UNQUALIFIED.

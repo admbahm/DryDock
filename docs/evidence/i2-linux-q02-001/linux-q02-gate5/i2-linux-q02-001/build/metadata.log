@@ -1,0 +1,10 @@
+/private/tmp/drydock-q02-build-7a841f2c/storage.test: go1.24.5
+	path	drydock/internal/storage.test
+	mod	drydock	(devel)	
+	build	-buildmode=exe
+	build	-compiler=gc
+	build	-trimpath=true
+	build	CGO_ENABLED=0
+	build	GOARCH=amd64
+	build	GOOS=linux
+	build	GOAMD64=v1

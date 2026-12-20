@@ -1,0 +1,105 @@
+Ran verify Linux harness baseline, manifests, and A-01 diff
+Analyzed README.md:L1-25
+Analyzed review.md:L1-9
+Analyzed acceptance.md:L1-27
+Analyzed operations.md:L1-81
+Analyzed static.md:L1-17
+Analyzed matrix.json:L1-508
+Ran verify byte-identical copies from macOS r2 and Linux plan
+Analyzed checks.py:L1-63
+Analyzed launch.py:L1-49
+Analyzed runner.py:L1-319
+Analyzed reconcile.py:L1-229
+
+### Overall verdict
+**PASS WITH NON-BLOCKING FINDINGS** (read-only static review — ready to advance to a separately authorized **Gate 3** Linux host environment and capability verification only).
+All 15 files under [docs/q02-linux-harness/](file:///Users/adam/dev/cross/DryDock/docs/q02-linux-harness/README.md) and the separate `A-01` index delta in [docs/evidence/README.md](file:///Users/adam/dev/cross/DryDock/docs/evidence/README.md) were audited statically without importing or executing harness code. All 14 frozen manifest entries, all root/parent pin lists, exact behavioral parity with accepted macOS Revision 002, and `A-01`, `L-01`, `L-02`, `F-01`–`F-03`, `H-01`–`H-03`, and `C-01` are verified. Three `MINOR` non-blocking findings (`LH-01`–`LH-03`) are recorded; **none blocks Gate 3**. No Gate 3, Gate 4, or Gate 5 authority is granted by this review.
+
+- **Q01 — ACCEPTED.**
+- **Q02 macOS 003 — ACCEPTED WITHIN MACOS SCOPE.**
+- **Linux Q02 — OUTSTANDING.**
+- **I2 — UNACCEPTED · M0 — UNQUALIFIED.**
+
+---
+
+### 1. Exact verified identities and inventory counts
+Independently verified read-only:
+- **Repository & branch:** `/Users/adam/dev/cross/DryDock`, `feat/i2-persistent-control-plane` (index clean; zero production/test changes; no Linux Q02 evidence directory allocated; all 4 pre-existing untracked Issue #1 files unchanged).
+- **Administrative HEAD:** `1d986c5019a88cc60b31a583e6fc3b72ca669e85`; **Tree:** `bc123b1597b6f91eee1fec3fbb3f0c4979ded1fd`; **Implementation parent:** `ecfc0e5004d780156f4c25be1798c59a1641cd08`.
+- **Approved Linux plan (`docs/q02-linux-review/review.sha256`):** `a6b59db0e78dd53410061194c5a0031c6b1febaa06ddc388ca563819b0980b63` — verified unchanged.
+- **Gate 2 Linux harness ([docs/q02-linux-harness/frozen.sha256](file:///Users/adam/dev/cross/DryDock/docs/q02-linux-harness/frozen.sha256)):** `2aa7912eaf70f04174c5f92f8f0adf83eea85f1475cd0178ab1bc951359cd741` — **14** frozen entries + `frozen.sha256` = **15** files (flat, 0 subdirectories, 0 extras).
+- **Pin lists verified:** `candidate.sha256` (**57 / 57** against parent `ecfc0e50`, with only `docs/HANDOFF.md` and `docs/decisions.md` differing in `1d986c50`); `source.sha256` (**21 / 21** identical at both revisions).
+- **Tracked delta (`A-01`):** Strictly 1 added row in [docs/evidence/README.md](file:///Users/adam/dev/cross/DryDock/docs/evidence/README.md) indexing `i2-macos-q02-003` with disposition, independent review, and external records links.
+- **Static syntax & formatting:** `ast.parse` passed on all 4 Python files (`checks.py`, `launch.py`, `reconcile.py`, `runner.py`); `gofmt -d overlay.go.txt` = `0` diffs.
+
+---
+
+### 2. Five-schedule parity matrix
+Verified byte-for-byte identity of `overlay.go.txt`, `source.sha256`, `candidate.sha256`, and `acceptance.md` against `docs/q02-macos-harness-r2/`, and `cases.json` against `docs/q02-linux-review/cases.json`:
+
+| Schedule | Parent & subtests | Helpers | Snapshots | Equality pairs | Parity with macOS r2 |
+| --- | --- | --- | --- | --- | --- |
+| **S1** | `TestQ02PreopenedObservers` (`same_process`, `separate_process`) | 1 (`early`) | 10 | 2 | **EXACT PARITY** |
+| **S2** | `TestQ02ObserverOpenOverlap` (`same_process`, `separate_process`) | 1 (`overlap`) | 14 | 6 | **EXACT PARITY** |
+| **S3** | `TestQ02Transfer` (`release_commit`, `release_rollback`, `close_commit`, `close_rollback`) | 4 (`contender`) | 16 | 6 | **EXACT PARITY** |
+| **S4** | `TestQ02Recovery` (`live`, `confirmed_death`) | 2 (`competitor`, `death`) | 11 + 1 (`death-ready`) | 7 | **EXACT PARITY** |
+| **S5** | `TestQ02DiagnosticIntegrity` (`normal`, `sentinel`, `ledger`) | 0 | 9 | 6 | **EXACT PARITY** |
+| **Total** | **5 parents · 13 subtests** | **8 helpers (0 credit)** | **61 (all 11 tables)** | **27** | **100% BYTE-IDENTICAL OVERLAY & CASE SPEC** |
+
+---
+
+### 3. Previous finding dispositions
+| ID | Source / implementation in `docs/q02-linux-harness/` | Static disposition |
+| --- | --- | --- |
+| **A-01** | Single added index row in `docs/evidence/README.md` (uncommitted working-tree edit, outside frozen harness). | **RESOLVED** (operational note `LH-01` for Gate 4 checkout) |
+| **L-01** | [checks.py](file:///Users/adam/dev/cross/DryDock/docs/q02-linux-harness/checks.py) `artifact()` (`lines 10–34`): portable pure-Python ELF64 little-endian `ET_EXEC` (`kind=2`), `EM_X86_64` (`arch=62`), `e_ehsize=64`, `e_phentsize=56`, program-header/segment bounds, zero `PT_DYNAMIC` (`2`) / `PT_INTERP` (`3`), and file-backed executable `PT_LOAD` covering `e_entry`. No `readelf`/`file` dependency. | **RESOLVED (static; runtime execution unverified)** |
+| **L-02** | [checks.py](file:///Users/adam/dev/cross/DryDock/docs/q02-linux-harness/checks.py) `mount()` (`lines 37–63`): opens canonical directory with `O_DIRECTORY|O_RDONLY|O_NOFOLLOW`, reads `/proc/self/fdinfo/<fd>` `mnt_id` and exact `/proc/self/mountinfo` row, matches `major:minor`, enforces `ext4`, checks both per-mount and superblock options (rejects `ro` everywhere, rejects `noexec` when `executable=True`, allows `noexec` on data-only `fixtures`/`out`), verifies `W_OK|X_OK`, and enforces `>= 512 MiB` free and `>= 1024` free inodes. | **RESOLVED (static; runtime guest mount unverified)** |
+| **F-01–F-03** | Preserved verbatim in byte-identical `overlay.go.txt`, `runner.py` (`Setsid`/`Setpgid` scan + `capability()` + `os.killpg` `ESRCH`), and `reconcile.py`. | **PRESERVED** |
+| **H-01–H-03** | Preserved verbatim (`overlay.go.txt` `live`/`quiescent`, `reconcile.py` `verify_files`/`verify_targets`, fresh `0600` S5 scope). | **PRESERVED** |
+| **C-01** | Preserved verbatim in `runner.py` `execute()` (`lines 58–127`) and `reconcile.py` (`lines 158–162`). | **PRESERVED (exceptional paths unexercised)** |
+
+---
+
+### 4. Linux adaptation, build provenance, transport, and cleanup assessment
+- **Build & candidate extraction (`runner.py:137-164, 216-267`):** Extracts exact parent `ecfc0e50` blobs via `git show` into a private scratch dir inside `work`, verifies `source.sha256` (21 entries) and `candidate.sha256` (57 parent blobs), scans all 19 Go sources + `overlay.go.txt` for `Setsid`/`Setpgid`, maps single virtual `internal/storage/zz_q02_linux_test.go`, enforces `go1.24.5 darwin/arm64`, offline `tool_values` (`linux`, `amd64`, `0`, `go1.24.5`, `off`, `local`, `v1`, `off`, `off`), `go mod verify`, `modernc.org/sqlite v1.38.2`, ELF64 `artifact()`, and `go version -m` build metadata (`GOOS=linux`, `GOARCH=amd64`, `GOAMD64=v1`, `CGO_ENABLED=0`). Removes `scratch` on exit while leaving `work/storage.test` for operator-verified dispatch.
+- **Transport & guest boundary (`operations.md`, `launch.py`, `runner.py:197-214`, `reconcile.py:201-223`):** Cleanly separates macOS `build` stage, operator-controlled `sftp` batch transport (`BatchMode=yes`, `StrictHostKeyChecking=yes`), and Linux `guest` stage (`Linux x86_64`, Python `>= 3.11`, non-root `uid`, exact `node`/`kernel`/`mounts`, isolated `0700` `work` containing only `storage.test` with `st_nlink == 1`, `X_OK`, and matching `received.json` SHA-256). Guest tests inherit zero build-host environment (`TZ=UTC`, `PATH=/usr/bin:/bin`, `TMPDIR`/`DD_Q02_ROOT`=`fixtures`, `DD_Q02_TRACE`=`out`). `reconcile.py` `joined()` reconciles both stage seals, outer `launch.py` exits/stdouts, shared `attempt`, `transport.json` (`dispatch == receipt == guest binary == local_before_removal`), `guest_seal`, and `local_removed == True`.
+- **Cleanup & first-stop discipline (`runner.py:271-315`):** Fails closed on first error, writes `STOP.json` + `status.json` + `manifest.sha256`, re-checks all process groups (`gone(g)` -> `ESRCH`), preserves unverified `binary` on preflight failure, and removes `storage.test`/`work`/`fixtures` on verified guest teardown only after recording `before-removal.json == received.json`.
+
+---
+
+### 5. Findings
+
+#### LH-01 — MINOR (Does NOT block Gate 3; address operationally before Gate 4 build): `A-01` uncommitted edit vs. `runner.py:143-144` branch + clean-tree requirement
+- **Reference:** [runner.py](file:///Users/adam/dev/cross/DryDock/docs/q02-linux-harness/runner.py) lines 139–144 vs. [README.md](file:///Users/adam/dev/cross/DryDock/docs/q02-linux-harness/README.md) line 7.
+- **Observed discrepancy:** `runner.py:139-144` requires simultaneously `HEAD == 1d986c50`, `branch --show-current == feat/i2-persistent-control-plane`, and clean tracked status (`git status --porcelain -uno` empty). Currently `docs/evidence/README.md` has the uncommitted `A-01` edit, and a `git worktree add` at `1d986c50` would be detached HEAD (`branch --show-current == ""`), failing line 143.
+- **Consequence:** Launching Gate 4 `build` from the current checkout (with `A-01` dirty) or a detached worktree will stop immediately at `source()` (`baseline` / `tracked changes`).
+- **Recommended bounded correction:** For Gate 4, run `build` from a clean dedicated local clone checked out on `feat/i2-persistent-control-plane` at `1d986c50` (preserving `A-01` in the working repo until closeout), or explicitly disposition `A-01` before Gate 4.
+- **Blocks Gate 3?** No. **Blocks Gate 4?** Operational prerequisite only (no harness code edit required if using a clean local clone).
+
+#### LH-02 — MINOR (Non-blocking documentation mismatch): `acceptance.md` references `expected.json` instead of `cases.json`
+- **Reference:** [docs/q02-linux-harness/acceptance.md](file:///Users/adam/dev/cross/DryDock/docs/q02-linux-harness/acceptance.md) line 3.
+- **Observed discrepancy:** Because `acceptance.md` is a byte copy from macOS r2, line 3 refers to `expected.json` whereas the Linux harness file is `cases.json`.
+- **Consequence:** Purely documentary (`README.md` lines 3 & 13 already note the byte copy; `runner.py` and `reconcile.py` load `cases.json`).
+- **Recommended bounded correction:** No re-freeze needed; keep noted in review record.
+- **Blocks Gate 3 or Gate 4?** No.
+
+#### LH-03 — MINOR (Non-blocking operational control): 28-list historical manifest check is operator-driven rather than executed inside `runner.py`
+- **Reference:** [runner.py](file:///Users/adam/dev/cross/DryDock/docs/q02-linux-harness/runner.py) lines 137–164 vs. [operations.md](file:///Users/adam/dev/cross/DryDock/docs/q02-linux-harness/operations.md) line 35.
+- **Observed discrepancy:** Unlike macOS `runner.py`, Linux `runner.py` verifies `source.sha256` and `candidate.sha256` at parent `ecfc0e50` but does not run the 28-manifest historical preservation loop internally, delegating it to the operator's pre/post checks (`operations.md:35`).
+- **Consequence:** Low — `operations.md:35` explicitly mandates operator pre/post verification of historical and candidate pins; noting it ensures it is captured in the external operator log at Gate 4/5.
+- **Recommended bounded correction:** Retain explicit pre/post 28-manifest verification in the external operator record during Gate 4/5.
+- **Blocks Gate 3 or Gate 4?** No.
+
+---
+
+### 6. Remaining owner decisions & runtime uncertainties
+- **Runtime facts legitimately deferred to Gate 3:** Actual Linux guest identity (`uname -smrn`, `id -u`, `/etc/os-release`), Python `>= 3.11` interpreter path, `/proc/self/mountinfo` ext4 + `rw`/non-`noexec` mount lines, real hard-link support on fixture parent, resource floors (CPUs, memory, disk, inodes, limits), and process-group `os.killpg` / `ESRCH` capability under guest permissions.
+- **Owner decisions required:**
+  1. Accept Linux Q02 Independent Harness Review 001 (`PASS WITH NON-BLOCKING FINDINGS` `LH-01`–`LH-03`).
+  2. Explicitly authorize **Gate 3 only** (bounded console environment and capability observation on the owner-selected Linux guest, with no binary build, no transfer, no Linux evidence identifier allocation, and no schedule execution).
+  3. Reserve Gates 4 and 5 for separate owner authorizations after Gate 3 review.
+
+---
+
+### 7. Explicit recommendation
+**YES — [docs/q02-linux-harness/](file:///Users/adam/dev/cross/DryDock/docs/q02-linux-harness/README.md) (frozen manifest SHA-256 `2aa7912eaf70f04174c5f92f8f0adf83eea85f1475cd0178ab1bc951359cd741`) is ready to advance to a separately authorized Gate 3 Linux host environment and capability verification only.** Stopping at the independent review gate.

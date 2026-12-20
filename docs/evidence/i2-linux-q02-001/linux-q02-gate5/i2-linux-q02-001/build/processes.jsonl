@@ -1,0 +1,6 @@
+{"action": null, "cleanup_errors": [], "exit": 0, "first": null, "gone": true, "id": "version", "interrupted": false, "pgid": 75013, "pid": 75013}
+{"action": null, "cleanup_errors": [], "exit": 0, "first": null, "gone": true, "id": "toolchain", "interrupted": false, "pgid": 75014, "pid": 75014}
+{"action": null, "cleanup_errors": [], "exit": 0, "first": null, "gone": true, "id": "modules", "interrupted": false, "pgid": 75015, "pid": 75015}
+{"action": null, "cleanup_errors": [], "exit": 0, "first": null, "gone": true, "id": "dependencies", "interrupted": false, "pgid": 75016, "pid": 75016}
+{"action": null, "cleanup_errors": [], "exit": 0, "first": null, "gone": true, "id": "build", "interrupted": false, "pgid": 75017, "pid": 75017}
+{"action": null, "cleanup_errors": [], "exit": 0, "first": null, "gone": true, "id": "metadata", "interrupted": false, "pgid": 75399, "pid": 75399}

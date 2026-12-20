@@ -1,0 +1,6 @@
+{"data":["early",140423,140423,"/tmp/drydock-i2-linux-q02-001-79d310fe/fixtures/TestQ02PreopenedObserversseparate_process810776135/001/ledger.db"],"elapsed_ns":157608,"kind":"helper","pid":140430,"utc":"2026-12-20T00:13:07.441114896Z"}
+{"data":[true,true,"store:fa7329df65eee43cefe336e2a9ee3e3e","64512:2228278"],"elapsed_ns":5776065,"kind":"observer","pid":140430,"utc":"2026-12-20T00:13:07.446733131Z"}
+{"data":[true,true,"store:fa7329df65eee43cefe336e2a9ee3e3e","64512:2228278"],"elapsed_ns":28285200,"kind":"observer","pid":140430,"utc":"2026-12-20T00:13:07.469242303Z"}
+{"data":["/tmp/drydock-i2-linux-q02-001-79d310fe/fixtures/TestQ02PreopenedObserversseparate_process810776135/001/ledger.db",true],"elapsed_ns":28345503,"kind":"held","pid":140430,"utc":"2026-12-20T00:13:07.46930293Z"}
+{"data":["exclusive controller ownership lease is required","exclusive controller ownership lease is required"],"elapsed_ns":28382025,"kind":"denial","pid":140430,"utc":"2026-12-20T00:13:07.469339509Z"}
+{"data":["*errors.errorString","exclusive controller ownership lease is required"],"elapsed_ns":28409045,"kind":"error-chain","pid":140430,"utc":"2026-12-20T00:13:07.469366535Z"}

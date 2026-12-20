@@ -1,0 +1,97 @@
+Ran verify workspace baseline and 28 historical manifests
+Ran verify Gate 3 administrative manifest and procedure.sha256
+Ran read Gate 3 docs, launcher records, and compare baseline/after logs
+Ran read Gate 3 observe.py and guest.jsonl raw observations · Exited with code 1
+Ran read Gate 3 observe.py and observations.txt as text
+Ran independently reconcile all 38 guest.jsonl records
+Ran inspect guest.jsonl records 8 through 13 · Exited with code 1
+Ran inspect guest.jsonl records 8 through 13
+
+### Overall verdict
+**PASS WITH NON-BLOCKING FINDINGS** (independent read-only review of Gate 3 environment and capability verification).
+Every manifest, procedure seal, raw SSH launcher record, all 38 `guest.jsonl` records, mount/device identities, hard-link probe, inert process-group capability probe, and pre/post preservation logs were independently verified without executing any retained scripts or contacting infrastructure. Two `MINOR` non-blocking reporting/labeling observations (`G3-01`, `G3-02`) are recorded; zero technical or procedural blockers were found. Stopping at the owner decision gate.
+
+- **Q01 — ACCEPTED · Q02 macOS 003 — ACCEPTED WITHIN MACOS SCOPE.**
+- **Linux Q02 — OUTSTANDING (Gate 3 awaits owner disposition; Gates 4 and 5 remain unauthorized).**
+- **I2 — UNACCEPTED · M0 — UNQUALIFIED.**
+
+---
+
+### 1. Verified evidence identities and inventory counts
+- **Repository & branch:** `/Users/adam/dev/cross/DryDock`, `feat/i2-persistent-control-plane` (index clean; tracked change strictly the 1-row `A-01` index edit in `docs/evidence/README.md`; no Linux Q02 evidence directory allocated).
+- **Candidate & administrative child:** Implementation `ecfc0e5004d780156f4c25be1798c59a1641cd08`; Administrative `HEAD` `1d986c5019a88cc60b31a583e6fc3b72ca669e85`; Tree `bc123b1597b6f91eee1fec3fbb3f0c4979ded1fd`.
+- **Approved plan & harness:** `docs/q02-linux-review/review.sha256` = `a6b59db0e78dd53410061194c5a0031c6b1febaa06ddc388ca563819b0980b63`; `docs/q02-linux-harness/frozen.sha256` = `2aa7912eaf70f04174c5f92f8f0adf83eea85f1475cd0178ab1bc951359cd741` — both verified unchanged.
+- **Gate 3 administrative directory (`/Users/adam/Documents/ChatGPT/DryDockUpdate/linux-q02-gate3-admin/`):**
+  - `manifest.sha256` = `4a764c1c6ef55e98ca8bff0f99046af2c5cdef13725e371def7eb51fde4b1dad` (**14** entries + `manifest.sha256` = **15** files; 0 subdirs, 0 extras, 0 symlinks).
+  - `procedure.sha256`: **4 / 4** entries verified.
+- **Execution discipline:** Single SSH invocation (`BatchMode=yes`, `StrictHostKeyChecking=yes`, `UpdateHostKeys=no`, `ConnectTimeout=8`, `ConnectionAttempts=1`, `ForwardAgent=no`, `ClearAllForwardings=yes`, `ControlMaster=no`, `ControlPath=none`) running `/usr/bin/python3 -I -B -c <observations.txt>` inline (zero scripts, harness files, or binaries uploaded to guest). Outer window `2026-12-19T23:21:47.580818+00:00` to `23:21:48.189599+00:00` (`0.609 s`), `exit: 0`, empty `stderr.log`; all `38 / 38` guest timestamps fall within the outer window (properly noted as not proving clock synchronization).
+
+---
+
+### 2. Guest identity assessment
+Observed inline on `adam@192.168.50.99` under existing strict SSH host trust:
+- **OS / Kernel / Arch:** `Ubuntu 24.04.5 LTS`, `Linux drydock-exec 6.8.0-149-generic x86_64`.
+- **Account:** Ordinary unprivileged user `adam` (`uid=1000`, `id -u > 0`).
+- **Consistency:** Matches historical Q01 guest observations (`docs/HANDOFF.md`, `i2-linux-q01-001`). Properly qualified as resting on the Q01 SSH trust boundary and guest observations (no hypervisor or VM-ID attestation).
+
+---
+
+### 3. Resource eligibility matrix
+Independently reconciled from raw `guest.jsonl` and `local.json` against `docs/q02-linux-harness/operations.md`:
+
+| Resource | Observed (raw evidence) | Basis | Required floor | Verdict |
+| --- | --- | --- | --- | --- |
+| Guest CPUs | `4` online, `4` affinity, cgroup `cpu.max = max 100000` | Measured | `2` | **PASS** |
+| Guest available memory | `3,187,968 kB` (`3,264,479,232` bytes ≈ `3.04 GiB`), cgroup `memory.max = max` | Measured | `1 GiB` | **PASS** |
+| Guest disk space (`/tmp` on `/`) | `39,509,468 KiB` (`40,457,695,232` bytes ≈ `37.68 GiB`) shared | Measured (point-in-time) | `512 MiB` | **PASS** |
+| Guest free inodes (`/tmp` on `/`) | `3,073,033` shared | Measured (point-in-time) | `1,024` | **PASS** |
+| Guest open files (`RLIMIT_NOFILE`) | soft `1024` / hard `1,048,576` | Measured | `256` | **PASS** |
+| Guest process headroom | `min(20698 cgroup pids.max 20748-50, 31388 RLIMIT_NPROC 31437-49, 62646 threads-max) = 20,698` | Derived estimate | `64` | **PASS** |
+| Guest Python & tools | `/usr/bin/python3` `3.12.3`, `/bin/cat` `X_OK`, `mkdir/touch/ln/stat/unlink/rmdir/sha256sum` under `/usr/bin/`, `hashlib.sha256` verified | Measured | Python `3.11+` + tools | **PASS** |
+| Local build scratch (`/private/tmp`) | `356,352,000,000` bytes (≈ `331.88 GiB`), Python `3.14.6` | Measured | `4 GiB` | **PASS** |
+
+---
+
+### 4. Filesystem eligibility assessment
+- **Mount identity (`guest.jsonl` `[6]`, `[13]`, `[14]`):** Opening `/tmp` (`O_DIRECTORY|O_RDONLY|O_NOFOLLOW`) yielded `mnt_id = 30`, matching exact `/proc/self/mountinfo` row `30 1 252:0 / / rw,relatime shared:1 - ext4 /dev/mapper/ubuntu--vg-ubuntu--lv rw` and `findmnt` output (`/ /dev/mapper/ubuntu--vg-ubuntu--lv ext4 rw,relatime`).
+- **Options & device (`L-02`):** Local block device (`/dev/mapper/ubuntu--vg-ubuntu--lv`, `st_rdev == 252:0`), `ext4`, `rw,relatime`, neither `ro` nor `noexec`, `W_OK|X_OK` confirmed. Correctly notes that the three future private subdirectories (`work`, `fixtures`, `out`) will share `/tmp`'s capacity (not additive) and that exact mountinfo lines must be re-verified on the actual directories at Gate 5 launch.
+
+---
+
+### 5. Capability and cleanup assessment
+- **Hard-link probe (`guest.jsonl` `[27]`–`[34]`):** Exclusive `mkdir -m 700 /tmp/drydock-g3-cap-8e72b1dc`, `touch .../one`, `ln .../one .../two`, `stat -c %d:%i:%h` returned identical `64512:2228228:2` (`64512 = 252*256+0`, `nlink=2`) for both names; `unlink` of `two` and `one` + `rmdir` exited `0`; `link-cleanup` confirmed `absent: true`.
+- **Inert process-group capability (`guest.jsonl` `[35]`–`[37]`):** `/bin/cat` launched with `start_new_session=True` (`pid=139955`, `pgid=139955`); `group-present` confirmed via `os.killpg(139955, 0)`; `direct-wait` returned `exit: 0` after stdin EOF; post-wait `os.killpg(139955, 0)` returned `errno: 3` (`ESRCH`). Zero leftover files or processes.
+
+---
+
+### 6. Historical preservation and prior-finding status
+- **Preservation:** `baseline.log` and `after.log` are byte-identical (`49` lines each). Independently re-verified all **28** historical manifests (**614** entries, including `original-focused` `.txt` mapping), `i2-macos-q02-003` (`116511f0...`), approved plan/harness freezes, and `A-01` (`docs/evidence/README.md` only).
+- **Prior findings:** `LH-01` (dedicated clean named-branch local clone at `1d986c50`) remains a Gate 4 prerequisite; `LH-02` (`cases.json` governs) acknowledged; `LH-03` (operator pre/post 28-manifest checks) demonstrated in `baseline.log`/`after.log` and remains required at Gate 4/5; `L-01` (ELF artifact check) and `C-01` (full command/cleanup accounting) remain Gate 4/5 runtime observations; `L-02` (ext4/mount options) demonstrated on `/tmp` at Gate 3 and re-checked on actual directories at Gate 5.
+
+---
+
+### 7. Findings
+
+#### G3-01 — MINOR (Non-blocking wording precision): `report.md` says "Python SHA-256 ... observed"
+- **Reference:** `linux-q02-gate3-admin/report.md` line 23 vs. `guest.jsonl` record `[15]` (`tools`).
+- **Observed discrepancy:** `guest.jsonl` record `[15]` verified Python's `hashlib.sha256(b"")` capability (`sha256_empty = e3b0c442...`) and `/usr/bin/` tool paths, not the SHA-256 digest of the `/usr/bin/python3` executable itself.
+- **Consequence:** None for Gate 3 (`operations.md:31` requires SHA-256 capability; `operations.md:35` asks for tool SHA-256 at Gate 4).
+- **Recommended bounded correction:** Record `/usr/bin/python3` and tool binary SHA-256s in the Gate 4 operator record as specified in `operations.md:35`.
+
+#### G3-02 — MINOR (Non-blocking labeling note): `launch.json` vs. `exit.json` PID fields
+- **Reference:** `linux-q02-gate3-admin/launch.json` (`"pid": 73406`, `observe.py` wrapper) vs. `exit.json` (`"pid": 73407`, `ssh` child).
+- **Observed discrepancy:** Both JSON files use the key `"pid"` for two different processes (wrapper vs. spawned `ssh` child).
+- **Consequence:** None (`observe.py` source makes the distinction unambiguous; `exit: 0`, empty `stderr.log`).
+- **Recommended bounded correction:** In future Gate 4/5 operator logs, label wrapper and child PIDs distinctly (as `launch.py` already does with `parent` vs. `pid`).
+
+---
+
+### 8. Remaining owner decisions
+1. Accept Gate 3 environment and capability verification (`PASS WITH NON-BLOCKING FINDINGS` `G3-01`, `G3-02`) for `adam@192.168.50.99` (`drydock-exec`, `Ubuntu 24.04.5 LTS`, `Linux 6.8.0-149-generic x86_64`, `ext4` mount ID `30`, `/tmp` shared parent).
+2. Decide whether to authorize **Gate 4 only** (clean named-branch local clone at `1d986c50` per `LH-01`, offline macOS-to-`linux/amd64` Go 1.24.5 cross-build, ELF/metadata checks, operator pre/post 28-manifest checks per `LH-03`, and separately authorized `sftp` outbound transfer + guest receipt verification), reserving **Gate 5** execution for separate owner release after Gate 4 receipt verification.
+
+---
+
+### 9. Explicit recommendations
+- **Gate 3 acceptance:** **YES — recommend the owner accept Gate 3 as PASS within its defined environment and capability observation scope** (manifest `4a764c1c6ef55e98ca8bff0f99046af2c5cdef13725e371def7eb51fde4b1dad`).
+- **Proceeding to Gate 4:** **YES — no finding blocks separately authorized Gate 4 local build preparation and subsequent transfer authorization** (observing `LH-01` clean named-branch clone, `LH-03` external integrity checks, and `G3-01` tool digests). **Gate 5 execution remains reserved** until Gate 4 build and guest receipt verification complete. Stopping at the owner decision gate.

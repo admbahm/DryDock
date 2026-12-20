@@ -1,0 +1,3 @@
+{"node": "drydock-exec", "user": "adam", "uid": 1000, "kernel": "6.8.0-149-generic", "arch": "x86_64", "python": "3.12.3 (main, Dec 15 2026, 18:28:39) [GCC 13.3.0]", "pid": 140419, "parent_pid": 140418, "utc": 1797725587.1547318}
+{"argv": ["/usr/bin/python3", "-E", "-s", "-B", "/tmp/drydock-i2-linux-q02-001-79d310fe/package/launch.py", "guest", "/tmp/drydock-i2-linux-q02-001-79d310fe/guest-approval.json"], "cwd": "/tmp/drydock-i2-linux-q02-001-79d310fe", "env": {"PATH": "/usr/bin:/bin", "TZ": "UTC", "LC_ALL": "C"}, "wrapper_pid": 140419, "utc": 1797725587.1834123}
+{"launcher_pid": 140420, "actual_exit": 0, "elapsed": 1.5172211760655046, "utc": 1797725588.7006297}

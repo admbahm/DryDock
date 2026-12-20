@@ -1,0 +1,33 @@
+{
+  "utc": "2026-12-20T00:01:07.707629+00:00",
+  "verdict": "PASS",
+  "attempt": "i2-linux-q02-001",
+  "manifest": "3480819c5db9f5c8e76cab3b620db88ffd88686a66a400264ddb6cf5096bb94a",
+  "sha256": "f519ddc3625df4061373b6a767ac39328060ec7c43d38ab4acd5da0b0774c355",
+  "mode": "0700",
+  "size": 12061247,
+  "segments": [
+    6,
+    4,
+    1,
+    1,
+    1,
+    1685382481
+  ],
+  "dependencies": [
+    "github.com/dustin/go-humanize v1.0.1 h1:GzkhY7T5VNhEkwH0PVJgjz+fX1rhBrR7pRT3mDkpeCY=",
+    "github.com/google/uuid v1.6.0 h1:NIvaJDMOsjHA8n1jAhLSgzrAzy1Hgr+hNrb57e+94F0=",
+    "github.com/remyoudompheng/bigfft v0.0.0-20230129092748-24d4a6f8daec h1:W09IVJc94icq4NjY3clb7Lk8O1qJ8BdBEF8z0ibU0rE=",
+    "golang.org/x/exp v0.0.0-20250620022241-b7579e27df2b h1:M2rDM6z3Fhozi9O7NWsxAkg/yqS/lQJ6PmkyIV3YP+o=",
+    "golang.org/x/sys v0.34.0 h1:H5Y5sJ2L2JRdyv7ROF1he/lPdvFsd0mJHFw2ThKHxLA=",
+    "modernc.org/libc v1.66.3 h1:cfCbjTUcdsKyyZZfEUKfoHcP3S0Wkvz3jgSzByEWVCQ=",
+    "modernc.org/mathutil v1.7.1 h1:GCZVGXdaN8gTqB1Mf/usp1Y/hSqgI2vAGGP4jZMCxOU=",
+    "modernc.org/memory v1.11.0 h1:o4QC8aMQzmcwCK3t3Ux/ZHmwFPzE6hf2Y5LbkRs+hbI=",
+    "modernc.org/sqlite v1.38.2 h1:Aclu7+tgjgcQVShZqim41Bbw9Cho0y/7WzYptXqkEek="
+  ],
+  "commands": 6,
+  "operator_pid": 74940,
+  "launch_pid": 74946,
+  "runner_pid": 74947,
+  "clone_warning": "Git confstr Darwin user temporary directory unavailable, used /tmp. Clone exit 0 and verified clean exact tree."
+}

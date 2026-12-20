@@ -1,0 +1,27 @@
+{
+  "wrapper_pid": 76428,
+  "argv": [
+    "/usr/bin/ssh",
+    "-T",
+    "-oBatchMode=yes",
+    "-oStrictHostKeyChecking=yes",
+    "-oUpdateHostKeys=no",
+    "-oConnectTimeout=15",
+    "-oConnectionAttempts=1",
+    "-oForwardAgent=no",
+    "-oClearAllForwardings=yes",
+    "-oControlMaster=no",
+    "-oControlPath=none",
+    "adam@192.168.50.99",
+    "/usr/bin/python3 -I -B -c 'directory='\"'\"'/tmp/drydock-i2-linux-q02-001-79d310fe'\"'\"'\nimport os,sys,json,subprocess as sp,hashlib,platform,pwd,stat,time\nfrom pathlib import Path\ndef need(v,label):\n if not v:raise ValueError(label)\ndef record(**kw):print(json.dumps(kw),flush=True)\nrecord(node=platform.node(),user=pwd.getpwuid(os.getuid()).pw_name,uid=os.getuid(),kernel=platform.release(),arch=platform.machine(),python=sys.version,pid=os.getpid(),parent_pid=os.getppid(),utc=time.time())\nneed(platform.node()=='\"'\"'drydock-exec'\"'\"' and platform.release()=='\"'\"'6.8.0-149-generic'\"'\"' and platform.machine()=='\"'\"'x86_64'\"'\"' and os.getuid()==1000 and pwd.getpwuid(os.getuid()).pw_name=='\"'\"'adam'\"'\"' and sys.version_info[:3]==(3,12,3),'\"'\"'identity'\"'\"')\nimport re\nbase=Path(directory)\nos.chdir(base)\nouter=['\"'\"'guest-'\"'\"'+n for n in ['\"'\"'launch.json'\"'\"','\"'\"'exit.json'\"'\"','\"'\"'stdout.log'\"'\"','\"'\"'stderr.log'\"'\"']]\nrecord(root_members=sorted(os.listdir(base)))\nneed(set(os.listdir(base))==set(outer+['\"'\"'guest'\"'\"','\"'\"'guest-approval.json'\"'\"','\"'\"'package'\"'\"']),'\"'\"'residual or missing root files'\"'\"')\nguest=base/'\"'\"'guest'\"'\"'\nneed(guest.is_dir() and not guest.is_symlink(),'\"'\"'guest directory'\"'\"')\ndef sha(p):\n need(p.is_file() and not p.is_symlink() and p.stat().st_nlink==1,p)\n return hashlib.sha256(p.read_bytes()).hexdigest()\nidx=guest/'\"'\"'manifest.sha256'\"'\"'\nh=sha(idx)\nnames={}\nfor row in idx.read_text().splitlines():\n v,n=row.split('\"'\"'  '\"'\"',1)\n need(n not in names and re.fullmatch('\"'\"'[a-zA-Z0-9_.-]+'\"'\"',n) and n not in ('\"'\"'.'\"'\"','\"'\"'..'\"'\"','\"'\"'manifest.sha256'\"'\"'),n)\n names[n]=v\nneed(set(names)|{idx.name}==set(os.listdir(guest)),'\"'\"'membership'\"'\"')\nfor n,v in names.items():need(sha(guest/n)==v,n)\nneed(Path('\"'\"'guest-stdout.log'\"'\"').read_text().strip()=='\"'\"'guest '\"'\"'+h and json.loads(Path('\"'\"'guest-exit.json'\"'\"').read_text())['\"'\"'exit'\"'\"']==0,'\"'\"'seal or status'\"'\"')\nrecord(seal=h,entries=len(names),files={str(p.relative_to(base)):sha(p) for p in sorted(guest.iterdir())+[base/n for n in outer]},approval_hash=sha(base/'\"'\"'guest-approval.json'\"'\"'))\n'"
+  ],
+  "cwd": "/Users/adam/Documents/ChatGPT/DryDockUpdate/linux-q02-gate5",
+  "env": {
+    "HOME": "/Users/adam",
+    "PATH": "/opt/homebrew/bin:/usr/bin:/bin",
+    "TZ": "UTC",
+    "LC_ALL": "C"
+  },
+  "start": "2026-12-20T00:13:26.698243+00:00",
+  "limit": 30
+}

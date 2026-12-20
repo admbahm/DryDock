@@ -1,0 +1,8 @@
+=== RUN   TestQ02ObserverOpenOverlap
+=== RUN   TestQ02ObserverOpenOverlap/same_process
+=== RUN   TestQ02ObserverOpenOverlap/separate_process
+PASS
+--- PASS: TestQ02ObserverOpenOverlap (0.19s)
+    --- PASS: TestQ02ObserverOpenOverlap/same_process (0.09s)
+    --- PASS: TestQ02ObserverOpenOverlap/separate_process (0.10s)
+PASS

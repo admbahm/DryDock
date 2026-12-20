@@ -1,0 +1,9 @@
+=== RUN   TestQ02DiagnosticIntegrity
+=== RUN   TestQ02DiagnosticIntegrity/normal
+=== RUN   TestQ02DiagnosticIntegrity/sentinel
+=== RUN   TestQ02DiagnosticIntegrity/ledger
+--- PASS: TestQ02DiagnosticIntegrity (0.13s)
+    --- PASS: TestQ02DiagnosticIntegrity/normal (0.04s)
+    --- PASS: TestQ02DiagnosticIntegrity/sentinel (0.04s)
+    --- PASS: TestQ02DiagnosticIntegrity/ledger (0.05s)
+PASS

@@ -1,0 +1,10 @@
+# Antigravity · Linux Q02 Independent Plan Review 001
+
+Perform a read-only independent review in admbahm/DryDock on feat/i2-persistent-control-plane. Review docs/q02-linux-review at the owner-supplied review.sha256 digest. Use AGENTS.md and truthful engineering. End at the owner decision on local harness preparation only.
+
+1. Verify review.sha256 from this directory and inputs.sha256 from the repository root. Establish candidate ecfc0e5004d780156f4c25be1798c59a1641cd08 and administrative child 1d986c5019a88cc60b31a583e6fc3b72ca669e85, corresponding trees, exact 118-path delta and source equality. Validate candidate pins against the parent and separately account for updated status documents. Verify historical seals and external archive. Never repair historical files.
+2. Read HANDOFF, assignment, decisions, traceability, Q01 limitations, macOS dispositions, both freezes and the independent evidence review. Compare cases.json and evidence.md against the approved behavioral requirements for all 13 cases. Identify lost assertions, missing controls or weaker observations. Assess the 11-table snapshots, DD-E09/DD-E10, causal order, process and cleanup evidence.
+3. Assess the proposed offline build route, Linux OFD semantics, guest assumptions, mount and identity evidence, transport, failure handling, retention, independent reconciliation and owner gates. Separate design blockers from facts requiring later authorized host observations. Keep Q07 and I1/M0 separate.
+4. Return verified identities, five-schedule parity matrix, findings with severity, file/line references, consequences and bounded corrections, unresolved owner choices and explicit recommendation on local harness preparation. Use PASS, PASS WITH NON-BLOCKING FINDINGS, FAIL or INCONCLUSIVE. Stop at the first failed or inconclusive required verification and report unreviewed items. Do not retry.
+
+No changes, harness implementation or imports, builds, tests, host contact, infrastructure queries, transfers, identifier allocation, tracker operations, commits or execution. No acceptance authority.

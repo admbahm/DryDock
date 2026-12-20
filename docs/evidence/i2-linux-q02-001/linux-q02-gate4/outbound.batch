@@ -1,0 +1,23 @@
+mkdir /tmp/drydock-i2-linux-q02-001-79d310fe
+chmod 700 /tmp/drydock-i2-linux-q02-001-79d310fe
+mkdir /tmp/drydock-i2-linux-q02-001-79d310fe/package
+chmod 700 /tmp/drydock-i2-linux-q02-001-79d310fe/package
+mkdir /tmp/drydock-i2-linux-q02-001-79d310fe/work
+chmod 700 /tmp/drydock-i2-linux-q02-001-79d310fe/work
+put /Users/adam/dev/cross/DryDock/docs/q02-linux-harness/README.md /tmp/drydock-i2-linux-q02-001-79d310fe/package/README.md
+put /Users/adam/dev/cross/DryDock/docs/q02-linux-harness/acceptance.md /tmp/drydock-i2-linux-q02-001-79d310fe/package/acceptance.md
+put /Users/adam/dev/cross/DryDock/docs/q02-linux-harness/candidate.sha256 /tmp/drydock-i2-linux-q02-001-79d310fe/package/candidate.sha256
+put /Users/adam/dev/cross/DryDock/docs/q02-linux-harness/cases.json /tmp/drydock-i2-linux-q02-001-79d310fe/package/cases.json
+put /Users/adam/dev/cross/DryDock/docs/q02-linux-harness/checks.py /tmp/drydock-i2-linux-q02-001-79d310fe/package/checks.py
+put /Users/adam/dev/cross/DryDock/docs/q02-linux-harness/frozen.sha256 /tmp/drydock-i2-linux-q02-001-79d310fe/package/frozen.sha256
+put /Users/adam/dev/cross/DryDock/docs/q02-linux-harness/launch.py /tmp/drydock-i2-linux-q02-001-79d310fe/package/launch.py
+put /Users/adam/dev/cross/DryDock/docs/q02-linux-harness/matrix.json /tmp/drydock-i2-linux-q02-001-79d310fe/package/matrix.json
+put /Users/adam/dev/cross/DryDock/docs/q02-linux-harness/operations.md /tmp/drydock-i2-linux-q02-001-79d310fe/package/operations.md
+put /Users/adam/dev/cross/DryDock/docs/q02-linux-harness/overlay.go.txt /tmp/drydock-i2-linux-q02-001-79d310fe/package/overlay.go.txt
+put /Users/adam/dev/cross/DryDock/docs/q02-linux-harness/reconcile.py /tmp/drydock-i2-linux-q02-001-79d310fe/package/reconcile.py
+put /Users/adam/dev/cross/DryDock/docs/q02-linux-harness/review.md /tmp/drydock-i2-linux-q02-001-79d310fe/package/review.md
+put /Users/adam/dev/cross/DryDock/docs/q02-linux-harness/runner.py /tmp/drydock-i2-linux-q02-001-79d310fe/package/runner.py
+put /Users/adam/dev/cross/DryDock/docs/q02-linux-harness/source.sha256 /tmp/drydock-i2-linux-q02-001-79d310fe/package/source.sha256
+put /Users/adam/dev/cross/DryDock/docs/q02-linux-harness/static.md /tmp/drydock-i2-linux-q02-001-79d310fe/package/static.md
+put /private/tmp/drydock-q02-build-7a841f2c/storage.test /tmp/drydock-i2-linux-q02-001-79d310fe/work/storage.test
+chmod 700 /tmp/drydock-i2-linux-q02-001-79d310fe/work/storage.test

@@ -1,0 +1,8 @@
+=== RUN   TestQ02Recovery
+=== RUN   TestQ02Recovery/live
+PASS
+=== RUN   TestQ02Recovery/confirmed_death
+--- PASS: TestQ02Recovery (0.16s)
+    --- PASS: TestQ02Recovery/live (0.07s)
+    --- PASS: TestQ02Recovery/confirmed_death (0.09s)
+PASS

@@ -1,0 +1,49 @@
+docs/evidence/i2-independent-verification-003/manifest.sha256 94c981274eb1e2d31fb514361b297aef07bf47afe0d29aac2339f3b4adca3ef6
+docs/evidence/i2-linux-q01-001/manifest.sha256 cc8a8b8cc65197e99fedb42569a587268b8a517ae903691f202f506c71c8adf1
+docs/evidence/i2-macos-q02-001/frozen.sha256 2614ac5bd4ed26461a5a1b7e0b3289d6086376f57cfe3713bdee50355f635e71
+docs/evidence/i2-macos-q02-001/manifest.sha256 5da232b7af91e925699162d562ead3910c50a1e8adc78295baf88a82b06bd742
+docs/evidence/i2-macos-q02-002/frozen.sha256 9f9f05f1b765614a6cc650db95d5371218858f77f60844fd5213bc3f3f511475
+docs/evidence/i2-macos-q02-002/manifest.sha256 88301461d4ad97efab0bc8ba8f9c8243a458b159d2038419e57a82c5819155fd
+docs/evidence/i2-remediation-001/manifest.sha256 147336657aeea507e2613afb8605e78790eac013984c7761029464b877a12452
+docs/evidence/i2-remediation-001/original-focused/manifest.sha256 d0e65262c0603e05811709ea834d398623f4bbb7577b627274c087f2b3b8dbc8
+docs/evidence/i2-remediation-002/manifest.sha256 85cfb24edad12a975ac66b60be6073e20e16d5f2468c3423e257c793af56ef27
+docs/evidence/i2-remediation-003/harness/manifest.sha256 c4084e30c18f5fa0ad6bf6dcea0d1003c26c9d5045eb1fdd16460c2428485516
+docs/evidence/i2-remediation-003/manifest.sha256 d698449376461e6792a98189aa482832e868307629a1c383a5acf3f87b443084
+docs/evidence/i2-remediation-004-local/manifest.sha256 012e1478b112724259050a9e3d3fd9eb038b01815b50a72a9f76ac375557ea6d
+docs/evidence/i2-remediation-004-verification-001/manifest.sha256 98af3889eb64355e5169e9974bfe4292a2e60910a7bb3811e75324a1a0d0e07d
+docs/evidence/i2-remediation-004-verification-002/frozen.sha256 f409f23e12fc693a2b23e3196c1ae1cc5c9c966a0cce9fef24539c5b2999f72b
+docs/evidence/i2-remediation-004-verification-002/manifest.sha256 eb6c970ee7588b0ad423dca6a4be1b5d6beaed8aeccbdea670283f4cef386007
+docs/evidence/i2-remediation-004-verification-003/frozen.sha256 cafa25c2996ede682c90222f1695558be2e01b8f5bd7f032fe2ee8d590604263
+docs/evidence/i2-remediation-004-verification-003/manifest.sha256 99f3d83fe97f31538e0ee319bbeb6cc78223aef790a66213e6a3889ea7144bd2
+docs/evidence/i2-remediation-005-verification-001/frozen.sha256 89b2cee06f17747aec5304587cd4cd8b0b4b1a029759a4981deff235e4390a91
+docs/evidence/i2-remediation-005-verification-001/manifest.sha256 205843023527439a86479bdec4e74c9eba56cbf3111e15ac667c6096e7375588
+docs/evidence/i2-remediation-005-verification-002/frozen.sha256 cd299a26dc3cbbad0c5ad560c6c16f554208200697806eb9e745574a74c36408
+docs/evidence/i2-remediation-005-verification-002/manifest.sha256 eb87111e3a2c9785d57c0bbfd8c648d99c4c0c5c208514f9d78387d456100480
+docs/evidence/i2-review-preparation-001/manifest.sha256 2ea32a2b99f17d947be0f508c4768d06a52f607a414307755cb28f307919d028
+docs/evidence/m0-001/manifest.sha256 a91e3fbd138056330c93d65e685c0835609a45f75226b13c1b4e54bf37ad2581
+docs/evidence/m0-002/manifest.sha256 fe968feb2cb80233125c3380f1295b3a8358609603e0f6f4f6011e3bb04bc9d8
+docs/evidence/m0-003/manifest.sha256 a2e4ffff4dbfc760ce0ac12c0ba008568f1b38498f932cf280451e80697e34c6
+docs/evidence/m0-004/manifest.sha256 a0f26ecf5aaf7ba38c5e56d6abf12af17ea32d2be17f9d5f9f85bb0831521a89
+docs/investigations/issue-2/run-86a56976e3cf/manifest.sha256 3ed262e313b0cb8d047d407fc0f274c6429ecc682817e74bc5ad144750827894
+docs/investigations/issue-2/run-e8a097595a56/manifest.sha256 ad63e834156435ea857625c0b2cb522b71b1069218814e80fcd6b2514b7dc8c4
+docs/investigations/issue-2/run-e8a097595a56/manifest.sha256 ad63e834156435ea857625c0b2cb522b71b1069218814e80fcd6b2514b7dc8c4
+Archives, candidate, source and history verified. Candidate document delta ['docs/HANDOFF.md', 'docs/decisions.md']
+exact file bytes HEAD 118
+docs/q02-linux-review/review.sha256 5
+docs/q02-linux-review/inputs.sha256 24
+docs/q02-linux-review/review.sha256 a6b59db0e78dd53410061194c5a0031c6b1febaa06ddc388ca563819b0980b63
+docs/q02-linux-harness/frozen.sha256 2aa7912eaf70f04174c5f92f8f0adf83eea85f1475cd0178ab1bc951359cd741
+docs/evidence/README.md be3d8cfc53d5dd6986b44fb954bbe0d6cd1b6717c18f6318e084a9fdce30fd2e
+docs/evidence/i2-macos-q02-003/manifest.sha256 116511f087604ad3ee4a662b73fdad2fb32c6aac10ba8b6ff8b100fc50f872df
+docs/evidence/i2-macos-q02-003-external/manifest.sha256 ee76c257122f4de3565c7d96f90b4058cf9f317e974e66615cfe3fbe60f02628
+docs/q02-macos-harness/frozen.sha256 e0081a902cd1f65f86b3c7bdce88a50da26bae72288e430d0d88fc5d404fd795
+docs/q02-macos-harness-r2/frozen.sha256 0224138bbebe0600e798dfee9272d9a55863d4d34492318d4dc76bc9a673a4b0
+ecfc0e5004d780156f4c25be1798c59a1641cd08 1d986c5019a88cc60b31a583e6fc3b72ca669e85 ## feat/i2-persistent-control-plane
+ M docs/evidence/README.md
+?? docs/investigations/issue-1/independent-local-pipe.json
+?? docs/investigations/issue-1/local-pipe.json
+?? docs/investigations/issue-1/local-pipe.py
+?? docs/q02-linux-harness/
+?? docs/q02-linux-review/
+?? tools/m0probe/reproduce_backpressure.py
+PASS 28 historical lists / 614 entries, 57 parent, 21 source, 38 preservation, 118 administrative, 14 harness, A-01

@@ -1,0 +1,23 @@
+{
+  "wrapper_pid": 74861,
+  "argv": [
+    "/usr/bin/git",
+    "clone",
+    "--no-hardlinks",
+    "--no-recurse-submodules",
+    "--single-branch",
+    "--branch",
+    "feat/i2-persistent-control-plane",
+    "/Users/adam/dev/cross/DryDock",
+    "/Users/adam/Documents/ChatGPT/DryDockUpdate/linux-q02-gate4/checkout"
+  ],
+  "cwd": "/Users/adam/Documents/ChatGPT/DryDockUpdate/linux-q02-gate4",
+  "env": {
+    "HOME": "/Users/adam",
+    "PATH": "/opt/homebrew/bin:/usr/bin:/bin",
+    "TZ": "UTC",
+    "LC_ALL": "C"
+  },
+  "start": "2026-12-20T00:00:14.589673+00:00",
+  "limit": 180
+}

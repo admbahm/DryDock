@@ -1,0 +1,21 @@
+{
+  "attempt": "i2-linux-q02-001",
+  "dispatch": "f519ddc3625df4061373b6a767ac39328060ec7c43d38ab4acd5da0b0774c355",
+  "receipt": "f519ddc3625df4061373b6a767ac39328060ec7c43d38ab4acd5da0b0774c355",
+  "local_before_removal": "f519ddc3625df4061373b6a767ac39328060ec7c43d38ab4acd5da0b0774c355",
+  "guest_seal": "d4773a9fbcf6c6b90a35824cccc4cbc6e24e0f9010d6ff117109c8816bef7176",
+  "transfer_exit": 0,
+  "retrieve_exit": 0,
+  "local_removed": true,
+  "gate4_manifest": "4e94ddfe2d71ee147958018d016da44e9ff1fc0119527ca39993e1e8b6b7a198",
+  "records": [
+    "../../linux-q02-gate4/dispatch.json",
+    "../../linux-q02-gate4/transfer.out",
+    "../../linux-q02-gate4/receipt.out",
+    "../guest-inventory.out",
+    "../retrieval.out",
+    "../return.batch",
+    "../local-before-removal.json",
+    "../local-cleanup.json"
+  ]
+}

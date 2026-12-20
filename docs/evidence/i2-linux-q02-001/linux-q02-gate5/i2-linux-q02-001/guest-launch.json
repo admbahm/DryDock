@@ -1,0 +1,1 @@
+{"argv": ["/usr/bin/python3", "-E", "-s", "-B", "/tmp/drydock-i2-linux-q02-001-79d310fe/package/runner.py", "guest", "/tmp/drydock-i2-linux-q02-001-79d310fe/guest-approval.json"], "cwd": "/tmp/drydock-i2-linux-q02-001-79d310fe", "group": 140419, "parent": 140420, "stage": "guest", "start": "2026-12-20T00:13:07.210765+00:00"}
