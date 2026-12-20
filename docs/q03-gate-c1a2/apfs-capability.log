@@ -1,0 +1,447 @@
+[2026-12-20T12:08:45.418804+00:00 -> 2026-12-20T12:08:45.423178+00:00] MOUNT_BEFORE
+CMD: /sbin/mount
+EXIT: 0
+STDOUT:
+/dev/disk3s1s1 on / (apfs, sealed, local, read-only, journaled)
+devfs on /dev (devfs, local, nobrowse)
+/dev/disk3s6 on /System/Volumes/VM (apfs, local, noexec, journaled, noatime, nobrowse)
+/dev/disk3s2 on /System/Volumes/Preboot (apfs, local, journaled, nobrowse)
+/dev/disk3s4 on /System/Volumes/Update (apfs, local, journaled, nobrowse)
+/dev/disk1s2 on /System/Volumes/xarts (apfs, local, noexec, journaled, noatime, nobrowse)
+/dev/disk1s1 on /System/Volumes/iSCPreboot (apfs, local, journaled, nobrowse)
+/dev/disk1s3 on /System/Volumes/Hardware (apfs, local, journaled, nobrowse)
+/dev/disk3s5 on /System/Volumes/Data (apfs, local, journaled, nobrowse, protect, root data)
+map auto_home on /System/Volumes/Data/home (autofs, automounted, nobrowse)
+/dev/disk7s1 on /Volumes/1TB_nvme (apfs, local, nodev, nosuid, journaled, noowners)
+/dev/disk8s1 on /Volumes/SCARLETT (msdos, local, nodev, nosuid, read-only, noowners, noatime, fskit)
+/dev/disk3s3 on /Volumes/Recovery (apfs, local, journaled, nobrowse)
+/dev/disk5s1 on /Library/Developer/CoreSimulator/Volumes/iOS_23E254a (apfs, sealed, local, nodev, nosuid, read-only, journaled, noatime, nobrowse)
+/dev/disk10s1 on /Library/Developer/CoreSimulator/Volumes/iOS_23C54 (apfs, sealed, local, nodev, nosuid, read-only, journaled, noatime, nobrowse)
+/dev/disk12s1 on /Library/Developer/CoreSimulator/Volumes/iOS_23F77 (apfs, sealed, local, nodev, nosuid, read-only, journaled, noatime, nobrowse)
+/dev/disk14s1 on /Library/Developer/CoreSimulator/Cryptex/Images/bundle/SimRuntimeBundle-3E5E732A-51FD-4260-91F5-A8D3D8C90A4E (apfs, local, nodev, nosuid, read-only, journaled, noatime, nobrowse)
+/dev/disk16s1 on /Library/Developer/CoreSimulator/Volumes/iOS_22E238 (apfs, sealed, local, nodev, nosuid, read-only, journaled, noatime, nobrowse)
+/dev/disk18s1 on /Library/Developer/CoreSimulator/Volumes/iOS_23E244 (apfs, sealed, local, nodev, nosuid, read-only, journaled, noatime, nobrowse)
+/dev/disk20s1 on /Library/Developer/CoreSimulator/Cryptex/Images/bundle/SimRuntimeBundle-59DB711C-B02B-4B43-9589-30EF7708D0C9 (apfs, local, nodev, nosuid, read-only, journaled, noatime, nobrowse)
+/dev/disk22s1 on /Library/Developer/CoreSimulator/Volumes/iOS_22D8075 (apfs, sealed, local, nodev, nosuid, read-only, journaled, noatime, nobrowse)
+
+STDERR:
+
+
+[2026-12-20T12:08:45.423190+00:00 -> 2026-12-20T12:08:45.438297+00:00] HDIUTIL_INFO_BEFORE
+CMD: /usr/bin/hdiutil info
+EXIT: 0
+STDOUT:
+framework       : 710
+driver          : 710
+images          : 8
+================================================
+image-path      : /System/Library/AssetsV2/com_apple_MobileAsset_iOSSimulatorRuntime/c060853b459625d7878fd533de79c966fb98d31b.asset/AssetData/Restore/094-99015-001.dmg
+image-alias     : /System/Library/AssetsV2/com_apple_MobileAsset_iOSSimulatorRuntime/c060853b459625d7878fd533de79c966fb98d31b.asset/AssetData/Restore/094-99015-001.dmg
+shadow-path     : <none>
+icon-path       : <none>
+image-type      : read-only disk image
+system-image    : false
+blockcount      : 35270723
+blocksize       : 512
+writeable       : false
+autodiskmount   : false
+removable       : TRUE
+image-encrypted : false
+mounting user   : root
+mounting mode   : -r--r----- 
+process ID      : 30100
+framework name  : DiskImages2
+/dev/disk4	GUID_partition_scheme	
+/dev/disk4s1	7C3457EF-0000-11AA-AA11-00306543ECAC	
+/dev/disk5	EF57347C-0000-11AA-AA11-00306543ECAC	
+/dev/disk5s1	41504653-0000-11AA-AA11-00306543ECAC	/Library/Developer/CoreSimulator/Volumes/iOS_23E254a
+================================================
+image-path      : /System/Library/AssetsV2/com_apple_MobileAsset_iOSSimulatorRuntime/e4478b4b9014ff28fe3c265daca488f55a284f4c.asset/AssetData/Restore/043-87504-067.dmg
+image-alias     : /System/Library/AssetsV2/com_apple_MobileAsset_iOSSimulatorRuntime/e4478b4b9014ff28fe3c265daca488f55a284f4c.asset/AssetData/Restore/043-87504-067.dmg
+shadow-path     : <none>
+icon-path       : <none>
+image-type      : read-only disk image
+system-image    : false
+blockcount      : 34463811
+blocksize       : 512
+writeable       : false
+autodiskmount   : false
+removable       : TRUE
+image-encrypted : false
+mounting user   : root
+mounting mode   : -r--r----- 
+process ID      : 30146
+framework name  : DiskImages2
+/dev/disk9	GUID_partition_scheme	
+/dev/disk9s1	7C3457EF-0000-11AA-AA11-00306543ECAC	
+/dev/disk10	EF57347C-0000-11AA-AA11-00306543ECAC	
+/dev/disk10s1	41504653-0000-11AA-AA11-00306543ECAC	/Library/Developer/CoreSimulator/Volumes/iOS_23C54
+================================================
+image-path      : /System/Library/AssetsV2/com_apple_MobileAsset_iOSSimulatorRuntime/26c9174130fa5962f3e60f2a49963194dadbae4c.asset/AssetData/Restore/094-56039-099.dmg
+image-alias     : /System/Library/AssetsV2/com_apple_MobileAsset_iOSSimulatorRuntime/26c9174130fa5962f3e60f2a49963194dadbae4c.asset/AssetData/Restore/094-56039-099.dmg
+shadow-path     : <none>
+icon-path       : <none>
+image-type      : read-only disk image
+system-image    : false
+blockcount      : 35319875
+blocksize       : 512
+writeable       : false
+autodiskmount   : false
+removable       : TRUE
+image-encrypted : false
+mounting user   : root
+mounting mode   : -r--r----- 
+process ID      : 30160
+framework name  : DiskImages2
+/dev/disk11	GUID_partition_scheme	
+/dev/disk11s1	7C3457EF-0000-11AA-AA11-00306543ECAC	
+/dev/disk12	EF57347C-0000-11AA-AA11-00306543ECAC	
+/dev/disk12s1	41504653-0000-11AA-AA11-00306543ECAC	/Library/Developer/CoreSimulator/Volumes/iOS_23F77
+================================================
+image-path      : /System/Library/AssetsV2/com_apple_MobileAsset_iOSSimulatorRuntime/6fb1e5fe25ee1c372f7116516e615c556906bd4e.asset/AssetData/090-44150-318.dmg
+image-alias     : /System/Library/AssetsV2/com_apple_MobileAsset_iOSSimulatorRuntime/6fb1e5fe25ee1c372f7116516e615c556906bd4e.asset/AssetData/090-44150-318.dmg
+shadow-path     : <none>
+icon-path       : <none>
+image-type      : read/write disk image
+system-image    : false
+blockcount      : 17805379
+blocksize       : 512
+writeable       : false
+autodiskmount   : false
+removable       : TRUE
+image-encrypted : false
+mounting user   : root
+mounting mode   : -r--r----- 
+process ID      : 30165
+framework name  : DiskImages2
+/dev/disk13	GUID_partition_scheme	
+/dev/disk13s1	7C3457EF-0000-11AA-AA11-00306543ECAC	
+/dev/disk14	EF57347C-0000-11AA-AA11-00306543ECAC	
+/dev/disk14s1	41504653-0000-11AA-AA11-00306543ECAC	/Library/Developer/CoreSimulator/Cryptex/Images/bundle/SimRuntimeBundle-3E5E732A-51FD-4260-91F5-A8D3D8C90A4E
+================================================
+image-path      : /Library/Developer/CoreSimulator/Cryptex/Images/bundle/SimRuntimeBundle-3E5E732A-51FD-4260-91F5-A8D3D8C90A4E/Restore/090-44334-323.dmg
+image-alias     : /Library/Developer/CoreSimulator/Cryptex/Images/bundle/SimRuntimeBundle-3E5E732A-51FD-4260-91F5-A8D3D8C90A4E/Restore/090-44334-323.dmg
+shadow-path     : <none>
+icon-path       : <none>
+image-type      : read-only disk image
+system-image    : false
+blockcount      : 40427587
+blocksize       : 512
+writeable       : false
+autodiskmount   : false
+removable       : TRUE
+image-encrypted : false
+mounting user   : root
+mounting mode   : -r--r----- 
+process ID      : 30170
+framework name  : DiskImages2
+/dev/disk15	GUID_partition_scheme	
+/dev/disk15s1	7C3457EF-0000-11AA-AA11-00306543ECAC	
+/dev/disk16	EF57347C-0000-11AA-AA11-00306543ECAC	
+/dev/disk16s1	41504653-0000-11AA-AA11-00306543ECAC	/Library/Developer/CoreSimulator/Volumes/iOS_22E238
+================================================
+image-path      : /System/Library/AssetsV2/com_apple_MobileAsset_iOSSimulatorRuntime/7c5f8c6167dde76995389b472106f0fde204e050.asset/AssetData/Restore/043-15459-333.dmg
+image-alias     : /System/Library/AssetsV2/com_apple_MobileAsset_iOSSimulatorRuntime/7c5f8c6167dde76995389b472106f0fde204e050.asset/AssetData/Restore/043-15459-333.dmg
+shadow-path     : <none>
+icon-path       : <none>
+image-type      : read-only disk image
+system-image    : false
+blockcount      : 35278915
+blocksize       : 512
+writeable       : false
+autodiskmount   : false
+removable       : TRUE
+image-encrypted : false
+mounting user   : root
+mounting mode   : -r--r----- 
+process ID      : 30175
+framework name  : DiskImages2
+/dev/disk17	GUID_partition_scheme	
+/dev/disk17s1	7C3457EF-0000-11AA-AA11-00306543ECAC	
+/dev/disk18	EF57347C-0000-11AA-AA11-00306543ECAC	
+/dev/disk18s1	41504653-0000-11AA-AA11-00306543ECAC	/Library/Developer/CoreSimulator/Volumes/iOS_23E244
+================================================
+image-path      : /System/Library/AssetsV2/com_apple_MobileAsset_iOSSimulatorRuntime/fb8de9a3438213a1dda310a6ab5eac9ddf8db858.asset/AssetData/044-77235-048.dmg
+image-alias     : /System/Library/AssetsV2/com_apple_MobileAsset_iOSSimulatorRuntime/fb8de9a3438213a1dda310a6ab5eac9ddf8db858.asset/AssetData/044-77235-048.dmg
+shadow-path     : <none>
+icon-path       : <none>
+image-type      : read/write disk image
+system-image    : false
+blockcount      : 17567811
+blocksize       : 512
+writeable       : false
+autodiskmount   : false
+removable       : TRUE
+image-encrypted : false
+mounting user   : root
+mounting mode   : -r--r----- 
+process ID      : 30181
+framework name  : DiskImages2
+/dev/disk19	GUID_partition_scheme	
+/dev/disk19s1	7C3457EF-0000-11AA-AA11-00306543ECAC	
+/dev/disk20	EF57347C-0000-11AA-AA11-00306543ECAC	
+/dev/disk20s1	41504653-0000-11AA-AA11-00306543ECAC	/Library/Developer/CoreSimulator/Cryptex/Images/bundle/SimRuntimeBundle-59DB711C-B02B-4B43-9589-30EF7708D0C9
+================================================
+image-path      : /Library/Developer/CoreSimulator/Cryptex/Images/bundle/SimRuntimeBundle-59DB711C-B02B-4B43-9589-30EF7708D0C9/Restore/044-77188-048.dmg
+image-alias     : /Library/Developer/CoreSimulator/Cryptex/Images/bundle/SimRuntimeBundle-59DB711C-B02B-4B43-9589-30EF7708D0C9/Restore/044-77188-048.dmg
+shadow-path     : <none>
+icon-path       : <none>
+image-type      : read-only disk image
+system-image    : false
+blockcount      : 38760515
+blocksize       : 512
+writeable       : false
+autodiskmount   : false
+removable       : TRUE
+image-encrypted : false
+mounting user   : root
+mounting mode   : -r--r----- 
+process ID      : 30186
+framework name  : DiskImages2
+/dev/disk21	GUID_partition_scheme	
+/dev/disk21s1	7C3457EF-0000-11AA-AA11-00306543ECAC	
+/dev/disk22	EF57347C-0000-11AA-AA11-00306543ECAC	
+/dev/disk22s1	41504653-0000-11AA-AA11-00306543ECAC	/Library/Developer/CoreSimulator/Volumes/iOS_22D8075
+
+STDERR:
+
+
+[2026-12-20T12:08:45.438535+00:00 -> 2026-12-20T12:08:46.260881+00:00] CREATE_STAGE_1
+CMD: /usr/sbin/diskutil image create blank --format RAW --size 16MiB --volumeName DDC1A2_S1 -fs APFS /tmp/drydock-c1a2-apfs-scratch/c1a2-stage1.dmg
+EXIT: 0
+STDOUT:
+
+/tmp/drydock-c1a2-apfs-scratch/c1a2-stage1.dmg created
+
+STDERR:
+
+
+[2026-12-20T12:08:46.260948+00:00 -> 2026-12-20T12:08:46.641480+00:00] ATTACH_STAGE_1
+CMD: /usr/sbin/diskutil image attach --nobrowse --mountPoint /tmp/drydock-c1a2-apfs-scratch/mnt-stage1 /tmp/drydock-c1a2-apfs-scratch/c1a2-stage1.dmg
+EXIT: 0
+STDOUT:
+/dev/disk23  	GUID_partition_scheme
+/dev/disk23s1	Apple_APFS
+/dev/disk24  	Apple_APFS_Container
+/dev/disk24s1	Apple_APFS_Volume    	/private/tmp/drydock-c1a2-apfs-scratch/mnt-stage1
+
+STDERR:
+
+
+[2026-12-20T12:08:46.647044+00:00 -> 2026-12-20T12:08:57.587286+00:00] EJECT_mnt-stage1
+CMD: /usr/sbin/diskutil eject /tmp/drydock-c1a2-apfs-scratch/mnt-stage1
+EXIT: 0
+STDOUT:
+Disk /tmp/drydock-c1a2-apfs-scratch/mnt-stage1 ejected
+
+STDERR:
+
+
+[2026-12-20T12:08:57.587728+00:00 -> 2026-12-20T12:08:57.591752+00:00] MOUNT_AFTER
+CMD: /sbin/mount
+EXIT: 0
+STDOUT:
+/dev/disk3s1s1 on / (apfs, sealed, local, read-only, journaled)
+devfs on /dev (devfs, local, nobrowse)
+/dev/disk3s6 on /System/Volumes/VM (apfs, local, noexec, journaled, noatime, nobrowse)
+/dev/disk3s2 on /System/Volumes/Preboot (apfs, local, journaled, nobrowse)
+/dev/disk3s4 on /System/Volumes/Update (apfs, local, journaled, nobrowse)
+/dev/disk1s2 on /System/Volumes/xarts (apfs, local, noexec, journaled, noatime, nobrowse)
+/dev/disk1s1 on /System/Volumes/iSCPreboot (apfs, local, journaled, nobrowse)
+/dev/disk1s3 on /System/Volumes/Hardware (apfs, local, journaled, nobrowse)
+/dev/disk3s5 on /System/Volumes/Data (apfs, local, journaled, nobrowse, protect, root data)
+map auto_home on /System/Volumes/Data/home (autofs, automounted, nobrowse)
+/dev/disk7s1 on /Volumes/1TB_nvme (apfs, local, nodev, nosuid, journaled, noowners)
+/dev/disk8s1 on /Volumes/SCARLETT (msdos, local, nodev, nosuid, read-only, noowners, noatime, fskit)
+/dev/disk3s3 on /Volumes/Recovery (apfs, local, journaled, nobrowse)
+/dev/disk5s1 on /Library/Developer/CoreSimulator/Volumes/iOS_23E254a (apfs, sealed, local, nodev, nosuid, read-only, journaled, noatime, nobrowse)
+/dev/disk10s1 on /Library/Developer/CoreSimulator/Volumes/iOS_23C54 (apfs, sealed, local, nodev, nosuid, read-only, journaled, noatime, nobrowse)
+/dev/disk12s1 on /Library/Developer/CoreSimulator/Volumes/iOS_23F77 (apfs, sealed, local, nodev, nosuid, read-only, journaled, noatime, nobrowse)
+/dev/disk14s1 on /Library/Developer/CoreSimulator/Cryptex/Images/bundle/SimRuntimeBundle-3E5E732A-51FD-4260-91F5-A8D3D8C90A4E (apfs, local, nodev, nosuid, read-only, journaled, noatime, nobrowse)
+/dev/disk16s1 on /Library/Developer/CoreSimulator/Volumes/iOS_22E238 (apfs, sealed, local, nodev, nosuid, read-only, journaled, noatime, nobrowse)
+/dev/disk18s1 on /Library/Developer/CoreSimulator/Volumes/iOS_23E244 (apfs, sealed, local, nodev, nosuid, read-only, journaled, noatime, nobrowse)
+/dev/disk20s1 on /Library/Developer/CoreSimulator/Cryptex/Images/bundle/SimRuntimeBundle-59DB711C-B02B-4B43-9589-30EF7708D0C9 (apfs, local, nodev, nosuid, read-only, journaled, noatime, nobrowse)
+/dev/disk22s1 on /Library/Developer/CoreSimulator/Volumes/iOS_22D8075 (apfs, sealed, local, nodev, nosuid, read-only, journaled, noatime, nobrowse)
+
+STDERR:
+
+
+[2026-12-20T12:08:57.591773+00:00 -> 2026-12-20T12:08:57.602513+00:00] HDIUTIL_INFO_AFTER
+CMD: /usr/bin/hdiutil info
+EXIT: 0
+STDOUT:
+framework       : 710
+driver          : 710
+images          : 8
+================================================
+image-path      : /System/Library/AssetsV2/com_apple_MobileAsset_iOSSimulatorRuntime/c060853b459625d7878fd533de79c966fb98d31b.asset/AssetData/Restore/094-99015-001.dmg
+image-alias     : /System/Library/AssetsV2/com_apple_MobileAsset_iOSSimulatorRuntime/c060853b459625d7878fd533de79c966fb98d31b.asset/AssetData/Restore/094-99015-001.dmg
+shadow-path     : <none>
+icon-path       : <none>
+image-type      : read-only disk image
+system-image    : false
+blockcount      : 35270723
+blocksize       : 512
+writeable       : false
+autodiskmount   : false
+removable       : TRUE
+image-encrypted : false
+mounting user   : root
+mounting mode   : -r--r----- 
+process ID      : 30100
+framework name  : DiskImages2
+/dev/disk4	GUID_partition_scheme	
+/dev/disk4s1	7C3457EF-0000-11AA-AA11-00306543ECAC	
+/dev/disk5	EF57347C-0000-11AA-AA11-00306543ECAC	
+/dev/disk5s1	41504653-0000-11AA-AA11-00306543ECAC	/Library/Developer/CoreSimulator/Volumes/iOS_23E254a
+================================================
+image-path      : /System/Library/AssetsV2/com_apple_MobileAsset_iOSSimulatorRuntime/e4478b4b9014ff28fe3c265daca488f55a284f4c.asset/AssetData/Restore/043-87504-067.dmg
+image-alias     : /System/Library/AssetsV2/com_apple_MobileAsset_iOSSimulatorRuntime/e4478b4b9014ff28fe3c265daca488f55a284f4c.asset/AssetData/Restore/043-87504-067.dmg
+shadow-path     : <none>
+icon-path       : <none>
+image-type      : read-only disk image
+system-image    : false
+blockcount      : 34463811
+blocksize       : 512
+writeable       : false
+autodiskmount   : false
+removable       : TRUE
+image-encrypted : false
+mounting user   : root
+mounting mode   : -r--r----- 
+process ID      : 30146
+framework name  : DiskImages2
+/dev/disk9	GUID_partition_scheme	
+/dev/disk9s1	7C3457EF-0000-11AA-AA11-00306543ECAC	
+/dev/disk10	EF57347C-0000-11AA-AA11-00306543ECAC	
+/dev/disk10s1	41504653-0000-11AA-AA11-00306543ECAC	/Library/Developer/CoreSimulator/Volumes/iOS_23C54
+================================================
+image-path      : /System/Library/AssetsV2/com_apple_MobileAsset_iOSSimulatorRuntime/26c9174130fa5962f3e60f2a49963194dadbae4c.asset/AssetData/Restore/094-56039-099.dmg
+image-alias     : /System/Library/AssetsV2/com_apple_MobileAsset_iOSSimulatorRuntime/26c9174130fa5962f3e60f2a49963194dadbae4c.asset/AssetData/Restore/094-56039-099.dmg
+shadow-path     : <none>
+icon-path       : <none>
+image-type      : read-only disk image
+system-image    : false
+blockcount      : 35319875
+blocksize       : 512
+writeable       : false
+autodiskmount   : false
+removable       : TRUE
+image-encrypted : false
+mounting user   : root
+mounting mode   : -r--r----- 
+process ID      : 30160
+framework name  : DiskImages2
+/dev/disk11	GUID_partition_scheme	
+/dev/disk11s1	7C3457EF-0000-11AA-AA11-00306543ECAC	
+/dev/disk12	EF57347C-0000-11AA-AA11-00306543ECAC	
+/dev/disk12s1	41504653-0000-11AA-AA11-00306543ECAC	/Library/Developer/CoreSimulator/Volumes/iOS_23F77
+================================================
+image-path      : /System/Library/AssetsV2/com_apple_MobileAsset_iOSSimulatorRuntime/6fb1e5fe25ee1c372f7116516e615c556906bd4e.asset/AssetData/090-44150-318.dmg
+image-alias     : /System/Library/AssetsV2/com_apple_MobileAsset_iOSSimulatorRuntime/6fb1e5fe25ee1c372f7116516e615c556906bd4e.asset/AssetData/090-44150-318.dmg
+shadow-path     : <none>
+icon-path       : <none>
+image-type      : read/write disk image
+system-image    : false
+blockcount      : 17805379
+blocksize       : 512
+writeable       : false
+autodiskmount   : false
+removable       : TRUE
+image-encrypted : false
+mounting user   : root
+mounting mode   : -r--r----- 
+process ID      : 30165
+framework name  : DiskImages2
+/dev/disk13	GUID_partition_scheme	
+/dev/disk13s1	7C3457EF-0000-11AA-AA11-00306543ECAC	
+/dev/disk14	EF57347C-0000-11AA-AA11-00306543ECAC	
+/dev/disk14s1	41504653-0000-11AA-AA11-00306543ECAC	/Library/Developer/CoreSimulator/Cryptex/Images/bundle/SimRuntimeBundle-3E5E732A-51FD-4260-91F5-A8D3D8C90A4E
+================================================
+image-path      : /Library/Developer/CoreSimulator/Cryptex/Images/bundle/SimRuntimeBundle-3E5E732A-51FD-4260-91F5-A8D3D8C90A4E/Restore/090-44334-323.dmg
+image-alias     : /Library/Developer/CoreSimulator/Cryptex/Images/bundle/SimRuntimeBundle-3E5E732A-51FD-4260-91F5-A8D3D8C90A4E/Restore/090-44334-323.dmg
+shadow-path     : <none>
+icon-path       : <none>
+image-type      : read-only disk image
+system-image    : false
+blockcount      : 40427587
+blocksize       : 512
+writeable       : false
+autodiskmount   : false
+removable       : TRUE
+image-encrypted : false
+mounting user   : root
+mounting mode   : -r--r----- 
+process ID      : 30170
+framework name  : DiskImages2
+/dev/disk15	GUID_partition_scheme	
+/dev/disk15s1	7C3457EF-0000-11AA-AA11-00306543ECAC	
+/dev/disk16	EF57347C-0000-11AA-AA11-00306543ECAC	
+/dev/disk16s1	41504653-0000-11AA-AA11-00306543ECAC	/Library/Developer/CoreSimulator/Volumes/iOS_22E238
+================================================
+image-path      : /System/Library/AssetsV2/com_apple_MobileAsset_iOSSimulatorRuntime/7c5f8c6167dde76995389b472106f0fde204e050.asset/AssetData/Restore/043-15459-333.dmg
+image-alias     : /System/Library/AssetsV2/com_apple_MobileAsset_iOSSimulatorRuntime/7c5f8c6167dde76995389b472106f0fde204e050.asset/AssetData/Restore/043-15459-333.dmg
+shadow-path     : <none>
+icon-path       : <none>
+image-type      : read-only disk image
+system-image    : false
+blockcount      : 35278915
+blocksize       : 512
+writeable       : false
+autodiskmount   : false
+removable       : TRUE
+image-encrypted : false
+mounting user   : root
+mounting mode   : -r--r----- 
+process ID      : 30175
+framework name  : DiskImages2
+/dev/disk17	GUID_partition_scheme	
+/dev/disk17s1	7C3457EF-0000-11AA-AA11-00306543ECAC	
+/dev/disk18	EF57347C-0000-11AA-AA11-00306543ECAC	
+/dev/disk18s1	41504653-0000-11AA-AA11-00306543ECAC	/Library/Developer/CoreSimulator/Volumes/iOS_23E244
+================================================
+image-path      : /System/Library/AssetsV2/com_apple_MobileAsset_iOSSimulatorRuntime/fb8de9a3438213a1dda310a6ab5eac9ddf8db858.asset/AssetData/044-77235-048.dmg
+image-alias     : /System/Library/AssetsV2/com_apple_MobileAsset_iOSSimulatorRuntime/fb8de9a3438213a1dda310a6ab5eac9ddf8db858.asset/AssetData/044-77235-048.dmg
+shadow-path     : <none>
+icon-path       : <none>
+image-type      : read/write disk image
+system-image    : false
+blockcount      : 17567811
+blocksize       : 512
+writeable       : false
+autodiskmount   : false
+removable       : TRUE
+image-encrypted : false
+mounting user   : root
+mounting mode   : -r--r----- 
+process ID      : 30181
+framework name  : DiskImages2
+/dev/disk19	GUID_partition_scheme	
+/dev/disk19s1	7C3457EF-0000-11AA-AA11-00306543ECAC	
+/dev/disk20	EF57347C-0000-11AA-AA11-00306543ECAC	
+/dev/disk20s1	41504653-0000-11AA-AA11-00306543ECAC	/Library/Developer/CoreSimulator/Cryptex/Images/bundle/SimRuntimeBundle-59DB711C-B02B-4B43-9589-30EF7708D0C9
+================================================
+image-path      : /Library/Developer/CoreSimulator/Cryptex/Images/bundle/SimRuntimeBundle-59DB711C-B02B-4B43-9589-30EF7708D0C9/Restore/044-77188-048.dmg
+image-alias     : /Library/Developer/CoreSimulator/Cryptex/Images/bundle/SimRuntimeBundle-59DB711C-B02B-4B43-9589-30EF7708D0C9/Restore/044-77188-048.dmg
+shadow-path     : <none>
+icon-path       : <none>
+image-type      : read-only disk image
+system-image    : false
+blockcount      : 38760515
+blocksize       : 512
+writeable       : false
+autodiskmount   : false
+removable       : TRUE
+image-encrypted : false
+mounting user   : root
+mounting mode   : -r--r----- 
+process ID      : 30186
+framework name  : DiskImages2
+/dev/disk21	GUID_partition_scheme	
+/dev/disk21s1	7C3457EF-0000-11AA-AA11-00306543ECAC	
+/dev/disk22	EF57347C-0000-11AA-AA11-00306543ECAC	
+/dev/disk22s1	41504653-0000-11AA-AA11-00306543ECAC	/Library/Developer/CoreSimulator/Volumes/iOS_22D8075
+
+STDERR:
+
+

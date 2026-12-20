@@ -1,0 +1,12 @@
+[2026-12-20T10:29:36.350503+00:00] PASS: baseline — branch=feat/i2-persistent-control-plane HEAD=37ccbc10780270beb38ca3d45d57a69fd0fbe2d4 tracked_clean=True staged_clean=True
+[2026-12-20T10:29:36.354410+00:00] PASS: r1_r6_preservation — R1-R6 frozen.sha256 manifests and all entries verified byte-for-byte
+[2026-12-20T10:29:36.354508+00:00] PASS: issue1_preservation — 4 unrelated Issue #1 untracked files intact
+[2026-12-20T10:29:36.884705+00:00] PASS: git_pins — source.sha256 (23/23 vs ecfc0e5) and candidate.sha256 (36/36 vs 37ccbc10) verified
+[2026-12-20T10:29:36.901378+00:00] PASS: python_ast — 9/9 Python files parsed cleanly via ast.parse
+[2026-12-20T10:29:36.921623+00:00] PASS: go_syntax — 3/3 Go text proposals passed /opt/homebrew/bin/gofmt -e
+[2026-12-20T10:29:36.925123+00:00] PASS: patch_check — open.go.patch (ce2e55034d368fd8668e9562f7ea140788e38cb4b77cc75862e061216ea98ceb) --dry-run PASS against internal/storage/open.go (b05e4f12efe6ddb1447e642f1ad9807e3007b657f8e7cf346f2af95570ddefa8)
+[2026-12-20T10:29:36.925807+00:00] PASS: json_consistency — cases.json == matrix.json PASS; approved_measurement_source_sha256 == overlay.go.txt (424463049d29...)
+[2026-12-20T10:29:37.818495+00:00] PASS: unit_tests — 102 test methods (108 behavioral cases) PASS, 0 failed, 0 errors, 0 skipped, rc=0
+[2026-12-20T10:29:37.818858+00:00] PASS: no_pycache — 0 __pycache__ / .pyc artifacts in docs/q03-harness-r7/
+[2026-12-20T10:29:37.818861+00:00] PASS: pre_seal — All pre-seal Phase B checks PASS
+[2026-12-20T10:29:37.819590+00:00] PASS: markdown_links — 0 broken Markdown links

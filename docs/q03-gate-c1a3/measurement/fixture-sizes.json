@@ -1,0 +1,47 @@
+{
+  "measured_main_size": 458752,
+  "measured_wal_size": 356412,
+  "block_size": 4096,
+  "tolerance_bytes": 16384,
+  "measurement_policy": "q03-r7-three-device-v1",
+  "fixture_recipe": "q03PrepareRowEFixture:seed_v2+70_main_events+truncate+70_wal_events",
+  "measured_utc": "2026-12-20T12:23:57Z",
+  "source_sha256": "9b1dd1b2669f5b96f6661d1b2885860b768ffdbf35e8fe2315baa46bf5481c81",
+  "selection_rule": "midpoint_of_valid_v2_wal_and_wal_dependent_future_v99_verified_within_tolerance",
+  "variants": [
+    {
+      "source": "valid_v2_wal",
+      "main_size": 458752,
+      "wal_size": 362592,
+      "fs_observation": {
+        "source": "valid_v2_wal",
+        "api": "golang_syscall.Statfs",
+        "statfs_bsize": 4096,
+        "statfs_iosize": 1048576,
+        "statfs_blocks": 242837545,
+        "statfs_bavail": 86900000
+      }
+    },
+    {
+      "source": "wal_dependent_future_v99",
+      "main_size": 458752,
+      "wal_size": 350232,
+      "fs_observation": {
+        "source": "wal_dependent_future_v99",
+        "api": "golang_syscall.Statfs",
+        "statfs_bsize": 4096,
+        "statfs_iosize": 1048576,
+        "statfs_blocks": 242837545,
+        "statfs_bavail": 86900000
+      }
+    }
+  ],
+  "provenance": {
+    "candidate_commit": "ecfc0e5004d780156f4c25be1798c59a1641cd08",
+    "open_go_sha256": "b05e4f12efe6ddb1447e642f1ad9807e3007b657f8e7cf346f2af95570ddefa8",
+    "overlay_sha256": "9b1dd1b2669f5b96f6661d1b2885860b768ffdbf35e8fe2315baa46bf5481c81",
+    "uninstrumented_shim_sha256": "b4ff2f564f0486086877f2661dcbbe3bb72aeeb5c88068ff5af02d3c13392d75",
+    "adapter_sha256": "6cced777ceaed302e976c7f80e725fb6c7e493f4788c5a0731fb8f601b0f398b",
+    "block_size_api_provenance": "golang_syscall.Statfs_t.Bsize (fundamental filesystem block size on Darwin; Statfs_t.Iosize recorded separately)"
+  }
+}

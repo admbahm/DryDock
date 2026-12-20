@@ -1,0 +1,19 @@
+{
+  "execution_authorized": false,
+  "attempt_id": "opval-macos-c1b-001",
+  "serial_recalibration": false,
+  "evidence_dir": "/tmp/drydock-opval-c1b-001/evidence",
+  "fixtures_dir": "/tmp/drydock-opval-c1b-001/fixtures",
+  "capped_scratch_mount": "/tmp/drydock-opval-c1b-001/cap-mounts",
+  "matrix_path": "/Users/adam/dev/cross/DryDock/docs/q03-harness-r9/matrix.json",
+  "cases_path": "/Users/adam/dev/cross/DryDock/docs/q03-harness-r9/cases.json",
+  "fixture_sizes_path": "/tmp/drydock-opval-c1b-001/fixture-sizes.json",
+  "binaries": {
+    "uninstrumented": "/tmp/drydock-opval-c1b-001/bin/storage.uninstrumented.test",
+    "instrumented": "/tmp/drydock-opval-c1b-001/bin/storage.instrumented.test"
+  },
+  "approved_binary_sha256": {
+    "uninstrumented": "<64-hex-sha256-of-built-darwin-arm64-uninstrumented-binary>",
+    "instrumented": "<64-hex-sha256-of-built-darwin-arm64-instrumented-binary>"
+  }
+}

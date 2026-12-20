@@ -1,0 +1,31 @@
+POST_SEAL_UTC: 2026-12-20T12:25:09.283671+00:00
+PACKAGE: docs/q03-gate-c1a3/
+FROZEN_MANIFEST_ENTRIES: 21
+FROZEN_MANIFEST_SHA256: 4eb9e7b88c9fde58ecf4f2ea0fd798f23928920734e62be5ec0c4c5d6f123316
+PHASE_A_FREEZE_VERIFIED: 9/9 MATCH
+GIT_HEAD: 37ccbc10780270beb38ca3d45d57a69fd0fbe2d4
+TRACKED_TREE_CLEAN: True
+TMP_DRYDOCK_C1A3_ABSENT: True
+SHASUM_CHECK_EXIT: 0
+SHASUM_CHECK_OUTPUT:
+README.md: OK
+apfs_capability_procedure.py: OK
+approval.example.json: OK
+calibration-analysis.md: OK
+calibration-feasibility.json: OK
+capability/apfs-capability.json: OK
+capability/apfs-capability.log: OK
+component-unit-tests.log: OK
+dev-history.md: OK
+gate-c1b-contract.md: OK
+historical-comparisons.json: OK
+measurement/build-provenance.json: OK
+measurement/fixture-sizes.json: OK
+measurement/measure-exec.log: OK
+measurement/measurement-provenance.json: OK
+phase-a-freeze.json: OK
+preflight.py: OK
+r10-proposal.md: OK
+review.md: OK
+tests/test_c1a3_components.py: OK
+zz_q03_measure_test.go.txt: OK

@@ -1,0 +1,1778 @@
+{
+  "generated_utc": "2026-12-20T12:57:56.137682+00:00",
+  "counts": {
+    "r9_inherited_methods": 166,
+    "c1a3_traced_methods": 30,
+    "r10_inherited_methods": 18,
+    "r11_finding_mappings": 6,
+    "total_traceability_entries": 220
+  },
+  "entries": [
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_a_b_provenance_calibration.py::TestCategoryABaselineAndProvenance.test_UT_A01_correct_implementation_source_identity",
+      "r11_test_id": "test_a_b_provenance_calibration.py::TestCategoryABaselineAndProvenance.test_UT_A01_correct_implementation_source_identity",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_a_b_provenance_calibration.py::TestCategoryABaselineAndProvenance.test_UT_A02_correct_administrative_identity",
+      "r11_test_id": "test_a_b_provenance_calibration.py::TestCategoryABaselineAndProvenance.test_UT_A02_correct_administrative_identity",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_a_b_provenance_calibration.py::TestCategoryABaselineAndProvenance.test_UT_A03_incorrect_source_digest",
+      "r11_test_id": "test_a_b_provenance_calibration.py::TestCategoryABaselineAndProvenance.test_UT_A03_incorrect_source_digest",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_a_b_provenance_calibration.py::TestCategoryABaselineAndProvenance.test_UT_A04_valid_format_unexpected_measurement_source_digest",
+      "r11_test_id": "test_a_b_provenance_calibration.py::TestCategoryABaselineAndProvenance.test_UT_A04_valid_format_unexpected_measurement_source_digest",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_a_b_provenance_calibration.py::TestCategoryABaselineAndProvenance.test_UT_A05_missing_required_record",
+      "r11_test_id": "test_a_b_provenance_calibration.py::TestCategoryABaselineAndProvenance.test_UT_A05_missing_required_record",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_a_b_provenance_calibration.py::TestCategoryABaselineAndProvenance.test_UT_A06_incorrect_manifest_membership",
+      "r11_test_id": "test_a_b_provenance_calibration.py::TestCategoryABaselineAndProvenance.test_UT_A06_incorrect_manifest_membership",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_a_b_provenance_calibration.py::TestCategoryABaselineAndProvenance.test_UT_A07_duplicate_manifest_entries",
+      "r11_test_id": "test_a_b_provenance_calibration.py::TestCategoryABaselineAndProvenance.test_UT_A07_duplicate_manifest_entries",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_a_b_provenance_calibration.py::TestCategoryABaselineAndProvenance.test_UT_A08_incorrect_measurement_recipe",
+      "r11_test_id": "test_a_b_provenance_calibration.py::TestCategoryABaselineAndProvenance.test_UT_A08_incorrect_measurement_recipe",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_a_b_provenance_calibration.py::TestCategoryABaselineAndProvenance.test_UT_A09_missing_measurement_timestamp",
+      "r11_test_id": "test_a_b_provenance_calibration.py::TestCategoryABaselineAndProvenance.test_UT_A09_missing_measurement_timestamp",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_a_b_provenance_calibration.py::TestCategoryABaselineAndProvenance.test_UT_A10_malformed_measurement_timestamp",
+      "r11_test_id": "test_a_b_provenance_calibration.py::TestCategoryABaselineAndProvenance.test_UT_A10_malformed_measurement_timestamp",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_a_b_provenance_calibration.py::TestCategoryABaselineAndProvenance.test_UT_A11_unsupported_measurement_policy",
+      "r11_test_id": "test_a_b_provenance_calibration.py::TestCategoryABaselineAndProvenance.test_UT_A11_unsupported_measurement_policy",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_a_b_provenance_calibration.py::TestCategoryABaselineAndProvenance.test_UT_A12_incorrect_measurement_source_identity_via_override",
+      "r11_test_id": "test_a_b_provenance_calibration.py::TestCategoryABaselineAndProvenance.test_UT_A12_incorrect_measurement_source_identity_via_override",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_a_b_provenance_calibration.py::TestCategoryBCalibrationAndCapacity.test_UT_B01_three_eligible_distinct_devices",
+      "r11_test_id": "test_a_b_provenance_calibration.py::TestCategoryBCalibrationAndCapacity.test_UT_B01_three_eligible_distinct_devices",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_a_b_provenance_calibration.py::TestCategoryBCalibrationAndCapacity.test_UT_B02_shared_stage_devices_rejected",
+      "r11_test_id": "test_a_b_provenance_calibration.py::TestCategoryBCalibrationAndCapacity.test_UT_B02_shared_stage_devices_rejected",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_a_b_provenance_calibration.py::TestCategoryBCalibrationAndCapacity.test_UT_B03_stage_sharing_fixture_device_rejected",
+      "r11_test_id": "test_a_b_provenance_calibration.py::TestCategoryBCalibrationAndCapacity.test_UT_B03_stage_sharing_fixture_device_rejected",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_a_b_provenance_calibration.py::TestCategoryBCalibrationAndCapacity.test_UT_B04_stage_sharing_evidence_device_rejected",
+      "r11_test_id": "test_a_b_provenance_calibration.py::TestCategoryBCalibrationAndCapacity.test_UT_B04_stage_sharing_evidence_device_rejected",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_a_b_provenance_calibration.py::TestCategoryBCalibrationAndCapacity.test_UT_B05_insufficient_host_reserve_rejected",
+      "r11_test_id": "test_a_b_provenance_calibration.py::TestCategoryBCalibrationAndCapacity.test_UT_B05_insufficient_host_reserve_rejected",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_a_b_provenance_calibration.py::TestCategoryBCalibrationAndCapacity.test_UT_B06_exact_host_reserve_boundary_accepted",
+      "r11_test_id": "test_a_b_provenance_calibration.py::TestCategoryBCalibrationAndCapacity.test_UT_B06_exact_host_reserve_boundary_accepted",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_a_b_provenance_calibration.py::TestCategoryBCalibrationAndCapacity.test_UT_B07_capacity_above_max_rejected",
+      "r11_test_id": "test_a_b_provenance_calibration.py::TestCategoryBCalibrationAndCapacity.test_UT_B07_capacity_above_max_rejected",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_a_b_provenance_calibration.py::TestCategoryBCalibrationAndCapacity.test_UT_B08_exact_max_capacity_accepted",
+      "r11_test_id": "test_a_b_provenance_calibration.py::TestCategoryBCalibrationAndCapacity.test_UT_B08_exact_max_capacity_accepted",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_a_b_provenance_calibration.py::TestCategoryBCalibrationAndCapacity.test_UT_B09_invalid_block_size_rejected",
+      "r11_test_id": "test_a_b_provenance_calibration.py::TestCategoryBCalibrationAndCapacity.test_UT_B09_invalid_block_size_rejected",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_a_b_provenance_calibration.py::TestCategoryBCalibrationAndCapacity.test_UT_B10_invalid_tolerance_rejected",
+      "r11_test_id": "test_a_b_provenance_calibration.py::TestCategoryBCalibrationAndCapacity.test_UT_B10_invalid_tolerance_rejected",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_a_b_provenance_calibration.py::TestCategoryBCalibrationAndCapacity.test_UT_B11_minimum_valid_fixture_size_accepted",
+      "r11_test_id": "test_a_b_provenance_calibration.py::TestCategoryBCalibrationAndCapacity.test_UT_B11_minimum_valid_fixture_size_accepted",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_a_b_provenance_calibration.py::TestCategoryBCalibrationAndCapacity.test_UT_B12_fixture_size_below_minimum_rejected",
+      "r11_test_id": "test_a_b_provenance_calibration.py::TestCategoryBCalibrationAndCapacity.test_UT_B12_fixture_size_below_minimum_rejected",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_a_b_provenance_calibration.py::TestCategoryBCalibrationAndCapacity.test_UT_B13_stage1_bounds_accept_and_reject",
+      "r11_test_id": "test_a_b_provenance_calibration.py::TestCategoryBCalibrationAndCapacity.test_UT_B13_stage1_bounds_accept_and_reject",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_a_b_provenance_calibration.py::TestCategoryBCalibrationAndCapacity.test_UT_B14_stage2_bounds_lower_upper_and_outside",
+      "r11_test_id": "test_a_b_provenance_calibration.py::TestCategoryBCalibrationAndCapacity.test_UT_B14_stage2_bounds_lower_upper_and_outside",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_a_b_provenance_calibration.py::TestCategoryBCalibrationAndCapacity.test_UT_B15_stage3_bounds_lower_upper_and_outside",
+      "r11_test_id": "test_a_b_provenance_calibration.py::TestCategoryBCalibrationAndCapacity.test_UT_B15_stage3_bounds_lower_upper_and_outside",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_a_b_provenance_calibration.py::TestCategoryBCalibrationAndCapacity.test_UT_B16_exact_permitted_tolerance_accepted",
+      "r11_test_id": "test_a_b_provenance_calibration.py::TestCategoryBCalibrationAndCapacity.test_UT_B16_exact_permitted_tolerance_accepted",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_a_b_provenance_calibration.py::TestCategoryBCalibrationAndCapacity.test_UT_B17_main_drift_exceeded_by_one_byte_rejected",
+      "r11_test_id": "test_a_b_provenance_calibration.py::TestCategoryBCalibrationAndCapacity.test_UT_B17_main_drift_exceeded_by_one_byte_rejected",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_a_b_provenance_calibration.py::TestCategoryBCalibrationAndCapacity.test_UT_B18_wal_drift_exceeded_by_one_byte_rejected",
+      "r11_test_id": "test_a_b_provenance_calibration.py::TestCategoryBCalibrationAndCapacity.test_UT_B18_wal_drift_exceeded_by_one_byte_rejected",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_c_cleanup_ownership.py::TestCategoryCCleanupOwnership.test_UT_C01_empty_eligible_directory_calibrates_and_cleans_up",
+      "r11_test_id": "test_c_cleanup_ownership.py::TestCategoryCCleanupOwnership.test_UT_C01_empty_eligible_directory_calibrates_and_cleans_up",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_c_cleanup_ownership.py::TestCategoryCCleanupOwnership.test_UT_C02_preexisting_ownership_marker_refused_and_preserved",
+      "r11_test_id": "test_c_cleanup_ownership.py::TestCategoryCCleanupOwnership.test_UT_C02_preexisting_ownership_marker_refused_and_preserved",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_c_cleanup_ownership.py::TestCategoryCCleanupOwnership.test_UT_C03_preexisting_unrelated_file_refused_and_preserved",
+      "r11_test_id": "test_c_cleanup_ownership.py::TestCategoryCCleanupOwnership.test_UT_C03_preexisting_unrelated_file_refused_and_preserved",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_c_cleanup_ownership.py::TestCategoryCCleanupOwnership.test_UT_C04_preexisting_unrelated_directory_refused_and_preserved",
+      "r11_test_id": "test_c_cleanup_ownership.py::TestCategoryCCleanupOwnership.test_UT_C04_preexisting_unrelated_directory_refused_and_preserved",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_c_cleanup_ownership.py::TestCategoryCCleanupOwnership.test_UT_C05_refused_mount_untouched_when_cleaning_other_owned_mount",
+      "r11_test_id": "test_c_cleanup_ownership.py::TestCategoryCCleanupOwnership.test_UT_C05_refused_mount_untouched_when_cleaning_other_owned_mount",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_c_cleanup_ownership.py::TestCategoryCCleanupOwnership.test_UT_C06_successful_resource_registration_exact_paths",
+      "r11_test_id": "test_c_cleanup_ownership.py::TestCategoryCCleanupOwnership.test_UT_C06_successful_resource_registration_exact_paths",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_c_cleanup_ownership.py::TestCategoryCCleanupOwnership.test_UT_C07_partial_calibration_failure_rolls_back_created_files",
+      "r11_test_id": "test_c_cleanup_ownership.py::TestCategoryCCleanupOwnership.test_UT_C07_partial_calibration_failure_rolls_back_created_files",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_c_cleanup_ownership.py::TestCategoryCCleanupOwnership.test_UT_C08_failure_after_metadata_creation_rolls_back_metadata",
+      "r11_test_id": "test_c_cleanup_ownership.py::TestCategoryCCleanupOwnership.test_UT_C08_failure_after_metadata_creation_rolls_back_metadata",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_c_cleanup_ownership.py::TestCategoryCCleanupOwnership.test_UT_C09_failure_after_filler_registration_rolls_back_all",
+      "r11_test_id": "test_c_cleanup_ownership.py::TestCategoryCCleanupOwnership.test_UT_C09_failure_after_filler_registration_rolls_back_all",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_c_cleanup_ownership.py::TestCategoryCCleanupOwnership.test_UT_C10_stage1_control_mkdir_succeeding_rolls_back_and_fails",
+      "r11_test_id": "test_c_cleanup_ownership.py::TestCategoryCCleanupOwnership.test_UT_C10_stage1_control_mkdir_succeeding_rolls_back_and_fails",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_c_cleanup_ownership.py::TestCategoryCCleanupOwnership.test_UT_C11_unattributed_drydock_schema_dir_preserved_and_flagged",
+      "r11_test_id": "test_c_cleanup_ownership.py::TestCategoryCCleanupOwnership.test_UT_C11_unattributed_drydock_schema_dir_preserved_and_flagged",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_c_cleanup_ownership.py::TestCategoryCCleanupOwnership.test_UT_C12_already_absent_owned_resource_handled_cleanly",
+      "r11_test_id": "test_c_cleanup_ownership.py::TestCategoryCCleanupOwnership.test_UT_C12_already_absent_owned_resource_handled_cleanly",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_c_cleanup_ownership.py::TestCategoryCCleanupOwnership.test_UT_C13_unexpected_directory_in_owned_resources_refused",
+      "r11_test_id": "test_c_cleanup_ownership.py::TestCategoryCCleanupOwnership.test_UT_C13_unexpected_directory_in_owned_resources_refused",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_c_cleanup_ownership.py::TestCategoryCCleanupOwnership.test_UT_C14_cleanup_unlink_exception_recorded",
+      "r11_test_id": "test_c_cleanup_ownership.py::TestCategoryCCleanupOwnership.test_UT_C14_cleanup_unlink_exception_recorded",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_c_cleanup_ownership.py::TestCategoryCCleanupOwnership.test_UT_C15_residual_resource_after_cleanup_fails_scratch_absent",
+      "r11_test_id": "test_c_cleanup_ownership.py::TestCategoryCCleanupOwnership.test_UT_C15_residual_resource_after_cleanup_fails_scratch_absent",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_c_cleanup_ownership.py::TestCategoryCCleanupOwnership.test_UT_C16_invalid_attempt_id_rejected_before_touching_mount",
+      "r11_test_id": "test_c_cleanup_ownership.py::TestCategoryCCleanupOwnership.test_UT_C16_invalid_attempt_id_rejected_before_touching_mount",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_d_e_h_runner_preservation_processes.py::TestCategoryDVerdictAndFirstStop.test_UT_D01_successful_commands_dispatch_all_and_pass",
+      "r11_test_id": "test_d_e_h_runner_preservation_processes.py::TestCategoryDVerdictAndFirstStop.test_UT_D01_successful_commands_dispatch_all_and_pass",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_d_e_h_runner_preservation_processes.py::TestCategoryDVerdictAndFirstStop.test_UT_D02_explicit_fail_stops_immediately_before_cmd2",
+      "r11_test_id": "test_d_e_h_runner_preservation_processes.py::TestCategoryDVerdictAndFirstStop.test_UT_D02_explicit_fail_stops_immediately_before_cmd2",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_d_e_h_runner_preservation_processes.py::TestCategoryDVerdictAndFirstStop.test_UT_D03_explicit_inconclusive_stops_immediately",
+      "r11_test_id": "test_d_e_h_runner_preservation_processes.py::TestCategoryDVerdictAndFirstStop.test_UT_D03_explicit_inconclusive_stops_immediately",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_d_e_h_runner_preservation_processes.py::TestCategoryDVerdictAndFirstStop.test_UT_D04_unexpected_nonzero_exit_classified_inconclusive",
+      "r11_test_id": "test_d_e_h_runner_preservation_processes.py::TestCategoryDVerdictAndFirstStop.test_UT_D04_unexpected_nonzero_exit_classified_inconclusive",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_d_e_h_runner_preservation_processes.py::TestCategoryDVerdictAndFirstStop.test_UT_D05_timeout_stops_and_records_interrupted",
+      "r11_test_id": "test_d_e_h_runner_preservation_processes.py::TestCategoryDVerdictAndFirstStop.test_UT_D05_timeout_stops_and_records_interrupted",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_d_e_h_runner_preservation_processes.py::TestCategoryDVerdictAndFirstStop.test_UT_D06_panic_or_data_race_classified_fail",
+      "r11_test_id": "test_d_e_h_runner_preservation_processes.py::TestCategoryDVerdictAndFirstStop.test_UT_D06_panic_or_data_race_classified_fail",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_d_e_h_runner_preservation_processes.py::TestCategoryDVerdictAndFirstStop.test_UT_D07_conflicting_markers_fail_wins_over_inconclusive",
+      "r11_test_id": "test_d_e_h_runner_preservation_processes.py::TestCategoryDVerdictAndFirstStop.test_UT_D07_conflicting_markers_fail_wins_over_inconclusive",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_d_e_h_runner_preservation_processes.py::TestCategoryDVerdictAndFirstStop.test_UT_D08_prelaunch_binary_mismatch_dispatches_zero_commands",
+      "r11_test_id": "test_d_e_h_runner_preservation_processes.py::TestCategoryDVerdictAndFirstStop.test_UT_D08_prelaunch_binary_mismatch_dispatches_zero_commands",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_d_e_h_runner_preservation_processes.py::TestCategoryDVerdictAndFirstStop.test_UT_D09_identical_binary_hashes_refused_before_dispatch",
+      "r11_test_id": "test_d_e_h_runner_preservation_processes.py::TestCategoryDVerdictAndFirstStop.test_UT_D09_identical_binary_hashes_refused_before_dispatch",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_d_e_h_runner_preservation_processes.py::TestCategoryDVerdictAndFirstStop.test_UT_D10_earlier_fail_preserved_when_cleanup_fails",
+      "r11_test_id": "test_d_e_h_runner_preservation_processes.py::TestCategoryDVerdictAndFirstStop.test_UT_D10_earlier_fail_preserved_when_cleanup_fails",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_d_e_h_runner_preservation_processes.py::TestCategoryDVerdictAndFirstStop.test_UT_D11_earlier_inconclusive_preserved_when_cleanup_fails",
+      "r11_test_id": "test_d_e_h_runner_preservation_processes.py::TestCategoryDVerdictAndFirstStop.test_UT_D11_earlier_inconclusive_preserved_when_cleanup_fails",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_d_e_h_runner_preservation_processes.py::TestCategoryDVerdictAndFirstStop.test_UT_D12_successful_commands_followed_by_seal_failure_returns_nonzero",
+      "r11_test_id": "test_d_e_h_runner_preservation_processes.py::TestCategoryDVerdictAndFirstStop.test_UT_D12_successful_commands_followed_by_seal_failure_returns_nonzero",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_d_e_h_runner_preservation_processes.py::TestCategoryDVerdictAndFirstStop.test_UT_D13_unauthorized_approval_refused_with_exit_2",
+      "r11_test_id": "test_d_e_h_runner_preservation_processes.py::TestCategoryDVerdictAndFirstStop.test_UT_D13_unauthorized_approval_refused_with_exit_2",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_d_e_h_runner_preservation_processes.py::TestCategoryDVerdictAndFirstStop.test_UT_D14_prohibited_serial_recalibration_refused_with_exit_2",
+      "r11_test_id": "test_d_e_h_runner_preservation_processes.py::TestCategoryDVerdictAndFirstStop.test_UT_D14_prohibited_serial_recalibration_refused_with_exit_2",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_d_e_h_runner_preservation_processes.py::TestCategoryEEvidencePreservation.test_UT_E01_cleanup_write_failure_returns_nonzero_on_passing_commands",
+      "r11_test_id": "test_d_e_h_runner_preservation_processes.py::TestCategoryEEvidencePreservation.test_UT_E01_cleanup_write_failure_returns_nonzero_on_passing_commands",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_d_e_h_runner_preservation_processes.py::TestCategoryEEvidencePreservation.test_UT_E02_stop_json_write_failure_still_returns_nonzero_and_seals",
+      "r11_test_id": "test_d_e_h_runner_preservation_processes.py::TestCategoryEEvidencePreservation.test_UT_E02_stop_json_write_failure_still_returns_nonzero_and_seals",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_d_e_h_runner_preservation_processes.py::TestCategoryEEvidencePreservation.test_UT_E03_manifest_readback_failure_caught_by_seal_directory",
+      "r11_test_id": "test_d_e_h_runner_preservation_processes.py::TestCategoryEEvidencePreservation.test_UT_E03_manifest_readback_failure_caught_by_seal_directory",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_d_e_h_runner_preservation_processes.py::TestCategoryEEvidencePreservation.test_UT_E04_external_launch_rejects_missing_manifest",
+      "r11_test_id": "test_d_e_h_runner_preservation_processes.py::TestCategoryEEvidencePreservation.test_UT_E04_external_launch_rejects_missing_manifest",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_d_e_h_runner_preservation_processes.py::TestCategoryEEvidencePreservation.test_UT_E05_external_launch_rejects_stdout_manifest_digest_mismatch",
+      "r11_test_id": "test_d_e_h_runner_preservation_processes.py::TestCategoryEEvidencePreservation.test_UT_E05_external_launch_rejects_stdout_manifest_digest_mismatch",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_d_e_h_runner_preservation_processes.py::TestCategoryEEvidencePreservation.test_UT_E06_external_launch_rejects_nonzero_runner_exit_even_if_manifest_valid",
+      "r11_test_id": "test_d_e_h_runner_preservation_processes.py::TestCategoryEEvidencePreservation.test_UT_E06_external_launch_rejects_nonzero_runner_exit_even_if_manifest_valid",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_d_e_h_runner_preservation_processes.py::TestCategoryEEvidencePreservation.test_UT_E07_external_launch_accepts_valid_manifest_and_exit_0",
+      "r11_test_id": "test_d_e_h_runner_preservation_processes.py::TestCategoryEEvidencePreservation.test_UT_E07_external_launch_accepts_valid_manifest_and_exit_0",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_d_e_h_runner_preservation_processes.py::TestCategoryEEvidencePreservation.test_UT_E08_manifest_rejects_missing_extra_duplicate_and_tampered_entries",
+      "r11_test_id": "test_d_e_h_runner_preservation_processes.py::TestCategoryEEvidencePreservation.test_UT_E08_manifest_rejects_missing_extra_duplicate_and_tampered_entries",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_d_e_h_runner_preservation_processes.py::TestCategoryEEvidencePreservation.test_UT_E09_empty_required_evidence_file_rejected",
+      "r11_test_id": "test_d_e_h_runner_preservation_processes.py::TestCategoryEEvidencePreservation.test_UT_E09_empty_required_evidence_file_rejected",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_d_e_h_runner_preservation_processes.py::TestCategoryEEvidencePreservation.test_UT_E10_partial_evidence_after_interruption_is_preserved_and_sealed",
+      "r11_test_id": "test_d_e_h_runner_preservation_processes.py::TestCategoryEEvidencePreservation.test_UT_E10_partial_evidence_after_interruption_is_preserved_and_sealed",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_d_e_h_runner_preservation_processes.py::TestCategoryHExceptionalProcessAccounting.test_UT_H01_normal_completion_all_outer_and_helper_groups_absent",
+      "r11_test_id": "test_d_e_h_runner_preservation_processes.py::TestCategoryHExceptionalProcessAccounting.test_UT_H01_normal_completion_all_outer_and_helper_groups_absent",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_d_e_h_runner_preservation_processes.py::TestCategoryHExceptionalProcessAccounting.test_UT_H02_outer_timeout_terminates_both_outer_and_helper_groups",
+      "r11_test_id": "test_d_e_h_runner_preservation_processes.py::TestCategoryHExceptionalProcessAccounting.test_UT_H02_outer_timeout_terminates_both_outer_and_helper_groups",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_d_e_h_runner_preservation_processes.py::TestCategoryHExceptionalProcessAccounting.test_UT_H03_outer_group_absent_but_helper_survives_fails_cleanup",
+      "r11_test_id": "test_d_e_h_runner_preservation_processes.py::TestCategoryHExceptionalProcessAccounting.test_UT_H03_outer_group_absent_but_helper_survives_fails_cleanup",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_d_e_h_runner_preservation_processes.py::TestCategoryHExceptionalProcessAccounting.test_UT_H04_malformed_helper_groups_ledger_flagged",
+      "r11_test_id": "test_d_e_h_runner_preservation_processes.py::TestCategoryHExceptionalProcessAccounting.test_UT_H04_malformed_helper_groups_ledger_flagged",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_d_e_h_runner_preservation_processes.py::TestCategoryHExceptionalProcessAccounting.test_UT_H05_helper_killpg_permission_error_recorded",
+      "r11_test_id": "test_d_e_h_runner_preservation_processes.py::TestCategoryHExceptionalProcessAccounting.test_UT_H05_helper_killpg_permission_error_recorded",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_d_e_h_runner_preservation_processes.py::TestCategoryHExceptionalProcessAccounting.test_UT_H06_outer_group_surviving_after_termination_flagged",
+      "r11_test_id": "test_d_e_h_runner_preservation_processes.py::TestCategoryHExceptionalProcessAccounting.test_UT_H06_outer_group_surviving_after_termination_flagged",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_f_g_attribution_reconciliation.py::TestCategoryFGAttributionAndSyntheticReconciliation.test_UT_G01_complete_valid_synthetic_dataset_passes_reconciliation",
+      "r11_test_id": "test_f_g_attribution_reconciliation.py::TestCategoryFGAttributionAndSyntheticReconciliation.test_UT_G01_complete_valid_synthetic_dataset_passes_reconciliation",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_f_g_attribution_reconciliation.py::TestCategoryFGAttributionAndSyntheticReconciliation.test_UT_F01_incorrect_cmd_id_on_cell_rejected",
+      "r11_test_id": "test_f_g_attribution_reconciliation.py::TestCategoryFGAttributionAndSyntheticReconciliation.test_UT_F01_incorrect_cmd_id_on_cell_rejected",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_f_g_attribution_reconciliation.py::TestCategoryFGAttributionAndSyntheticReconciliation.test_UT_F02_unknown_cmd_id_rejected",
+      "r11_test_id": "test_f_g_attribution_reconciliation.py::TestCategoryFGAttributionAndSyntheticReconciliation.test_UT_F02_unknown_cmd_id_rejected",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_f_g_attribution_reconciliation.py::TestCategoryFGAttributionAndSyntheticReconciliation.test_UT_F03_unknown_event_kind_rejected",
+      "r11_test_id": "test_f_g_attribution_reconciliation.py::TestCategoryFGAttributionAndSyntheticReconciliation.test_UT_F03_unknown_event_kind_rejected",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_f_g_attribution_reconciliation.py::TestCategoryFGAttributionAndSyntheticReconciliation.test_UT_F04_missing_event_kind_rejected",
+      "r11_test_id": "test_f_g_attribution_reconciliation.py::TestCategoryFGAttributionAndSyntheticReconciliation.test_UT_F04_missing_event_kind_rejected",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_f_g_attribution_reconciliation.py::TestCategoryFGAttributionAndSyntheticReconciliation.test_UT_F05_unknown_case_id_rejected",
+      "r11_test_id": "test_f_g_attribution_reconciliation.py::TestCategoryFGAttributionAndSyntheticReconciliation.test_UT_F05_unknown_case_id_rejected",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_f_g_attribution_reconciliation.py::TestCategoryFGAttributionAndSyntheticReconciliation.test_UT_F06_null_copy_events_array_rejected_without_crash",
+      "r11_test_id": "test_f_g_attribution_reconciliation.py::TestCategoryFGAttributionAndSyntheticReconciliation.test_UT_F06_null_copy_events_array_rejected_without_crash",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_f_g_attribution_reconciliation.py::TestCategoryFGAttributionAndSyntheticReconciliation.test_UT_F07_copy_obs_under_ROW_E_rejected",
+      "r11_test_id": "test_f_g_attribution_reconciliation.py::TestCategoryFGAttributionAndSyntheticReconciliation.test_UT_F07_copy_obs_under_ROW_E_rejected",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_f_g_attribution_reconciliation.py::TestCategoryFGAttributionAndSyntheticReconciliation.test_UT_F08_exhaustion_under_ROW_E_COPY_OBS_rejected",
+      "r11_test_id": "test_f_g_attribution_reconciliation.py::TestCategoryFGAttributionAndSyntheticReconciliation.test_UT_F08_exhaustion_under_ROW_E_COPY_OBS_rejected",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_f_g_attribution_reconciliation.py::TestCategoryFGAttributionAndSyntheticReconciliation.test_UT_F09_unattributed_pid_rejected",
+      "r11_test_id": "test_f_g_attribution_reconciliation.py::TestCategoryFGAttributionAndSyntheticReconciliation.test_UT_F09_unattributed_pid_rejected",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_f_g_attribution_reconciliation.py::TestCategoryFGAttributionAndSyntheticReconciliation.test_UT_F10_missing_row_b_denial_rejected",
+      "r11_test_id": "test_f_g_attribution_reconciliation.py::TestCategoryFGAttributionAndSyntheticReconciliation.test_UT_F10_missing_row_b_denial_rejected",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_f_g_attribution_reconciliation.py::TestCategoryFGAttributionAndSyntheticReconciliation.test_UT_F11_duplicate_row_b_denial_rejected",
+      "r11_test_id": "test_f_g_attribution_reconciliation.py::TestCategoryFGAttributionAndSyntheticReconciliation.test_UT_F11_duplicate_row_b_denial_rejected",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_f_g_attribution_reconciliation.py::TestCategoryFGAttributionAndSyntheticReconciliation.test_UT_F12_wrong_row_b_rejection_boundary_rejected",
+      "r11_test_id": "test_f_g_attribution_reconciliation.py::TestCategoryFGAttributionAndSyntheticReconciliation.test_UT_F12_wrong_row_b_rejection_boundary_rejected",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_f_g_attribution_reconciliation.py::TestCategoryFGAttributionAndSyntheticReconciliation.test_UT_F13_incorrect_helper_role_rejected",
+      "r11_test_id": "test_f_g_attribution_reconciliation.py::TestCategoryFGAttributionAndSyntheticReconciliation.test_UT_F13_incorrect_helper_role_rejected",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_f_g_attribution_reconciliation.py::TestCategoryFGAttributionAndSyntheticReconciliation.test_UT_F14_duplicate_helper_completion_rejected",
+      "r11_test_id": "test_f_g_attribution_reconciliation.py::TestCategoryFGAttributionAndSyntheticReconciliation.test_UT_F14_duplicate_helper_completion_rejected",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_f_g_attribution_reconciliation.py::TestCategoryFGAttributionAndSyntheticReconciliation.test_UT_F15_invalid_copy_event_order_in_stage3_rejected",
+      "r11_test_id": "test_f_g_attribution_reconciliation.py::TestCategoryFGAttributionAndSyntheticReconciliation.test_UT_F15_invalid_copy_event_order_in_stage3_rejected",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_f_g_attribution_reconciliation.py::TestCategoryFGAttributionAndSyntheticReconciliation.test_UT_F16_stage2_copied_bytes_boundary_zero_rejected",
+      "r11_test_id": "test_f_g_attribution_reconciliation.py::TestCategoryFGAttributionAndSyntheticReconciliation.test_UT_F16_stage2_copied_bytes_boundary_zero_rejected",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_f_g_attribution_reconciliation.py::TestCategoryFGAttributionAndSyntheticReconciliation.test_UT_F17_paired_ROW_E_vs_copy_obs_errno_mismatch_rejected",
+      "r11_test_id": "test_f_g_attribution_reconciliation.py::TestCategoryFGAttributionAndSyntheticReconciliation.test_UT_F17_paired_ROW_E_vs_copy_obs_errno_mismatch_rejected",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_f_g_attribution_reconciliation.py::TestCategoryFGAttributionAndSyntheticReconciliation.test_UT_F18_fixture_size_drift_beyond_tolerance_rejected",
+      "r11_test_id": "test_f_g_attribution_reconciliation.py::TestCategoryFGAttributionAndSyntheticReconciliation.test_UT_F18_fixture_size_drift_beyond_tolerance_rejected",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_f_g_attribution_reconciliation.py::TestCategoryFGAttributionAndSyntheticReconciliation.test_UT_F19_missing_cleanup_json_rejected",
+      "r11_test_id": "test_f_g_attribution_reconciliation.py::TestCategoryFGAttributionAndSyntheticReconciliation.test_UT_F19_missing_cleanup_json_rejected",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_f_g_attribution_reconciliation.py::TestCategoryFGAttributionAndSyntheticReconciliation.test_UT_F20_surviving_helper_group_in_cleanup_json_rejected",
+      "r11_test_id": "test_f_g_attribution_reconciliation.py::TestCategoryFGAttributionAndSyntheticReconciliation.test_UT_F20_surviving_helper_group_in_cleanup_json_rejected",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_f_g_attribution_reconciliation.py::TestCategoryFGAttributionAndSyntheticReconciliation.test_UT_F21_external_exit_status_disagreement_rejected",
+      "r11_test_id": "test_f_g_attribution_reconciliation.py::TestCategoryFGAttributionAndSyntheticReconciliation.test_UT_F21_external_exit_status_disagreement_rejected",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_f_g_attribution_reconciliation.py::TestCategoryFGAttributionAndSyntheticReconciliation.test_UT_F22_parity_snapshot_mismatch_rejected",
+      "r11_test_id": "test_f_g_attribution_reconciliation.py::TestCategoryFGAttributionAndSyntheticReconciliation.test_UT_F22_parity_snapshot_mismatch_rejected",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_f_g_attribution_reconciliation.py::TestCategoryFGAttributionAndSyntheticReconciliation.test_UT_F23_parity_observation_under_ordinary_command_rejected",
+      "r11_test_id": "test_f_g_attribution_reconciliation.py::TestCategoryFGAttributionAndSyntheticReconciliation.test_UT_F23_parity_observation_under_ordinary_command_rejected",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_f_g_attribution_reconciliation.py::TestCategoryFGAttributionAndSyntheticReconciliation.test_UT_H07_missing_helper_completion_record_rejected",
+      "r11_test_id": "test_f_g_attribution_reconciliation.py::TestCategoryFGAttributionAndSyntheticReconciliation.test_UT_H07_missing_helper_completion_record_rejected",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_f_g_attribution_reconciliation.py::TestCategoryFGAttributionAndSyntheticReconciliation.test_UT_H08_empty_required_evidence_file_rejected_by_reconciler",
+      "r11_test_id": "test_f_g_attribution_reconciliation.py::TestCategoryFGAttributionAndSyntheticReconciliation.test_UT_H08_empty_required_evidence_file_rejected_by_reconciler",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_r8_targeted_regressions.py::TestR8AHelperRegistrationReconciliation.test_UT_R8_A01_valid_complete_registration_ledger_passes",
+      "r11_test_id": "test_r8_targeted_regressions.py::TestR8AHelperRegistrationReconciliation.test_UT_R8_A01_valid_complete_registration_ledger_passes",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_r8_targeted_regressions.py::TestR8AHelperRegistrationReconciliation.test_UT_R8_A02_missing_helper_groups_ledger_rejected",
+      "r11_test_id": "test_r8_targeted_regressions.py::TestR8AHelperRegistrationReconciliation.test_UT_R8_A02_missing_helper_groups_ledger_rejected",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_r8_targeted_regressions.py::TestR8AHelperRegistrationReconciliation.test_UT_R8_A03_empty_required_helper_groups_ledger_rejected",
+      "r11_test_id": "test_r8_targeted_regressions.py::TestR8AHelperRegistrationReconciliation.test_UT_R8_A03_empty_required_helper_groups_ledger_rejected",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_r8_targeted_regressions.py::TestR8AHelperRegistrationReconciliation.test_UT_R8_A04_missing_single_registration_rejected",
+      "r11_test_id": "test_r8_targeted_regressions.py::TestR8AHelperRegistrationReconciliation.test_UT_R8_A04_missing_single_registration_rejected",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_r8_targeted_regressions.py::TestR8AHelperRegistrationReconciliation.test_UT_R8_A05_duplicate_registration_rejected",
+      "r11_test_id": "test_r8_targeted_regressions.py::TestR8AHelperRegistrationReconciliation.test_UT_R8_A05_duplicate_registration_rejected",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_r8_targeted_regressions.py::TestR8AHelperRegistrationReconciliation.test_UT_R8_A06_unexpected_extra_registration_rejected",
+      "r11_test_id": "test_r8_targeted_regressions.py::TestR8AHelperRegistrationReconciliation.test_UT_R8_A06_unexpected_extra_registration_rejected",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_r8_targeted_regressions.py::TestR8AHelperRegistrationReconciliation.test_UT_R8_A07_incorrect_command_on_registration_rejected",
+      "r11_test_id": "test_r8_targeted_regressions.py::TestR8AHelperRegistrationReconciliation.test_UT_R8_A07_incorrect_command_on_registration_rejected",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_r8_targeted_regressions.py::TestR8AHelperRegistrationReconciliation.test_UT_R8_A08_incorrect_case_on_registration_rejected",
+      "r11_test_id": "test_r8_targeted_regressions.py::TestR8AHelperRegistrationReconciliation.test_UT_R8_A08_incorrect_case_on_registration_rejected",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_r8_targeted_regressions.py::TestR8AHelperRegistrationReconciliation.test_UT_R8_A09_incorrect_helper_role_on_registration_rejected",
+      "r11_test_id": "test_r8_targeted_regressions.py::TestR8AHelperRegistrationReconciliation.test_UT_R8_A09_incorrect_helper_role_on_registration_rejected",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_r8_targeted_regressions.py::TestR8AHelperRegistrationReconciliation.test_UT_R8_A10_inconsistent_pid_between_registration_and_completion_rejected",
+      "r11_test_id": "test_r8_targeted_regressions.py::TestR8AHelperRegistrationReconciliation.test_UT_R8_A10_inconsistent_pid_between_registration_and_completion_rejected",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_r8_targeted_regressions.py::TestR8AHelperRegistrationReconciliation.test_UT_R8_A11_inconsistent_pgid_not_equal_pid_rejected",
+      "r11_test_id": "test_r8_targeted_regressions.py::TestR8AHelperRegistrationReconciliation.test_UT_R8_A11_inconsistent_pgid_not_equal_pid_rejected",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_r8_targeted_regressions.py::TestR8AHelperRegistrationReconciliation.test_UT_R8_A12_missing_mandatory_registration_field_rejected",
+      "r11_test_id": "test_r8_targeted_regressions.py::TestR8AHelperRegistrationReconciliation.test_UT_R8_A12_missing_mandatory_registration_field_rejected",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_r8_targeted_regressions.py::TestR8AHelperRegistrationReconciliation.test_UT_R8_A13_malformed_json_in_registration_ledger_rejected",
+      "r11_test_id": "test_r8_targeted_regressions.py::TestR8AHelperRegistrationReconciliation.test_UT_R8_A13_malformed_json_in_registration_ledger_rejected",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_r8_targeted_regressions.py::TestR8AHelperRegistrationReconciliation.test_UT_R8_A14_registration_without_completion_rejected",
+      "r11_test_id": "test_r8_targeted_regressions.py::TestR8AHelperRegistrationReconciliation.test_UT_R8_A14_registration_without_completion_rejected",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_r8_targeted_regressions.py::TestR8AHelperRegistrationReconciliation.test_UT_R8_A15_completion_without_registration_rejected",
+      "r11_test_id": "test_r8_targeted_regressions.py::TestR8AHelperRegistrationReconciliation.test_UT_R8_A15_completion_without_registration_rejected",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_r8_targeted_regressions.py::TestR8AHelperRegistrationReconciliation.test_UT_R8_A16_inconsistent_cleanup_helper_groups_rejected",
+      "r11_test_id": "test_r8_targeted_regressions.py::TestR8AHelperRegistrationReconciliation.test_UT_R8_A16_inconsistent_cleanup_helper_groups_rejected",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_r8_targeted_regressions.py::TestR8AHelperRegistrationReconciliation.test_UT_R8_A17_correct_total_44_with_swapped_individual_pids_rejected",
+      "r11_test_id": "test_r8_targeted_regressions.py::TestR8AHelperRegistrationReconciliation.test_UT_R8_A17_correct_total_44_with_swapped_individual_pids_rejected",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_r8_targeted_regressions.py::TestR8BImmediateFirstStop.test_UT_R8_B01_zero_exit_with_skipped_test_stops_before_cmd2",
+      "r11_test_id": "test_r8_targeted_regressions.py::TestR8BImmediateFirstStop.test_UT_R8_B01_zero_exit_with_skipped_test_stops_before_cmd2",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_r8_targeted_regressions.py::TestR8BImmediateFirstStop.test_UT_R8_B02_zero_exit_with_no_tests_run_stops_before_cmd2",
+      "r11_test_id": "test_r8_targeted_regressions.py::TestR8BImmediateFirstStop.test_UT_R8_B02_zero_exit_with_no_tests_run_stops_before_cmd2",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_r8_targeted_regressions.py::TestR8BImmediateFirstStop.test_UT_R8_B03_empty_required_command_log_stops_before_cmd2",
+      "r11_test_id": "test_r8_targeted_regressions.py::TestR8BImmediateFirstStop.test_UT_R8_B03_empty_required_command_log_stops_before_cmd2",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_r8_targeted_regressions.py::TestR8BImmediateFirstStop.test_UT_R8_B04_malformed_helper_ledger_during_command_stops_before_cmd2",
+      "r11_test_id": "test_r8_targeted_regressions.py::TestR8BImmediateFirstStop.test_UT_R8_B04_malformed_helper_ledger_during_command_stops_before_cmd2",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_r8_targeted_regressions.py::TestR8BImmediateFirstStop.test_UT_R8_B05_missing_applicable_helper_registration_stops_before_cmd2",
+      "r11_test_id": "test_r8_targeted_regressions.py::TestR8BImmediateFirstStop.test_UT_R8_B05_missing_applicable_helper_registration_stops_before_cmd2",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_r8_targeted_regressions.py::TestR8BImmediateFirstStop.test_UT_R8_B06_missing_applicable_completion_record_stops_before_cmd2",
+      "r11_test_id": "test_r8_targeted_regressions.py::TestR8BImmediateFirstStop.test_UT_R8_B06_missing_applicable_completion_record_stops_before_cmd2",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_r8_targeted_regressions.py::TestR8BImmediateFirstStop.test_UT_R8_B07_unexpected_helper_on_non_helper_command_stops_before_cmd2",
+      "r11_test_id": "test_r8_targeted_regressions.py::TestR8BImmediateFirstStop.test_UT_R8_B07_unexpected_helper_on_non_helper_command_stops_before_cmd2",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_r8_targeted_regressions.py::TestR8BImmediateFirstStop.test_UT_R8_B08_earlier_fail_followed_by_admin_error_preserves_fail_and_stops",
+      "r11_test_id": "test_r8_targeted_regressions.py::TestR8BImmediateFirstStop.test_UT_R8_B08_earlier_fail_followed_by_admin_error_preserves_fail_and_stops",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_r8_targeted_regressions.py::TestR8BImmediateFirstStop.test_UT_R8_B09_legitimate_non_helper_command_with_absent_ledger_passes_and_advances",
+      "r11_test_id": "test_r8_targeted_regressions.py::TestR8BImmediateFirstStop.test_UT_R8_B09_legitimate_non_helper_command_with_absent_ledger_passes_and_advances",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_r8_targeted_regressions.py::TestR8CExceptionalPreservation.test_UT_R8_C01_registration_evidence_unavailable_cannot_pass",
+      "r11_test_id": "test_r8_targeted_regressions.py::TestR8CExceptionalPreservation.test_UT_R8_C01_registration_evidence_unavailable_cannot_pass",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_r8_targeted_regressions.py::TestR8CExceptionalPreservation.test_UT_R8_C02_partial_registration_count_cannot_pass",
+      "r11_test_id": "test_r8_targeted_regressions.py::TestR8CExceptionalPreservation.test_UT_R8_C02_partial_registration_count_cannot_pass",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_r8_targeted_regressions.py::TestR8CExceptionalPreservation.test_UT_R8_C03_incomplete_helper_accounting_marks_cleanup_incomplete",
+      "r11_test_id": "test_r8_targeted_regressions.py::TestR8CExceptionalPreservation.test_UT_R8_C03_incomplete_helper_accounting_marks_cleanup_incomplete",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_r9_runner_identity_regressions.py::TestR9ASelectedTestIdentity.test_UT_R9_A01_exact_expected_top_level_test_passes",
+      "r11_test_id": "test_r9_runner_identity_regressions.py::TestR9ASelectedTestIdentity.test_UT_R9_A01_exact_expected_top_level_test_passes",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_r9_runner_identity_regressions.py::TestR9ASelectedTestIdentity.test_UT_R9_A02_expected_test_with_nested_subtests_passes",
+      "r11_test_id": "test_r9_runner_identity_regressions.py::TestR9ASelectedTestIdentity.test_UT_R9_A02_expected_test_with_nested_subtests_passes",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_r9_runner_identity_regressions.py::TestR9ASelectedTestIdentity.test_UT_R9_A03_all_ten_approved_matrix_command_patterns_accepted",
+      "r11_test_id": "test_r9_runner_identity_regressions.py::TestR9ASelectedTestIdentity.test_UT_R9_A03_all_ten_approved_matrix_command_patterns_accepted",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_r9_runner_identity_regressions.py::TestR9ASelectedTestIdentity.test_UT_R9_A04_unrelated_successful_test_marker_rejected",
+      "r11_test_id": "test_r9_runner_identity_regressions.py::TestR9ASelectedTestIdentity.test_UT_R9_A04_unrelated_successful_test_marker_rejected",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_r9_runner_identity_regressions.py::TestR9ASelectedTestIdentity.test_UT_R9_A05_similarly_named_unrelated_test_rejected",
+      "r11_test_id": "test_r9_runner_identity_regressions.py::TestR9ASelectedTestIdentity.test_UT_R9_A05_similarly_named_unrelated_test_rejected",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_r9_runner_identity_regressions.py::TestR9ASelectedTestIdentity.test_UT_R9_A06_required_top_level_test_absent_rejected",
+      "r11_test_id": "test_r9_runner_identity_regressions.py::TestR9ASelectedTestIdentity.test_UT_R9_A06_required_top_level_test_absent_rejected",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_r9_runner_identity_regressions.py::TestR9ASelectedTestIdentity.test_UT_R9_A07_subtest_only_pass_without_top_level_rejected",
+      "r11_test_id": "test_r9_runner_identity_regressions.py::TestR9ASelectedTestIdentity.test_UT_R9_A07_subtest_only_pass_without_top_level_rejected",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_r9_runner_identity_regressions.py::TestR9ASelectedTestIdentity.test_UT_R9_A08_empty_required_output_rejected",
+      "r11_test_id": "test_r9_runner_identity_regressions.py::TestR9ASelectedTestIdentity.test_UT_R9_A08_empty_required_output_rejected",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_r9_runner_identity_regressions.py::TestR9ASelectedTestIdentity.test_UT_R9_A09_zero_exit_no_tests_to_run_rejected",
+      "r11_test_id": "test_r9_runner_identity_regressions.py::TestR9ASelectedTestIdentity.test_UT_R9_A09_zero_exit_no_tests_to_run_rejected",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_r9_runner_identity_regressions.py::TestR9ASelectedTestIdentity.test_UT_R9_A10_skipped_top_level_test_rejected",
+      "r11_test_id": "test_r9_runner_identity_regressions.py::TestR9ASelectedTestIdentity.test_UT_R9_A10_skipped_top_level_test_rejected",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_r9_runner_identity_regressions.py::TestR9ASelectedTestIdentity.test_UT_R9_A11_skipped_mandatory_subtest_rejected",
+      "r11_test_id": "test_r9_runner_identity_regressions.py::TestR9ASelectedTestIdentity.test_UT_R9_A11_skipped_mandatory_subtest_rejected",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_r9_runner_identity_regressions.py::TestR9ASelectedTestIdentity.test_UT_R9_A12_missing_mandatory_regression_selection_rejected",
+      "r11_test_id": "test_r9_runner_identity_regressions.py::TestR9ASelectedTestIdentity.test_UT_R9_A12_missing_mandatory_regression_selection_rejected",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_r9_runner_identity_regressions.py::TestR9ASelectedTestIdentity.test_UT_R9_A13_earlier_substantive_fail_preserved_over_admin_discrepancies",
+      "r11_test_id": "test_r9_runner_identity_regressions.py::TestR9ASelectedTestIdentity.test_UT_R9_A13_earlier_substantive_fail_preserved_over_admin_discrepancies",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_r9_runner_identity_regressions.py::TestR9BHelperIdentityAgreement.test_UT_R9_B01_complete_correct_registrations_and_completions_pass",
+      "r11_test_id": "test_r9_runner_identity_regressions.py::TestR9BHelperIdentityAgreement.test_UT_R9_B01_complete_correct_registrations_and_completions_pass",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_r9_runner_identity_regressions.py::TestR9BHelperIdentityAgreement.test_UT_R9_B02_correct_reg_count_wrong_case_rejected",
+      "r11_test_id": "test_r9_runner_identity_regressions.py::TestR9BHelperIdentityAgreement.test_UT_R9_B02_correct_reg_count_wrong_case_rejected",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_r9_runner_identity_regressions.py::TestR9BHelperIdentityAgreement.test_UT_R9_B03_correct_wait_count_wrong_case_rejected",
+      "r11_test_id": "test_r9_runner_identity_regressions.py::TestR9BHelperIdentityAgreement.test_UT_R9_B03_correct_wait_count_wrong_case_rejected",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_r9_runner_identity_regressions.py::TestR9BHelperIdentityAgreement.test_UT_R9_B04_correct_counts_wrong_role_rejected",
+      "r11_test_id": "test_r9_runner_identity_regressions.py::TestR9BHelperIdentityAgreement.test_UT_R9_B04_correct_counts_wrong_role_rejected",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_r9_runner_identity_regressions.py::TestR9BHelperIdentityAgreement.test_UT_R9_B05_correct_counts_swapped_pids_rejected",
+      "r11_test_id": "test_r9_runner_identity_regressions.py::TestR9BHelperIdentityAgreement.test_UT_R9_B05_correct_counts_swapped_pids_rejected",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_r9_runner_identity_regressions.py::TestR9BHelperIdentityAgreement.test_UT_R9_B06_record_from_different_cmd_id_cannot_satisfy_obligation",
+      "r11_test_id": "test_r9_runner_identity_regressions.py::TestR9BHelperIdentityAgreement.test_UT_R9_B06_record_from_different_cmd_id_cannot_satisfy_obligation",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_r9_runner_identity_regressions.py::TestR9BHelperIdentityAgreement.test_UT_R9_B07_duplicate_registration_replacing_required_rejected",
+      "r11_test_id": "test_r9_runner_identity_regressions.py::TestR9BHelperIdentityAgreement.test_UT_R9_B07_duplicate_registration_replacing_required_rejected",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_r9_runner_identity_regressions.py::TestR9BHelperIdentityAgreement.test_UT_R9_B08_duplicate_completion_replacing_required_rejected",
+      "r11_test_id": "test_r9_runner_identity_regressions.py::TestR9BHelperIdentityAgreement.test_UT_R9_B08_duplicate_completion_replacing_required_rejected",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_r9_runner_identity_regressions.py::TestR9BHelperIdentityAgreement.test_UT_R9_B09_reg_and_wait_key_mismatch_rejected",
+      "r11_test_id": "test_r9_runner_identity_regressions.py::TestR9BHelperIdentityAgreement.test_UT_R9_B09_reg_and_wait_key_mismatch_rejected",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_r9_runner_identity_regressions.py::TestR9BHelperIdentityAgreement.test_UT_R9_B10_missing_required_completion_rejected",
+      "r11_test_id": "test_r9_runner_identity_regressions.py::TestR9BHelperIdentityAgreement.test_UT_R9_B10_missing_required_completion_rejected",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_r9_runner_identity_regressions.py::TestR9BHelperIdentityAgreement.test_UT_R9_B11_malformed_registration_rejected",
+      "r11_test_id": "test_r9_runner_identity_regressions.py::TestR9BHelperIdentityAgreement.test_UT_R9_B11_malformed_registration_rejected",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_r9_runner_identity_regressions.py::TestR9BHelperIdentityAgreement.test_UT_R9_B12_malformed_completion_nonzero_exit_rejected",
+      "r11_test_id": "test_r9_runner_identity_regressions.py::TestR9BHelperIdentityAgreement.test_UT_R9_B12_malformed_completion_nonzero_exit_rejected",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_r9_runner_identity_regressions.py::TestR9BHelperIdentityAgreement.test_UT_R9_B13_incomplete_helper_gone_false_rejected",
+      "r11_test_id": "test_r9_runner_identity_regressions.py::TestR9BHelperIdentityAgreement.test_UT_R9_B13_incomplete_helper_gone_false_rejected",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_r9_runner_identity_regressions.py::TestR9BHelperIdentityAgreement.test_UT_R9_B14_unresolved_cleanup_error_rejected",
+      "r11_test_id": "test_r9_runner_identity_regressions.py::TestR9BHelperIdentityAgreement.test_UT_R9_B14_unresolved_cleanup_error_rejected",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_r9_runner_identity_regressions.py::TestR9BHelperIdentityAgreement.test_UT_R9_B15_legitimate_zero_helper_command_passes",
+      "r11_test_id": "test_r9_runner_identity_regressions.py::TestR9BHelperIdentityAgreement.test_UT_R9_B15_legitimate_zero_helper_command_passes",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_r9_runner_identity_regressions.py::TestR9BHelperIdentityAgreement.test_UT_R9_B16_unexpected_helper_wait_on_zero_helper_command_rejected",
+      "r11_test_id": "test_r9_runner_identity_regressions.py::TestR9BHelperIdentityAgreement.test_UT_R9_B16_unexpected_helper_wait_on_zero_helper_command_rejected",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_r9_runner_identity_regressions.py::TestR9CFirstStopIntegration.test_UT_R9_C01_valid_first_command_permits_second_command",
+      "r11_test_id": "test_r9_runner_identity_regressions.py::TestR9CFirstStopIntegration.test_UT_R9_C01_valid_first_command_permits_second_command",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_r9_runner_identity_regressions.py::TestR9CFirstStopIntegration.test_UT_R9_C02_test_identity_mismatch_prevents_second_command",
+      "r11_test_id": "test_r9_runner_identity_regressions.py::TestR9CFirstStopIntegration.test_UT_R9_C02_test_identity_mismatch_prevents_second_command",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_r9_runner_identity_regressions.py::TestR9CFirstStopIntegration.test_UT_R9_C03_count_preserving_helper_pid_swap_prevents_second_command",
+      "r11_test_id": "test_r9_runner_identity_regressions.py::TestR9CFirstStopIntegration.test_UT_R9_C03_count_preserving_helper_pid_swap_prevents_second_command",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_r9_runner_identity_regressions.py::TestR9CFirstStopIntegration.test_UT_R9_C04_missing_mandatory_helper_evidence_prevents_second_command",
+      "r11_test_id": "test_r9_runner_identity_regressions.py::TestR9CFirstStopIntegration.test_UT_R9_C04_missing_mandatory_helper_evidence_prevents_second_command",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_r9_runner_identity_regressions.py::TestR9CFirstStopIntegration.test_UT_R9_C05_earlier_fail_preserved_and_prevents_second_command",
+      "r11_test_id": "test_r9_runner_identity_regressions.py::TestR9CFirstStopIntegration.test_UT_R9_C05_earlier_fail_preserved_and_prevents_second_command",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R9",
+      "original_test_id": "test_r9_runner_identity_regressions.py::TestR9CFirstStopIntegration.test_UT_R9_C06_partial_evidence_preserved_and_sealed_on_first_stop",
+      "r11_test_id": "test_r9_runner_identity_regressions.py::TestR9CFirstStopIntegration.test_UT_R9_C06_partial_evidence_preserved_and_sealed_on_first_stop",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R9; synthetic_builder.py updated only to supply mandatory R10/R11 raw filesystem observation fields.",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "C1-A3",
+      "original_test_id": "test_c1a3_components.py::TestSection7ACLIAndProvenance.test_7A_01_valid_complete_execute_cli_with_mocked_dispatch",
+      "r11_test_id": "test_r10_c1a3_corrections_and_properties.py::TestGroupDCLIAndOperationalHandoff + test_r11_integration_and_fault_injection.py::TestR11EndToEndScenariosAX",
+      "disposition": "consolidated_and_strengthened",
+      "justification": "C1-A3 administrative assertions preserved and strengthened in R10/R11 with authoritative approval reconciliation (C1A3-04), 7-state APFS lifecycle (C1A3-05), immutable staging (R10-04), persistent attempt ledger (R10-05), and full coordinator integration (R10-02).",
+      "strength_assessment": "stronger"
+    },
+    {
+      "origin_suite": "C1-A3",
+      "original_test_id": "test_c1a3_components.py::TestSection7ACLIAndProvenance.test_7A_02_validate_only_cli_never_dispatches_and_is_distinct_from_execute",
+      "r11_test_id": "test_r10_c1a3_corrections_and_properties.py::TestGroupDCLIAndOperationalHandoff + test_r11_integration_and_fault_injection.py::TestR11EndToEndScenariosAX",
+      "disposition": "consolidated_and_strengthened",
+      "justification": "C1-A3 administrative assertions preserved and strengthened in R10/R11 with authoritative approval reconciliation (C1A3-04), 7-state APFS lifecycle (C1A3-05), immutable staging (R10-04), persistent attempt ledger (R10-05), and full coordinator integration (R10-02).",
+      "strength_assessment": "stronger"
+    },
+    {
+      "origin_suite": "C1-A3",
+      "original_test_id": "test_c1a3_components.py::TestSection7ACLIAndProvenance.test_7A_03_nonzero_mocked_dispatch_distinct_from_preflight_pass",
+      "r11_test_id": "test_r10_c1a3_corrections_and_properties.py::TestGroupDCLIAndOperationalHandoff + test_r11_integration_and_fault_injection.py::TestR11EndToEndScenariosAX",
+      "disposition": "consolidated_and_strengthened",
+      "justification": "C1-A3 administrative assertions preserved and strengthened in R10/R11 with authoritative approval reconciliation (C1A3-04), 7-state APFS lifecycle (C1A3-05), immutable staging (R10-04), persistent attempt ledger (R10-05), and full coordinator integration (R10-02).",
+      "strength_assessment": "stronger"
+    },
+    {
+      "origin_suite": "C1-A3",
+      "original_test_id": "test_c1a3_components.py::TestSection7ACLIAndProvenance.test_7A_04_missing_mandatory_cli_arguments_rejected",
+      "r11_test_id": "test_r10_c1a3_corrections_and_properties.py::TestGroupDCLIAndOperationalHandoff + test_r11_integration_and_fault_injection.py::TestR11EndToEndScenariosAX",
+      "disposition": "consolidated_and_strengthened",
+      "justification": "C1-A3 administrative assertions preserved and strengthened in R10/R11 with authoritative approval reconciliation (C1A3-04), 7-state APFS lifecycle (C1A3-05), immutable staging (R10-04), persistent attempt ledger (R10-05), and full coordinator integration (R10-02).",
+      "strength_assessment": "stronger"
+    },
+    {
+      "origin_suite": "C1-A3",
+      "original_test_id": "test_c1a3_components.py::TestSection7ACLIAndProvenance.test_7A_05_missing_build_provenance_file_blocks_dispatch",
+      "r11_test_id": "test_r10_c1a3_corrections_and_properties.py::TestGroupDCLIAndOperationalHandoff + test_r11_integration_and_fault_injection.py::TestR11EndToEndScenariosAX",
+      "disposition": "consolidated_and_strengthened",
+      "justification": "C1-A3 administrative assertions preserved and strengthened in R10/R11 with authoritative approval reconciliation (C1A3-04), 7-state APFS lifecycle (C1A3-05), immutable staging (R10-04), persistent attempt ledger (R10-05), and full coordinator integration (R10-02).",
+      "strength_assessment": "stronger"
+    },
+    {
+      "origin_suite": "C1-A3",
+      "original_test_id": "test_c1a3_components.py::TestSection7ACLIAndProvenance.test_7A_06_incorrect_build_provenance_identity_blocks_dispatch",
+      "r11_test_id": "test_r10_c1a3_corrections_and_properties.py::TestGroupDCLIAndOperationalHandoff + test_r11_integration_and_fault_injection.py::TestR11EndToEndScenariosAX",
+      "disposition": "consolidated_and_strengthened",
+      "justification": "C1-A3 administrative assertions preserved and strengthened in R10/R11 with authoritative approval reconciliation (C1A3-04), 7-state APFS lifecycle (C1A3-05), immutable staging (R10-04), persistent attempt ledger (R10-05), and full coordinator integration (R10-02).",
+      "strength_assessment": "stronger"
+    },
+    {
+      "origin_suite": "C1-A3",
+      "original_test_id": "test_c1a3_components.py::TestSection7ACLIAndProvenance.test_7A_07_missing_measurement_provenance_file_blocks_dispatch",
+      "r11_test_id": "test_r10_c1a3_corrections_and_properties.py::TestGroupDCLIAndOperationalHandoff + test_r11_integration_and_fault_injection.py::TestR11EndToEndScenariosAX",
+      "disposition": "consolidated_and_strengthened",
+      "justification": "C1-A3 administrative assertions preserved and strengthened in R10/R11 with authoritative approval reconciliation (C1A3-04), 7-state APFS lifecycle (C1A3-05), immutable staging (R10-04), persistent attempt ledger (R10-05), and full coordinator integration (R10-02).",
+      "strength_assessment": "stronger"
+    },
+    {
+      "origin_suite": "C1-A3",
+      "original_test_id": "test_c1a3_components.py::TestSection7ACLIAndProvenance.test_7A_08_incorrect_measurement_identity_blocks_dispatch",
+      "r11_test_id": "test_r10_c1a3_corrections_and_properties.py::TestGroupDCLIAndOperationalHandoff + test_r11_integration_and_fault_injection.py::TestR11EndToEndScenariosAX",
+      "disposition": "consolidated_and_strengthened",
+      "justification": "C1-A3 administrative assertions preserved and strengthened in R10/R11 with authoritative approval reconciliation (C1A3-04), 7-state APFS lifecycle (C1A3-05), immutable staging (R10-04), persistent attempt ledger (R10-05), and full coordinator integration (R10-02).",
+      "strength_assessment": "stronger"
+    },
+    {
+      "origin_suite": "C1-A3",
+      "original_test_id": "test_c1a3_components.py::TestSection7ACLIAndProvenance.test_7A_09_changed_approval_after_validation_blocks_dispatch",
+      "r11_test_id": "test_r10_c1a3_corrections_and_properties.py::TestGroupDCLIAndOperationalHandoff + test_r11_integration_and_fault_injection.py::TestR11EndToEndScenariosAX",
+      "disposition": "consolidated_and_strengthened",
+      "justification": "C1-A3 administrative assertions preserved and strengthened in R10/R11 with authoritative approval reconciliation (C1A3-04), 7-state APFS lifecycle (C1A3-05), immutable staging (R10-04), persistent attempt ledger (R10-05), and full coordinator integration (R10-02).",
+      "strength_assessment": "stronger"
+    },
+    {
+      "origin_suite": "C1-A3",
+      "original_test_id": "test_c1a3_components.py::TestSection7ACLIAndProvenance.test_7A_10_changed_measurement_record_after_validation_blocks_dispatch",
+      "r11_test_id": "test_r10_c1a3_corrections_and_properties.py::TestGroupDCLIAndOperationalHandoff + test_r11_integration_and_fault_injection.py::TestR11EndToEndScenariosAX",
+      "disposition": "consolidated_and_strengthened",
+      "justification": "C1-A3 administrative assertions preserved and strengthened in R10/R11 with authoritative approval reconciliation (C1A3-04), 7-state APFS lifecycle (C1A3-05), immutable staging (R10-04), persistent attempt ledger (R10-05), and full coordinator integration (R10-02).",
+      "strength_assessment": "stronger"
+    },
+    {
+      "origin_suite": "C1-A3",
+      "original_test_id": "test_c1a3_components.py::TestSection7ACLIAndProvenance.test_7A_11_changed_binary_identity_blocks_dispatch",
+      "r11_test_id": "test_r10_c1a3_corrections_and_properties.py::TestGroupDCLIAndOperationalHandoff + test_r11_integration_and_fault_injection.py::TestR11EndToEndScenariosAX",
+      "disposition": "consolidated_and_strengthened",
+      "justification": "C1-A3 administrative assertions preserved and strengthened in R10/R11 with authoritative approval reconciliation (C1A3-04), 7-state APFS lifecycle (C1A3-05), immutable staging (R10-04), persistent attempt ledger (R10-05), and full coordinator integration (R10-02).",
+      "strength_assessment": "stronger"
+    },
+    {
+      "origin_suite": "C1-A3",
+      "original_test_id": "test_c1a3_components.py::TestSection7ACLIAndProvenance.test_7A_12_preserved_c1a2_authorization_and_namespace_checks",
+      "r11_test_id": "test_r10_c1a3_corrections_and_properties.py::TestGroupDCLIAndOperationalHandoff + test_r11_integration_and_fault_injection.py::TestR11EndToEndScenariosAX",
+      "disposition": "consolidated_and_strengthened",
+      "justification": "C1-A3 administrative assertions preserved and strengthened in R10/R11 with authoritative approval reconciliation (C1A3-04), 7-state APFS lifecycle (C1A3-05), immutable staging (R10-04), persistent attempt ledger (R10-05), and full coordinator integration (R10-02).",
+      "strength_assessment": "stronger"
+    },
+    {
+      "origin_suite": "C1-A3",
+      "original_test_id": "test_c1a3_components.py::TestSection7ACLIAndProvenance.test_7A_13_serial_recalibration_prohibited_and_r9_obligations_intact",
+      "r11_test_id": "test_r10_c1a3_corrections_and_properties.py::TestGroupDCLIAndOperationalHandoff + test_r11_integration_and_fault_injection.py::TestR11EndToEndScenariosAX",
+      "disposition": "consolidated_and_strengthened",
+      "justification": "C1-A3 administrative assertions preserved and strengthened in R10/R11 with authoritative approval reconciliation (C1A3-04), 7-state APFS lifecycle (C1A3-05), immutable staging (R10-04), persistent attempt ledger (R10-05), and full coordinator integration (R10-02).",
+      "strength_assessment": "stronger"
+    },
+    {
+      "origin_suite": "C1-A3",
+      "original_test_id": "test_c1a3_components.py::TestSection7ACLIAndProvenance.test_7A_14_outcome_classifications",
+      "r11_test_id": "test_r10_c1a3_corrections_and_properties.py::TestGroupDCLIAndOperationalHandoff + test_r11_integration_and_fault_injection.py::TestR11EndToEndScenariosAX",
+      "disposition": "consolidated_and_strengthened",
+      "justification": "C1-A3 administrative assertions preserved and strengthened in R10/R11 with authoritative approval reconciliation (C1A3-04), 7-state APFS lifecycle (C1A3-05), immutable staging (R10-04), persistent attempt ledger (R10-05), and full coordinator integration (R10-02).",
+      "strength_assessment": "stronger"
+    },
+    {
+      "origin_suite": "C1-A3",
+      "original_test_id": "test_c1a3_components.py::TestSection7BArtifactIsolation.test_7B_01_valid_approved_sibling_locations_pass",
+      "r11_test_id": "test_r10_c1a3_corrections_and_properties.py::TestGroupDCLIAndOperationalHandoff + test_r11_integration_and_fault_injection.py::TestR11EndToEndScenariosAX",
+      "disposition": "consolidated_and_strengthened",
+      "justification": "C1-A3 administrative assertions preserved and strengthened in R10/R11 with authoritative approval reconciliation (C1A3-04), 7-state APFS lifecycle (C1A3-05), immutable staging (R10-04), persistent attempt ledger (R10-05), and full coordinator integration (R10-02).",
+      "strength_assessment": "stronger"
+    },
+    {
+      "origin_suite": "C1-A3",
+      "original_test_id": "test_c1a3_components.py::TestSection7BArtifactIsolation.test_7B_02_measurement_record_outside_measurement_dir_rejected",
+      "r11_test_id": "test_r10_c1a3_corrections_and_properties.py::TestGroupDCLIAndOperationalHandoff + test_r11_integration_and_fault_injection.py::TestR11EndToEndScenariosAX",
+      "disposition": "consolidated_and_strengthened",
+      "justification": "C1-A3 administrative assertions preserved and strengthened in R10/R11 with authoritative approval reconciliation (C1A3-04), 7-state APFS lifecycle (C1A3-05), immutable staging (R10-04), persistent attempt ledger (R10-05), and full coordinator integration (R10-02).",
+      "strength_assessment": "stronger"
+    },
+    {
+      "origin_suite": "C1-A3",
+      "original_test_id": "test_c1a3_components.py::TestSection7BArtifactIsolation.test_7B_03_measurement_record_inside_fixtures_cleanup_rejected",
+      "r11_test_id": "test_r10_c1a3_corrections_and_properties.py::TestGroupDCLIAndOperationalHandoff + test_r11_integration_and_fault_injection.py::TestR11EndToEndScenariosAX",
+      "disposition": "consolidated_and_strengthened",
+      "justification": "C1-A3 administrative assertions preserved and strengthened in R10/R11 with authoritative approval reconciliation (C1A3-04), 7-state APFS lifecycle (C1A3-05), immutable staging (R10-04), persistent attempt ledger (R10-05), and full coordinator integration (R10-02).",
+      "strength_assessment": "stronger"
+    },
+    {
+      "origin_suite": "C1-A3",
+      "original_test_id": "test_c1a3_components.py::TestSection7BArtifactIsolation.test_7B_04_binary_outside_approved_binaries_dir_rejected",
+      "r11_test_id": "test_r10_c1a3_corrections_and_properties.py::TestGroupDCLIAndOperationalHandoff + test_r11_integration_and_fault_injection.py::TestR11EndToEndScenariosAX",
+      "disposition": "consolidated_and_strengthened",
+      "justification": "C1-A3 administrative assertions preserved and strengthened in R10/R11 with authoritative approval reconciliation (C1A3-04), 7-state APFS lifecycle (C1A3-05), immutable staging (R10-04), persistent attempt ledger (R10-05), and full coordinator integration (R10-02).",
+      "strength_assessment": "stronger"
+    },
+    {
+      "origin_suite": "C1-A3",
+      "original_test_id": "test_c1a3_components.py::TestSection7BArtifactIsolation.test_7B_05_approval_record_outside_intended_operational_scope_rejected",
+      "r11_test_id": "test_r10_c1a3_corrections_and_properties.py::TestGroupDCLIAndOperationalHandoff + test_r11_integration_and_fault_injection.py::TestR11EndToEndScenariosAX",
+      "disposition": "consolidated_and_strengthened",
+      "justification": "C1-A3 administrative assertions preserved and strengthened in R10/R11 with authoritative approval reconciliation (C1A3-04), 7-state APFS lifecycle (C1A3-05), immutable staging (R10-04), persistent attempt ledger (R10-05), and full coordinator integration (R10-02).",
+      "strength_assessment": "stronger"
+    },
+    {
+      "origin_suite": "C1-A3",
+      "original_test_id": "test_c1a3_components.py::TestSection7BArtifactIsolation.test_7B_06_unexpected_symlink_resolution_rejected",
+      "r11_test_id": "test_r10_c1a3_corrections_and_properties.py::TestGroupDCLIAndOperationalHandoff + test_r11_integration_and_fault_injection.py::TestR11EndToEndScenariosAX",
+      "disposition": "consolidated_and_strengthened",
+      "justification": "C1-A3 administrative assertions preserved and strengthened in R10/R11 with authoritative approval reconciliation (C1A3-04), 7-state APFS lifecycle (C1A3-05), immutable staging (R10-04), persistent attempt ledger (R10-05), and full coordinator integration (R10-02).",
+      "strength_assessment": "stronger"
+    },
+    {
+      "origin_suite": "C1-A3",
+      "original_test_id": "test_c1a3_components.py::TestSection7BArtifactIsolation.test_7B_07_unrelated_existing_material_rejected_and_preserved",
+      "r11_test_id": "test_r10_c1a3_corrections_and_properties.py::TestGroupDCLIAndOperationalHandoff + test_r11_integration_and_fault_injection.py::TestR11EndToEndScenariosAX",
+      "disposition": "consolidated_and_strengthened",
+      "justification": "C1-A3 administrative assertions preserved and strengthened in R10/R11 with authoritative approval reconciliation (C1A3-04), 7-state APFS lifecycle (C1A3-05), immutable staging (R10-04), persistent attempt ledger (R10-05), and full coordinator integration (R10-02).",
+      "strength_assessment": "stronger"
+    },
+    {
+      "origin_suite": "C1-A3",
+      "original_test_id": "test_c1a3_components.py::TestSection7CAPFSAndCalibrationLogic.test_7C_01_literal_tmp_and_canonical_private_tmp_paths",
+      "r11_test_id": "test_r10_c1a3_corrections_and_properties.py::TestGroupAAllocationUnitValidation + TestGroupBCalibrationArithmeticAndCrossVariant + TestGroupFDeterministicPropertyOracle",
+      "disposition": "consolidated_and_strengthened",
+      "justification": "C1-A3 administrative assertions preserved and strengthened in R10/R11 with authoritative approval reconciliation (C1A3-04), 7-state APFS lifecycle (C1A3-05), immutable staging (R10-04), persistent attempt ledger (R10-05), and full coordinator integration (R10-02).",
+      "strength_assessment": "stronger"
+    },
+    {
+      "origin_suite": "C1-A3",
+      "original_test_id": "test_c1a3_components.py::TestSection7CAPFSAndCalibrationLogic.test_7C_02_incorrect_mount_identity_missing_record_and_failed_mount_cmd",
+      "r11_test_id": "test_r10_c1a3_corrections_and_properties.py::TestGroupAAllocationUnitValidation + TestGroupBCalibrationArithmeticAndCrossVariant + TestGroupFDeterministicPropertyOracle",
+      "disposition": "consolidated_and_strengthened",
+      "justification": "C1-A3 administrative assertions preserved and strengthened in R10/R11 with authoritative approval reconciliation (C1A3-04), 7-state APFS lifecycle (C1A3-05), immutable staging (R10-04), persistent attempt ledger (R10-05), and full coordinator integration (R10-02).",
+      "strength_assessment": "stronger"
+    },
+    {
+      "origin_suite": "C1-A3",
+      "original_test_id": "test_c1a3_components.py::TestSection7CAPFSAndCalibrationLogic.test_7C_03_device_distinctness_emptiness_capacity_and_host_reserve",
+      "r11_test_id": "test_r10_c1a3_corrections_and_properties.py::TestGroupAAllocationUnitValidation + TestGroupBCalibrationArithmeticAndCrossVariant + TestGroupFDeterministicPropertyOracle",
+      "disposition": "consolidated_and_strengthened",
+      "justification": "C1-A3 administrative assertions preserved and strengthened in R10/R11 with authoritative approval reconciliation (C1A3-04), 7-state APFS lifecycle (C1A3-05), immutable staging (R10-04), persistent attempt ledger (R10-05), and full coordinator integration (R10-02).",
+      "strength_assessment": "stronger"
+    },
+    {
+      "origin_suite": "C1-A3",
+      "original_test_id": "test_c1a3_components.py::TestSection7CAPFSAndCalibrationLogic.test_7C_04_r9_calibration_math_apfs_block_size_and_boundaries",
+      "r11_test_id": "test_r10_c1a3_corrections_and_properties.py::TestGroupAAllocationUnitValidation + TestGroupBCalibrationArithmeticAndCrossVariant + TestGroupFDeterministicPropertyOracle",
+      "disposition": "consolidated_and_strengthened",
+      "justification": "C1-A3 administrative assertions preserved and strengthened in R10/R11 with authoritative approval reconciliation (C1A3-04), 7-state APFS lifecycle (C1A3-05), immutable staging (R10-04), persistent attempt ledger (R10-05), and full coordinator integration (R10-02).",
+      "strength_assessment": "stronger"
+    },
+    {
+      "origin_suite": "C1-A3",
+      "original_test_id": "test_c1a3_components.py::TestSection7DExceptionalCleanup.test_7D_01_successful_attachment_and_detachment_cleans_all_owned",
+      "r11_test_id": "test_r10_c1a3_corrections_and_properties.py::TestGroupEAPFSLifecycleAndCleanup + test_r11_integration_and_fault_injection.py::TestR11EndToEndScenariosAX",
+      "disposition": "consolidated_and_strengthened",
+      "justification": "C1-A3 administrative assertions preserved and strengthened in R10/R11 with authoritative approval reconciliation (C1A3-04), 7-state APFS lifecycle (C1A3-05), immutable staging (R10-04), persistent attempt ledger (R10-05), and full coordinator integration (R10-02).",
+      "strength_assessment": "stronger"
+    },
+    {
+      "origin_suite": "C1-A3",
+      "original_test_id": "test_c1a3_components.py::TestSection7DExceptionalCleanup.test_7D_02_unsuccessful_attachment_unlinks_unattached_image_cleanly",
+      "r11_test_id": "test_r10_c1a3_corrections_and_properties.py::TestGroupEAPFSLifecycleAndCleanup + test_r11_integration_and_fault_injection.py::TestR11EndToEndScenariosAX",
+      "disposition": "consolidated_and_strengthened",
+      "justification": "C1-A3 administrative assertions preserved and strengthened in R10/R11 with authoritative approval reconciliation (C1A3-04), 7-state APFS lifecycle (C1A3-05), immutable staging (R10-04), persistent attempt ledger (R10-05), and full coordinator integration (R10-02).",
+      "strength_assessment": "stronger"
+    },
+    {
+      "origin_suite": "C1-A3",
+      "original_test_id": "test_c1a3_components.py::TestSection7DExceptionalCleanup.test_7D_03_failed_ejection_retains_image_and_mount_dir_and_prevents_pass",
+      "r11_test_id": "test_r10_c1a3_corrections_and_properties.py::TestGroupEAPFSLifecycleAndCleanup + test_r11_integration_and_fault_injection.py::TestR11EndToEndScenariosAX",
+      "disposition": "consolidated_and_strengthened",
+      "justification": "C1-A3 administrative assertions preserved and strengthened in R10/R11 with authoritative approval reconciliation (C1A3-04), 7-state APFS lifecycle (C1A3-05), immutable staging (R10-04), persistent attempt ledger (R10-05), and full coordinator integration (R10-02).",
+      "strength_assessment": "stronger"
+    },
+    {
+      "origin_suite": "C1-A3",
+      "original_test_id": "test_c1a3_components.py::TestSection7DExceptionalCleanup.test_7D_04_unconfirmed_detachment_still_in_mount_table_retains_image",
+      "r11_test_id": "test_r10_c1a3_corrections_and_properties.py::TestGroupEAPFSLifecycleAndCleanup + test_r11_integration_and_fault_injection.py::TestR11EndToEndScenariosAX",
+      "disposition": "consolidated_and_strengthened",
+      "justification": "C1-A3 administrative assertions preserved and strengthened in R10/R11 with authoritative approval reconciliation (C1A3-04), 7-state APFS lifecycle (C1A3-05), immutable staging (R10-04), persistent attempt ledger (R10-05), and full coordinator integration (R10-02).",
+      "strength_assessment": "stronger"
+    },
+    {
+      "origin_suite": "C1-A3",
+      "original_test_id": "test_c1a3_components.py::TestSection7DExceptionalCleanup.test_7D_05_partial_provisioning_and_inventory_disagreements_and_failed_inventory_cmds",
+      "r11_test_id": "test_r10_c1a3_corrections_and_properties.py::TestGroupEAPFSLifecycleAndCleanup + test_r11_integration_and_fault_injection.py::TestR11EndToEndScenariosAX",
+      "disposition": "consolidated_and_strengthened",
+      "justification": "C1-A3 administrative assertions preserved and strengthened in R10/R11 with authoritative approval reconciliation (C1A3-04), 7-state APFS lifecycle (C1A3-05), immutable staging (R10-04), persistent attempt ledger (R10-05), and full coordinator integration (R10-02).",
+      "strength_assessment": "stronger"
+    },
+    {
+      "origin_suite": "R10",
+      "original_test_id": "test_r10_c1a3_corrections_and_properties.py::TestGroupAAllocationUnitValidation.test_A01_observed_apfs_4096_2097152",
+      "r11_test_id": "test_r10_c1a3_corrections_and_properties.py::TestGroupAAllocationUnitValidation.test_A01_observed_apfs_4096_2097152",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R10 (including 1,344-combination independent arithmetic oracle property grid).",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R10",
+      "original_test_id": "test_r10_c1a3_corrections_and_properties.py::TestGroupAAllocationUnitValidation.test_A02_equal_and_larger_preferred_io_and_upper_boundary",
+      "r11_test_id": "test_r10_c1a3_corrections_and_properties.py::TestGroupAAllocationUnitValidation.test_A02_equal_and_larger_preferred_io_and_upper_boundary",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R10 (including 1,344-combination independent arithmetic oracle property grid).",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R10",
+      "original_test_id": "test_r10_c1a3_corrections_and_properties.py::TestGroupAAllocationUnitValidation.test_A03_invalid_allocation_units_rejected",
+      "r11_test_id": "test_r10_c1a3_corrections_and_properties.py::TestGroupAAllocationUnitValidation.test_A03_invalid_allocation_units_rejected",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R10 (including 1,344-combination independent arithmetic oracle property grid).",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R10",
+      "original_test_id": "test_r10_c1a3_corrections_and_properties.py::TestGroupBCalibrationArithmeticAndCrossVariant.test_B01_original_r9_formula_impossible_on_c1a3_observations",
+      "r11_test_id": "test_r10_c1a3_corrections_and_properties.py::TestGroupBCalibrationArithmeticAndCrossVariant.test_B01_original_r9_formula_impossible_on_c1a3_observations",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R10 (including 1,344-combination independent arithmetic oracle property grid).",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R10",
+      "original_test_id": "test_r10_c1a3_corrections_and_properties.py::TestGroupBCalibrationArithmeticAndCrossVariant.test_B02_r10_c1a3_cross_variant_and_representative_feasibility",
+      "r11_test_id": "test_r10_c1a3_corrections_and_properties.py::TestGroupBCalibrationArithmeticAndCrossVariant.test_B02_r10_c1a3_cross_variant_and_representative_feasibility",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R10 (including 1,344-combination independent arithmetic oracle property grid).",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R10",
+      "original_test_id": "test_r10_c1a3_corrections_and_properties.py::TestGroupBCalibrationArithmeticAndCrossVariant.test_B03_exact_minimum_one_below_equal_endpoints_and_no_aligned_value",
+      "r11_test_id": "test_r10_c1a3_corrections_and_properties.py::TestGroupBCalibrationArithmeticAndCrossVariant.test_B03_exact_minimum_one_below_equal_endpoints_and_no_aligned_value",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R10 (including 1,344-combination independent arithmetic oracle property grid).",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R10",
+      "original_test_id": "test_r10_c1a3_corrections_and_properties.py::TestGroupBCalibrationArithmeticAndCrossVariant.test_B04_insufficient_or_negative_capacity_prevents_filesystem_mutation",
+      "r11_test_id": "test_r10_c1a3_corrections_and_properties.py::TestGroupBCalibrationArithmeticAndCrossVariant.test_B04_insufficient_or_negative_capacity_prevents_filesystem_mutation",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R10 (including 1,344-combination independent arithmetic oracle property grid).",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R10",
+      "original_test_id": "test_r10_c1a3_corrections_and_properties.py::TestGroupCIndependentReconciliation.test_C01_valid_apfs_calibration_passes_reconciliation",
+      "r11_test_id": "test_r10_c1a3_corrections_and_properties.py::TestGroupCIndependentReconciliation.test_C01_valid_apfs_calibration_passes_reconciliation",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R10 (including 1,344-combination independent arithmetic oracle property grid).",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R10",
+      "original_test_id": "test_r10_c1a3_corrections_and_properties.py::TestGroupCIndependentReconciliation.test_C02_all_reconciliation_defect_classes_rejected",
+      "r11_test_id": "test_r10_c1a3_corrections_and_properties.py::TestGroupCIndependentReconciliation.test_C02_all_reconciliation_defect_classes_rejected",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R10 (including 1,344-combination independent arithmetic oracle property grid).",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R10",
+      "original_test_id": "test_r10_c1a3_corrections_and_properties.py::TestGroupCIndependentReconciliation.test_C03_outstanding_cleanup_obligation_prevents_pass_in_full_reconcile",
+      "r11_test_id": "test_r10_c1a3_corrections_and_properties.py::TestGroupCIndependentReconciliation.test_C03_outstanding_cleanup_obligation_prevents_pass_in_full_reconcile",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R10 (including 1,344-combination independent arithmetic oracle property grid).",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R10",
+      "original_test_id": "test_r10_c1a3_corrections_and_properties.py::TestGroupDCLIAndOperationalHandoff.test_D01_validate_only_never_dispatches",
+      "r11_test_id": "test_r10_c1a3_corrections_and_properties.py::TestGroupDCLIAndOperationalHandoff.test_D01_validate_only_never_dispatches",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R10 (including 1,344-combination independent arithmetic oracle property grid).",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R10",
+      "original_test_id": "test_r10_c1a3_corrections_and_properties.py::TestGroupDCLIAndOperationalHandoff.test_D02_authorized_handoff_once_and_repeated_invocation_refused",
+      "r11_test_id": "test_r10_c1a3_corrections_and_properties.py::TestGroupDCLIAndOperationalHandoff.test_D02_authorized_handoff_once_and_repeated_invocation_refused",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R10 (including 1,344-combination independent arithmetic oracle property grid).",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R10",
+      "original_test_id": "test_r10_c1a3_corrections_and_properties.py::TestGroupDCLIAndOperationalHandoff.test_D03_missing_handler_missing_prov_and_conflicting_expected_digests",
+      "r11_test_id": "test_r10_c1a3_corrections_and_properties.py::TestGroupDCLIAndOperationalHandoff.test_D03_missing_handler_missing_prov_and_conflicting_expected_digests",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R10 (including 1,344-combination independent arithmetic oracle property grid).",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R10",
+      "original_test_id": "test_r10_c1a3_corrections_and_properties.py::TestGroupDCLIAndOperationalHandoff.test_D04_tampered_records_adapter_mismatch_and_measurement_binary_substitution",
+      "r11_test_id": "test_r10_c1a3_corrections_and_properties.py::TestGroupDCLIAndOperationalHandoff.test_D04_tampered_records_adapter_mismatch_and_measurement_binary_substitution",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R10 (including 1,344-combination independent arithmetic oracle property grid).",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R10",
+      "original_test_id": "test_r10_c1a3_corrections_and_properties.py::TestGroupEAPFSLifecycleAndCleanup.test_E01_three_device_lifecycle_reverse_cleanup_order",
+      "r11_test_id": "test_r10_c1a3_corrections_and_properties.py::TestGroupEAPFSLifecycleAndCleanup.test_E01_three_device_lifecycle_reverse_cleanup_order",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R10 (including 1,344-combination independent arithmetic oracle property grid).",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R10",
+      "original_test_id": "test_r10_c1a3_corrections_and_properties.py::TestGroupEAPFSLifecycleAndCleanup.test_E02_attach_failure_confirmed_absent_vs_unknown_state",
+      "r11_test_id": "test_r10_c1a3_corrections_and_properties.py::TestGroupEAPFSLifecycleAndCleanup.test_E02_attach_failure_confirmed_absent_vs_unknown_state",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R10 (including 1,344-combination independent arithmetic oracle property grid).",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R10",
+      "original_test_id": "test_r10_c1a3_corrections_and_properties.py::TestGroupEAPFSLifecycleAndCleanup.test_E03_unowned_resource_refused_and_unresolved_detach_preserves_image",
+      "r11_test_id": "test_r10_c1a3_corrections_and_properties.py::TestGroupEAPFSLifecycleAndCleanup.test_E03_unowned_resource_refused_and_unresolved_detach_preserves_image",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R10 (including 1,344-combination independent arithmetic oracle property grid).",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R10",
+      "original_test_id": "test_r10_c1a3_corrections_and_properties.py::TestGroupFDeterministicPropertyOracle.test_F01_property_grid_bounds_alignment_and_preferred_io_invariance",
+      "r11_test_id": "test_r10_c1a3_corrections_and_properties.py::TestGroupFDeterministicPropertyOracle.test_F01_property_grid_bounds_alignment_and_preferred_io_invariance",
+      "disposition": "unchanged",
+      "justification": "Inherited verbatim from frozen R10 (including 1,344-combination independent arithmetic oracle property grid).",
+      "strength_assessment": "equal_or_stronger"
+    },
+    {
+      "origin_suite": "R11_FINDING",
+      "original_test_id": "R10-01",
+      "behavioral_obligation": "Exact runner 'run' subcommand & 13-element argv contract",
+      "r11_test_id": "test_r11_integration_and_fault_injection.py::TestR11ConsumerArgvContract.test_frozen_r10_argv_rejected_and_r11_argv_accepted + TestR11EndToEndScenariosAX.test_I_J_K_* + TestR11FaultInjection",
+      "disposition": "new_in_r11",
+      "justification": "Directly verifies resolution of R10-01.",
+      "strength_assessment": "new_mandatory_coverage"
+    },
+    {
+      "origin_suite": "R11_FINDING",
+      "original_test_id": "R10-02",
+      "behavioral_obligation": "Complete 14-step OperationalCoordinator lifecycle (default disabled)",
+      "r11_test_id": "test_r11_integration_and_fault_injection.py::TestR11EndToEndScenariosAX (all 24 scenarios A-X)",
+      "disposition": "new_in_r11",
+      "justification": "Directly verifies resolution of R10-02.",
+      "strength_assessment": "new_mandatory_coverage"
+    },
+    {
+      "origin_suite": "R11_FINDING",
+      "original_test_id": "R10-03",
+      "behavioral_obligation": "External evidence verification (--evidence-dir) & distinct outcomes",
+      "r11_test_id": "test_r11_integration_and_fault_injection.py::TestR11ConsumerArgvContract + TestR11EndToEndScenariosAX.test_O_P_Q_R_S_T_* + test_U_V_W_X_*",
+      "disposition": "new_in_r11",
+      "justification": "Directly verifies resolution of R10-03.",
+      "strength_assessment": "new_mandatory_coverage"
+    },
+    {
+      "origin_suite": "R11_FINDING",
+      "original_test_id": "R10-04",
+      "behavioral_obligation": "Immutable C1-A3 measurement staging continuity & original digest binding",
+      "r11_test_id": "test_r11_integration_and_fault_injection.py::TestR11EndToEndScenariosAX.test_E_invalid_measurement_staging_including_mutually_consistent_override + test_W + TestR11FaultInjection",
+      "disposition": "new_in_r11",
+      "justification": "Directly verifies resolution of R10-04.",
+      "strength_assessment": "new_mandatory_coverage"
+    },
+    {
+      "origin_suite": "R11_FINDING",
+      "original_test_id": "R10-05",
+      "behavioral_obligation": "Persistent atomic single-attempt ledger across coordinator instances",
+      "r11_test_id": "test_r11_integration_and_fault_injection.py::TestR11EndToEndScenariosAX.test_U_V_W_X_* + TestR11FaultInjection",
+      "disposition": "new_in_r11",
+      "justification": "Directly verifies resolution of R10-05.",
+      "strength_assessment": "new_mandatory_coverage"
+    },
+    {
+      "origin_suite": "R11_FINDING",
+      "original_test_id": "R10-06",
+      "behavioral_obligation": "Assertion traceability matrix, A-X integration & 12 fault injections",
+      "r11_test_id": "assertion-traceability.json + test_r11_integration_and_fault_injection.py",
+      "disposition": "new_in_r11",
+      "justification": "Directly verifies resolution of R10-06.",
+      "strength_assessment": "new_mandatory_coverage"
+    }
+  ]
+}

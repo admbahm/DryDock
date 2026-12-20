@@ -1,0 +1,45 @@
+{
+  "transcript_source": "/Users/adam/.gemini/antigravity/brain/8fc5e25d-9a86-4bd7-b76e-029470337ce2/.system_generated/logs/transcript_full.jsonl",
+  "failed_invocation_request_line": 1459,
+  "failed_invocation_response_line": 1462,
+  "failed_invocation_request": {
+    "step_index": 1458,
+    "created_at": "2026-12-20T12:21:26Z",
+    "tool_calls": [
+      {
+        "id": null,
+        "name": "run_command",
+        "arguments": null
+      }
+    ]
+  },
+  "failed_invocation_response": {
+    "step_index": 1461,
+    "type": "GENERIC",
+    "status": "DONE",
+    "exit_code": 1,
+    "created_at": "2026-12-20T12:21:56Z",
+    "content": "Created At: 2026-12-20T07:21:56-05:00\nCompleted At: 2026-12-20T07:21:59-05:00\nCommand exited with code 1.\n\nThere were sandbox errors that may or may not be related to the failure. If you think the failure is because of running in the sandbox, you can run the command again with `BypassSandbox` set to true to request explicit user permission.\n\nCommand output:\nHISTORICAL_COMPARISONS=851 MISMATCHES=2 HIST_MF=30 HIST_ENTRIES=676 SRC=23 ADMIN=36\r\nPHASE_A_FROZEN_ARTIFACTS:\r\n  550aaa92057edb87559abea2b7ff3d624875da9b8e639ade5a0593419d276cc4  preflight.py\r\n  6cced777ceaed302e976c7f80e725fb6c7e493f4788c5a0731fb8f601b0f398b  zz_q03_measure_test.go.txt\r\n  65b6ee194219f09c7d52f5ff42d1eb56dee88f3c6f385c3086f14db8dd14c937  apfs_capability_procedure.py\r\n  851bef7cfbb9360e395383b3f084465a89ccf68e7b7b1efb84c0dfdcc3864d15  tests/test_c1a3_components.py\r\n  79eed2a2cc77f063a945de2f03164c253b80cb995ac5df1426404b6ef91bd3d9  calibration-analysis.md\r\n  a995b2835d585fb1f53886e62e146aadc32257ec485af1b88b5c045d1acfb94b  gate-c1b-contract.md\r\n  c9ec4d43345188c3ee3cf7faec3091543f75ef6530fc9946d2196aed40b8ce9d  approval.example.json\r\n  ec9bc6303766a927c3ad7d698a839f4425e676229d6f48563239b05471ce66fa  dev-history.md\r\n  3e30d2590ba96261756a961fc0394be691acb3a2f3e0ef20e504bbcda23150e2  component-unit-tests.log\r\nTraceback (most recent call last):\r\n  File \"<string>\", line 201, in <module>\r\n    assert len(mismatches) == 0, f\"Historical mismatches found: {mismatches}\"\r\n           ^^^^^^^^^^^^^^^^^^^^\r\nAssertionError: Historical mismatches found: [{'category': 'historical_manifest_entry', 'target': 'docs/q02-macos-review/candidate.sha256::docs/HANDOFF.md', 'expected_sha256': 'ebbfbfdef1a09a3aa9d133c12ebf6231519ff233c06f00d2ed67caea804c3de7', 'authoritative_source': 'docs/q02-macos-review/candidate.sha256', 'observed_sha256': 'fe98ff15bf9beaf5ca7194f5882504ed1a32ddf9e81583ee0c53ab031162bc88', 'match': False}, {'category': 'historical_manifest_entry', 'target': 'docs/q02-macos-review/candidate.sha256::docs/decisions.md', 'expected_sha256': '770212debf6a43a0d97868988b9d18915a102d90e2c9d6d6cd8499a8d9276c64', 'authoritative_source': 'docs/q02-macos-review/candidate.sha256', 'observed_sha256': '376870e562335acbe7a09877ebdd234ac6e61066d4603a5c49e91c9f9ff53c29', 'match': False}]\r\n"
+  },
+  "subsequent_invocation_request_line": 1463,
+  "subsequent_invocation_response_line": 1464,
+  "subsequent_invocation_request": {
+    "step_index": 1462,
+    "created_at": "2026-12-20T12:21:59Z",
+    "tool_calls": [
+      {
+        "id": null,
+        "name": "run_command",
+        "arguments": null
+      }
+    ]
+  },
+  "subsequent_invocation_response": {
+    "step_index": 1463,
+    "type": "GENERIC",
+    "status": "DONE",
+    "exit_code": 0,
+    "created_at": "2026-12-20T12:22:24Z",
+    "content": "Created At: 2026-12-20T07:22:24-05:00\nCompleted At: 2026-12-20T07:22:26-05:00\nCommand exited with code 0.\n\nCommand output:\nHISTORICAL_COMPARISONS=982 MISMATCHES=0 HIST_MF=29 HIST_ENTRIES=619 SRC=23 ADMIN=36\r\n"
+  }
+}

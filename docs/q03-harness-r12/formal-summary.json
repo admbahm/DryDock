@@ -1,0 +1,31 @@
+{
+  "completed_utc": "2026-12-20T13:11:31.451580+00:00",
+  "verdict": "FAIL",
+  "stop_reason": "FV-03 traceability verification failed: [\"R11-05 entry 57 references unexecuted R12 test method: ('test_d_e_h_runner_preservation_processes.py', 'TestCategoryDVerdictAndFirstStop', 'test_UT_D12_successful_commands_followed_by_seal_failure_returns_nonzero')\", \"R11-05 entry 58 references unexecuted R12 test method: ('test_d_e_h_runner_preservation_processes.py', 'TestCategoryDVerdictAndFirstStop', 'test_UT_D13_unauthorized_approval_refused_with_exit_2')\", \"R11-05 entry 59 references unexecuted R12 test method: ('test_d_e_h_runner_preservation_processes.py', 'TestCategoryDVerdictAndFirstStop', 'test_UT_D14_prohibited_serial_recalibration_refused_with_exit_2')\"]",
+  "frozen_source_count": 45,
+  "checks": {
+    "FV-01_py_compile": {
+      "ok": true,
+      "files_checked": 20,
+      "errors": []
+    },
+    "FV-02_full_test_suite": {
+      "ok": true,
+      "exit": 0
+    },
+    "FV-03_assertion_level_traceability": {
+      "ok": false,
+      "entries_checked": 234,
+      "ast_methods_found": 205,
+      "executed_ok_count": 201,
+      "errors": [
+        "R11-05 entry 57 references unexecuted R12 test method: ('test_d_e_h_runner_preservation_processes.py', 'TestCategoryDVerdictAndFirstStop', 'test_UT_D12_successful_commands_followed_by_seal_failure_returns_nonzero')",
+        "R11-05 entry 58 references unexecuted R12 test method: ('test_d_e_h_runner_preservation_processes.py', 'TestCategoryDVerdictAndFirstStop', 'test_UT_D13_unauthorized_approval_refused_with_exit_2')",
+        "R11-05 entry 59 references unexecuted R12 test method: ('test_d_e_h_runner_preservation_processes.py', 'TestCategoryDVerdictAndFirstStop', 'test_UT_D14_prohibited_serial_recalibration_refused_with_exit_2')",
+        "R11-05 entry 187 references unexecuted R12 test method: ('test_r12_actual_adapters_and_faults.py', 'TestR12ActualDefaultAdapterChain', 'test_02_complete_successful_lifecycle_through_actual_default_adapters')",
+        "R11-05 entry 189 references unexecuted R12 test method: ('test_r12_actual_adapters_and_faults.py', 'TestR12ActualDefaultAdapterChain', 'test_02_complete_successful_lifecycle_through_actual_default_adapters')",
+        "R11-05 entry 233 references unexecuted R12 test method: ('test_r12_actual_adapters_and_faults.py', 'TestR12ActualDefaultAdapterChain', 'test_02_complete_successful_lifecycle_through_actual_default_adapters')"
+      ]
+    }
+  }
+}

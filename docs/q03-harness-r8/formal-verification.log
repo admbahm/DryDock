@@ -1,0 +1,12 @@
+[2026-12-20T11:10:20.322519+00:00] FV-01 PASS: branch=feat/i2-persistent-control-plane HEAD=37ccbc10780270beb38ca3d45d57a69fd0fbe2d4 tracked_clean=True staged_clean=True
+[2026-12-20T11:10:20.328301+00:00] FV-02 PASS: R1-R7 frozen.sha256 manifests and all entries verified byte-for-byte
+[2026-12-20T11:10:20.328427+00:00] FV-03 PASS: 4 unrelated Issue #1 untracked files intact
+[2026-12-20T11:10:20.544143+00:00] FV-04 PASS: source.sha256 verified 23/23 against ecfc0e5004d780156f4c25be1798c59a1641cd08
+[2026-12-20T11:10:20.896618+00:00] FV-05 PASS: candidate.sha256 verified 36/36 against 37ccbc10780270beb38ca3d45d57a69fd0fbe2d4
+[2026-12-20T11:10:20.917056+00:00] FV-06 PASS: 10/10 Python files parsed cleanly via ast.parse
+[2026-12-20T11:10:20.932232+00:00] FV-07 PASS: 3/3 Go templates passed /opt/homebrew/bin/gofmt -e
+[2026-12-20T11:10:20.936518+00:00] FV-08 PASS: open.go.patch (ce2e55034d368fd8668e9562f7ea140788e38cb4b77cc75862e061216ea98ceb) --dry-run PASS against internal/storage/open.go (b05e4f12efe6ddb1447e642f1ad9807e3007b657f8e7cf346f2af95570ddefa8)
+[2026-12-20T11:10:20.937222+00:00] FV-09 PASS: cases.json == matrix.json PASS; expected_helpers sum=44; approved_measurement_source_sha256 == overlay.go.txt (9b1dd1b2669f...)
+[2026-12-20T11:10:22.308765+00:00] FV-10 PASS: 131 test methods (137 behavioral cases) PASS, 0 failed, 0 errors, 0 skipped, rc=0, 0 __pycache__
+[2026-12-20T11:10:22.309392+00:00] FV-11 PASS: 0 broken Markdown links across docs/q03-harness-r8/*.md
+[2026-12-20T11:10:22.309395+00:00] FV-12 PASS: All 12 pre-seal formal verification steps (FV-01..FV-12) PASS; sealing frozen.sha256 (31 entries)

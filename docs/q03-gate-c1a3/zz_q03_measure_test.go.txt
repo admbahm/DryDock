@@ -1,0 +1,301 @@
+// Gate C1-A3 corrected standalone Row E fixture-generation and measurement adapter (C1A2-03).
+// Materialized as internal/storage/zz_q03_measure_test.go ONLY in the separately authorized
+// Phase C disposable measurement clone alongside unchanged R9 overlay.go.txt (9b1dd1b2...)
+// and hooks_uninstrumented.go.txt (b4ff2f56...) on unmodified internal/storage/open.go (b05e4f12...).
+// NEVER materialized in the tracked repository or in operational R9 qualification binaries.
+package storage
+
+import (
+	"context"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"errors"
+	"os"
+	"path/filepath"
+	"syscall"
+	"testing"
+	"time"
+)
+
+const (
+	q03MeasureMinBytes          = int64(262144)
+	q03MeasureMaxToleranceBytes = int64(65536)
+	q03MeasurePolicy            = "q03-r7-three-device-v1"
+	q03MeasureRecipe            = "q03PrepareRowEFixture:seed_v2+70_main_events+truncate+70_wal_events"
+	q03MeasureApprovedCandidate = "ecfc0e5004d780156f4c25be1798c59a1641cd08"
+	q03MeasureApprovedOverlay   = "9b1dd1b2669f5b96f6661d1b2885860b768ffdbf35e8fe2315baa46bf5481c81"
+	q03MeasureApprovedUninst    = "b4ff2f564f0486086877f2661dcbbe3bb72aeeb5c88068ff5af02d3c13392d75"
+	q03MeasureApprovedOpenGo    = "b05e4f12efe6ddb1447e642f1ad9807e3007b657f8e7cf346f2af95570ddefa8"
+)
+
+type q03FSObservation struct {
+	Source       string `json:"source"`
+	API          string `json:"api"`
+	StatfsBsize  int64  `json:"statfs_bsize"`
+	StatfsIosize int64  `json:"statfs_iosize"`
+	StatfsBlocks uint64 `json:"statfs_blocks"`
+	StatfsBavail uint64 `json:"statfs_bavail"`
+}
+
+type q03VariantMeasurement struct {
+	Source        string           `json:"source"`
+	MainSize      int64            `json:"main_size"`
+	WalSize       int64            `json:"wal_size"`
+	FSObservation q03FSObservation `json:"fs_observation"`
+}
+
+type q03MeasureProvenance struct {
+	CandidateCommit        string `json:"candidate_commit"`
+	OpenGoSHA256           string `json:"open_go_sha256"`
+	OverlaySHA256          string `json:"overlay_sha256"`
+	UninstrumentedShimSHA  string `json:"uninstrumented_shim_sha256"`
+	AdapterSHA256          string `json:"adapter_sha256"`
+	BlockSizeAPIProvenance string `json:"block_size_api_provenance"`
+}
+
+type q03FixtureSizesRecord struct {
+	MeasuredMainSize  int64                   `json:"measured_main_size"`
+	MeasuredWalSize   int64                   `json:"measured_wal_size"`
+	BlockSize         int64                   `json:"block_size"`
+	ToleranceBytes    int64                   `json:"tolerance_bytes"`
+	MeasurementPolicy string                  `json:"measurement_policy"`
+	FixtureRecipe     string                  `json:"fixture_recipe"`
+	MeasuredUTC       string                  `json:"measured_utc"`
+	SourceSHA256      string                  `json:"source_sha256"`
+	SelectionRule     string                  `json:"selection_rule"`
+	Variants          []q03VariantMeasurement `json:"variants"`
+	Provenance        q03MeasureProvenance    `json:"provenance"`
+}
+
+type q03PartialMeasurementRecord struct {
+	Verdict     string                  `json:"verdict"`
+	StopReason  string                  `json:"stop_reason"`
+	RecordedUTC string                  `json:"recorded_utc"`
+	Variants    []q03VariantMeasurement `json:"variants"`
+	Provenance  q03MeasureProvenance    `json:"provenance"`
+}
+
+func q03HashFileHex(path string) (string, error) {
+	b, err := os.ReadFile(path)
+	if err != nil {
+		return "", err
+	}
+	sum := sha256.Sum256(b)
+	return hex.EncodeToString(sum[:]), nil
+}
+
+func q03WriteFreshFileExclusive(path string, data []byte) error {
+	f, err := os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0600)
+	if err != nil {
+		return err
+	}
+	_, wErr := f.Write(data)
+	cErr := f.Close()
+	if wErr != nil {
+		return wErr
+	}
+	return cErr
+}
+
+func q03PreservePartialObservations(outPath, reason string, variants []q03VariantMeasurement, prov q03MeasureProvenance) {
+	partial := q03PartialMeasurementRecord{
+		Verdict:     "INCONCLUSIVE",
+		StopReason:  reason,
+		RecordedUTC: time.Now().UTC().Format(time.RFC3339),
+		Variants:    variants,
+		Provenance:  prov,
+	}
+	if b, err := json.MarshalIndent(partial, "", "  "); err == nil {
+		_ = q03WriteFreshFileExclusive(outPath+".partial.json", append(b, '\n'))
+	}
+}
+
+// TestQ03MeasureRowEFixtures measures both Row E fixture variants (valid_v2_wal and
+// wal_dependent_future_v99) in separate fresh disposable directories using the unchanged
+// q03PrepareRowEFixture recipe BEFORE live WAL state is discarded, enforces strict
+// first-stop on any failed or invalid subtest, refuses any assumed block-size fallback,
+// refuses to overwrite an existing output file, and writes R9-compatible fixture-sizes.json.
+func TestQ03MeasureRowEFixtures(t *testing.T) {
+	outPath := os.Getenv("DD_Q03_MEASURE_OUT")
+	if outPath == "" {
+		q03Inconclusive(t, "C1A3-03 DD_Q03_MEASURE_OUT not set")
+	}
+	if _, err := os.Lstat(outPath); err == nil {
+		q03Inconclusive(t, "C1A3-03 refusing to overwrite existing measurement output: %s", outPath)
+	} else if !errors.Is(err, os.ErrNotExist) {
+		q03Inconclusive(t, "C1A3-03 lstat measurement output %s: %v", outPath, err)
+	}
+
+	overlayPath := os.Getenv("DD_Q03_OVERLAY_PATH")
+	if overlayPath == "" {
+		q03Inconclusive(t, "C1A3-03 DD_Q03_OVERLAY_PATH not set")
+	}
+	ovHex, err := q03HashFileHex(overlayPath)
+	if err != nil {
+		q03Inconclusive(t, "C1A3-03 read overlay %s: %v", overlayPath, err)
+	}
+	if ovHex != q03MeasureApprovedOverlay {
+		q03Inconclusive(t, "C1A3-03 overlay SHA-256 mismatch: got %s, want %s", ovHex, q03MeasureApprovedOverlay)
+	}
+
+	shimPath := os.Getenv("DD_Q03_SHIM_PATH")
+	if shimPath == "" {
+		q03Inconclusive(t, "C1A3-03 DD_Q03_SHIM_PATH not set")
+	}
+	shimHex, err := q03HashFileHex(shimPath)
+	if err != nil {
+		q03Inconclusive(t, "C1A3-03 read uninstrumented shim %s: %v", shimPath, err)
+	}
+	if shimHex != q03MeasureApprovedUninst {
+		q03Inconclusive(t, "C1A3-03 uninstrumented shim SHA-256 mismatch: got %s, want %s", shimHex, q03MeasureApprovedUninst)
+	}
+
+	openGoPath := os.Getenv("DD_Q03_OPEN_GO_PATH")
+	if openGoPath == "" {
+		q03Inconclusive(t, "C1A3-03 DD_Q03_OPEN_GO_PATH not set")
+	}
+	openGoHex, err := q03HashFileHex(openGoPath)
+	if err != nil {
+		q03Inconclusive(t, "C1A3-03 read open.go %s: %v", openGoPath, err)
+	}
+	if openGoHex != q03MeasureApprovedOpenGo {
+		q03Inconclusive(t, "C1A3-03 open.go SHA-256 mismatch: got %s, want %s", openGoHex, q03MeasureApprovedOpenGo)
+	}
+
+	adapterPath := os.Getenv("DD_Q03_ADAPTER_PATH")
+	if adapterPath == "" {
+		q03Inconclusive(t, "C1A3-03 DD_Q03_ADAPTER_PATH not set")
+	}
+	adapterHex, err := q03HashFileHex(adapterPath)
+	if err != nil {
+		q03Inconclusive(t, "C1A3-03 read adapter %s: %v", adapterPath, err)
+	}
+
+	prov := q03MeasureProvenance{
+		CandidateCommit:        q03MeasureApprovedCandidate,
+		OpenGoSHA256:           openGoHex,
+		OverlaySHA256:          ovHex,
+		UninstrumentedShimSHA:  shimHex,
+		AdapterSHA256:          adapterHex,
+		BlockSizeAPIProvenance: "golang_syscall.Statfs_t.Bsize (fundamental filesystem block size on Darwin; Statfs_t.Iosize recorded separately)",
+	}
+
+	ctx := context.Background()
+	sources := []string{"valid_v2_wal", "wal_dependent_future_v99"}
+	variants := make([]q03VariantMeasurement, 0, len(sources))
+	var blockSize int64
+
+	for _, src := range sources {
+		var vm q03VariantMeasurement
+		measured := false
+		ok := t.Run(src, func(t *testing.T) {
+			dir := t.TempDir()
+			var fs syscall.Statfs_t
+			if err := syscall.Statfs(dir, &fs); err != nil {
+				q03Inconclusive(t, "C1A3-03 statfs %s: %v", dir, err)
+			}
+			bs := int64(fs.Bsize)
+			if bs <= 0 {
+				q03Inconclusive(t, "C1A3-03 invalid syscall.Statfs_t.Bsize=%d on %s (no fallback permitted)", bs, dir)
+			}
+			dbPath := filepath.Join(dir, "measure.db")
+			q03PrepareRowEFixture(t, ctx, dbPath, src)
+
+			mainSt, err := q03StatSafe(dbPath)
+			if err != nil || !mainSt.Exists || mainSt.Size < q03MeasureMinBytes {
+				q03Inconclusive(t, "C1A3-03 invalid main fixture for %s: st=%+v err=%v", src, mainSt, err)
+			}
+			walSt, err := q03StatSafe(dbPath + "-wal")
+			if err != nil || !walSt.Exists || walSt.Size < q03MeasureMinBytes {
+				q03Inconclusive(t, "C1A3-03 invalid WAL fixture for %s: st=%+v err=%v", src, walSt, err)
+			}
+			vm = q03VariantMeasurement{
+				Source:   src,
+				MainSize: mainSt.Size,
+				WalSize:  walSt.Size,
+				FSObservation: q03FSObservation{
+					Source:       src,
+					API:          "golang_syscall.Statfs",
+					StatfsBsize:  bs,
+					StatfsIosize: int64(fs.Iosize),
+					StatfsBlocks: uint64(fs.Blocks),
+					StatfsBavail: uint64(fs.Bavail),
+				},
+			}
+			measured = true
+		})
+		if !ok || !measured || vm.MainSize < q03MeasureMinBytes || vm.WalSize < q03MeasureMinBytes || vm.FSObservation.StatfsBsize <= 0 {
+			reason := "C1A3-03 measurement subtest failed or did not produce a valid observation for " + src
+			q03PreservePartialObservations(outPath, reason, variants, prov)
+			q03Inconclusive(t, "%s", reason)
+		}
+		if blockSize == 0 || vm.FSObservation.StatfsBsize > blockSize {
+			blockSize = vm.FSObservation.StatfsBsize
+		}
+		variants = append(variants, vm)
+	}
+
+	if len(variants) != 2 {
+		reason := "C1A3-03 expected 2 valid variant measurements"
+		q03PreservePartialObservations(outPath, reason, variants, prov)
+		q03Inconclusive(t, "%s, got %d", reason, len(variants))
+	}
+
+	if blockSize <= 0 || blockSize > q03MeasureMaxToleranceBytes {
+		reason := "C1A3-03 observed block_size outside R9 validate_fixture_sizes bounds (0, 65536]"
+		q03PreservePartialObservations(outPath, reason, variants, prov)
+		q03Inconclusive(t, "%s: block_size=%d", reason, blockSize)
+	}
+
+	// Deterministic representative selection: integer midpoint of the two observed variant sizes,
+	// requiring both variants to stay strictly within tolerance_bytes <= 65536 B.
+	repMain := (variants[0].MainSize + variants[1].MainSize) / 2
+	repWal := (variants[0].WalSize + variants[1].WalSize) / 2
+	tol := blockSize * 4
+	if tol < 16384 {
+		tol = 16384
+	}
+	if tol > q03MeasureMaxToleranceBytes {
+		reason := "C1A3-03 computed tolerance exceeds approved maximum 65536 bytes"
+		q03PreservePartialObservations(outPath, reason, variants, prov)
+		q03Inconclusive(t, "%s: tol=%d", reason, tol)
+	}
+
+	abs64 := func(x int64) int64 {
+		if x < 0 {
+			return -x
+		}
+		return x
+	}
+	for _, v := range variants {
+		if abs64(v.MainSize-repMain) > tol || abs64(v.WalSize-repWal) > tol {
+			reason := "C1A3-03 measured variants incompatible within approved tolerance"
+			q03PreservePartialObservations(outPath, reason, variants, prov)
+			q03Inconclusive(t, "%s (%d): %+v vs rep=(%d,%d)", reason, tol, variants, repMain, repWal)
+		}
+	}
+
+	rec := q03FixtureSizesRecord{
+		MeasuredMainSize:  repMain,
+		MeasuredWalSize:   repWal,
+		BlockSize:         blockSize,
+		ToleranceBytes:    tol,
+		MeasurementPolicy: q03MeasurePolicy,
+		FixtureRecipe:     q03MeasureRecipe,
+		MeasuredUTC:       time.Now().UTC().Format(time.RFC3339),
+		SourceSHA256:      ovHex,
+		SelectionRule:     "midpoint_of_valid_v2_wal_and_wal_dependent_future_v99_verified_within_tolerance",
+		Variants:          variants,
+		Provenance:        prov,
+	}
+	b, err := json.MarshalIndent(rec, "", "  ")
+	if err != nil {
+		q03PreservePartialObservations(outPath, "marshal failed: "+err.Error(), variants, prov)
+		q03Inconclusive(t, "C1A3-03 marshal fixture-sizes.json: %v", err)
+	}
+	if err := q03WriteFreshFileExclusive(outPath, append(b, '\n')); err != nil {
+		q03PreservePartialObservations(outPath, "exclusive write failed: "+err.Error(), variants, prov)
+		q03Inconclusive(t, "C1A3-03 write %s (O_EXCL): %v", outPath, err)
+	}
+}

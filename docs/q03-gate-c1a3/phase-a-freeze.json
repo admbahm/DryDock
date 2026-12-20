@@ -1,0 +1,39 @@
+{
+  "frozen_utc": "2026-12-20T12:21:58.462364+00:00",
+  "phase": "A",
+  "baseline_head": "37ccbc10780270beb38ca3d45d57a69fd0fbe2d4",
+  "implementation_candidate": "ecfc0e5004d780156f4c25be1798c59a1641cd08",
+  "historical_comparisons_total": 982,
+  "historical_comparisons_mismatches": 0,
+  "frozen_artifacts": {
+    "preflight.py": "550aaa92057edb87559abea2b7ff3d624875da9b8e639ade5a0593419d276cc4",
+    "zz_q03_measure_test.go.txt": "6cced777ceaed302e976c7f80e725fb6c7e493f4788c5a0731fb8f601b0f398b",
+    "apfs_capability_procedure.py": "65b6ee194219f09c7d52f5ff42d1eb56dee88f3c6f385c3086f14db8dd14c937",
+    "tests/test_c1a3_components.py": "851bef7cfbb9360e395383b3f084465a89ccf68e7b7b1efb84c0dfdcc3864d15",
+    "calibration-analysis.md": "79eed2a2cc77f063a945de2f03164c253b80cb995ac5df1426404b6ef91bd3d9",
+    "gate-c1b-contract.md": "a995b2835d585fb1f53886e62e146aadc32257ec485af1b88b5c045d1acfb94b",
+    "approval.example.json": "c9ec4d43345188c3ee3cf7faec3091543f75ef6530fc9946d2196aed40b8ce9d",
+    "dev-history.md": "ec9bc6303766a927c3ad7d698a839f4425e676229d6f48563239b05471ce66fa",
+    "component-unit-tests.log": "3e30d2590ba96261756a961fc0394be691acb3a2f3e0ef20e504bbcda23150e2"
+  },
+  "formal_command_inventory": {
+    "phase_b_apfs_capability": [
+      "/opt/homebrew/bin/python3",
+      "-B",
+      "/Users/adam/dev/cross/DryDock/docs/q03-gate-c1a3/apfs_capability_procedure.py"
+    ],
+    "phase_c_measurement_build_and_exec": "conditional on Phase B PASS; offline Go 1.24.5 darwin/arm64 CGO_ENABLED=0 GOTOOLCHAIN=local GOPROXY=off GOSUMDB=off; -test.run=^TestQ03MeasureRowEFixtures$ -test.v -test.failfast -test.count=1 -test.timeout=60s",
+    "phase_d_calibration_reconciliation": "conditional on Phase B & Phase C PASS; pure mathematical evaluation against unchanged frozen R9 checks.py/reconcile.py/cases.json/matrix.json"
+  },
+  "evidence_destinations": {
+    "capability": "docs/q03-gate-c1a3/capability/",
+    "measurement": "docs/q03-gate-c1a3/measurement/",
+    "calibration_feasibility": "docs/q03-gate-c1a3/calibration-feasibility.json"
+  },
+  "stop_conditions": [
+    "Stop immediately on first FAIL or INCONCLUSIVE in Phase B or Phase C.",
+    "No retry, rebuild, alternate size, or procedure edit during formal verification.",
+    "Record all subsequent unexecuted phases as NOT RUN."
+  ],
+  "historical_comparisons_sha256": "8d9d66f612fa9e56001bdd39564d5454c0ace5a57fb1600b97fe0f524e818888"
+}

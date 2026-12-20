@@ -1,0 +1,34 @@
+{
+  "completed_utc": "2026-12-20T13:15:45.573267+00:00",
+  "verdict": "PASS",
+  "stop_reason": null,
+  "frozen_source_count": 45,
+  "checks": {
+    "FV-01_py_compile": {
+      "ok": true,
+      "files_checked": 20,
+      "errors": []
+    },
+    "FV-02_full_test_suite": {
+      "ok": true,
+      "exit": 0
+    },
+    "FV-03_assertion_level_traceability": {
+      "ok": true,
+      "entries_checked": 234,
+      "ast_methods_found": 206,
+      "executed_ok_count": 206,
+      "errors": []
+    },
+    "FV-04_compile_inheritance": {
+      "ok": true,
+      "checked": 9,
+      "mismatches": 0
+    },
+    "FV-05_historical_preservation": {
+      "ok": true,
+      "total": 1217,
+      "mismatches": 0
+    }
+  }
+}

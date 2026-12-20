@@ -1,0 +1,12 @@
+POST_SEAL_UTC: 2026-12-20T12:54:27.379131+00:00
+PACKAGE: docs/q03-gate-c1a3-reconciliation-supplement/
+ENTRIES: 5
+FROZEN_MANIFEST_SHA256: d3970f632c94c16fc56c0ec12cb1009513f5d248a626b7757e91a4352853f98a
+C1A3_AND_ORIG_RECON_UNMODIFIED: True
+SHASUM_CHECK_EXIT: 0
+SHASUM_CHECK_OUTPUT:
+recovered/inv1_unit_test_fail.json: OK
+recovered/inv2_phase_a_hist_fail.json: OK
+recovered/inv3_phase_c_syntax_fail.json: OK
+recovered/inv4_seal_syntax_fail.json: OK
+supplement.md: OK

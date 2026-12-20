@@ -1,0 +1,32 @@
+{
+  "recorded_utc": "2026-12-20T12:23:57.635761+00:00",
+  "verdict": "PASS",
+  "fixture_sizes_path": "/Users/adam/dev/cross/DryDock/docs/q03-gate-c1a3/measurement/fixture-sizes.json",
+  "fixture_sizes_sha256": "67d2a514f03b9a89cd8b74138bbe627711d19af16d4c1048d23c8ad14943bdfd",
+  "adapter_sha256": "6cced777ceaed302e976c7f80e725fb6c7e493f4788c5a0731fb8f601b0f398b",
+  "overlay_sha256": "9b1dd1b2669f5b96f6661d1b2885860b768ffdbf35e8fe2315baa46bf5481c81",
+  "uninstrumented_shim_sha256": "b4ff2f564f0486086877f2661dcbbe3bb72aeeb5c88068ff5af02d3c13392d75",
+  "open_go_sha256": "b05e4f12efe6ddb1447e642f1ad9807e3007b657f8e7cf346f2af95570ddefa8",
+  "candidate_commit": "ecfc0e5004d780156f4c25be1798c59a1641cd08",
+  "executable_sha256": "ead38e48889a2e553277ea412f7982d6fa3afb70eb01d95ee52aa0185af069b1",
+  "r9_validate_fixture_sizes_ok": true,
+  "r9_validate_fixture_sizes_result": {
+    "measured_main_size": 458752,
+    "measured_wal_size": 356412,
+    "block_size": 4096,
+    "tolerance_bytes": 16384,
+    "measurement_policy": "q03-r7-three-device-v1",
+    "fixture_recipe": "q03PrepareRowEFixture:seed_v2+70_main_events+truncate+70_wal_events",
+    "measured_utc": "2026-12-20T12:23:57Z",
+    "source_sha256": "9b1dd1b2669f5b96f6661d1b2885860b768ffdbf35e8fe2315baa46bf5481c81"
+  },
+  "cleanup": {
+    "absent": {
+      "/tmp/drydock-c1a3-measure-clone": true,
+      "/tmp/drydock-c1a3-measure-bin": true,
+      "/tmp/drydock-c1a3-measure-gocache": true,
+      "/tmp/drydock-c1a3-measure-tmp": true
+    },
+    "errors": []
+  }
+}

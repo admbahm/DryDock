@@ -1,0 +1,344 @@
+{
+  "generated_utc": "2026-12-20T12:24:29.024812+00:00",
+  "operational_readiness_verdict": "INCONCLUSIVE",
+  "reason": "Under unchanged frozen R9 checks.py:388 (B = max(f_frsize, f_bsize, 4096)), verified macOS APFS statvfs observations (f_frsize=4096, f_bsize=2097152) yield B=2097152 bytes. With verified Phase C fixture measurements (measured_main_size=458752, measured_wal_size=356412), Stage 2 interval [2097152, -1638400] and Stage 3 interval [2555904, -1281988] are mathematically EMPTY. Operational Gate C1-B cannot proceed on unchanged frozen R9; a bounded R10 harness correction is required.",
+  "measured_inputs": {
+    "measured_main_size": 458752,
+    "measured_wal_size": 356412,
+    "adapter_block_size_statfs_bsize": 4096,
+    "tolerance_bytes": 16384,
+    "variant_drifts": [
+      {
+        "source": "valid_v2_wal",
+        "main_size": 458752,
+        "wal_size": 362592,
+        "main_drift": 0,
+        "wal_drift": 6180,
+        "within_tolerance": true
+      },
+      {
+        "source": "wal_dependent_future_v99",
+        "main_size": 458752,
+        "wal_size": 350232,
+        "main_drift": 0,
+        "wal_drift": 6180,
+        "within_tolerance": true
+      }
+    ]
+  },
+  "unchanged_r9_calibration_policy": {
+    "three_distinct_non_host_devices_required": true,
+    "serial_recalibration_allowed": false,
+    "min_main_bytes": 262144,
+    "min_wal_bytes": 262144,
+    "max_cap_bytes": 16777216,
+    "min_host_free_bytes": 2147483648,
+    "max_size_tolerance_bytes": 65536,
+    "approved_measurement_policy": "q03-r7-three-device-v1",
+    "approved_fixture_recipe": "q03PrepareRowEFixture:seed_v2+70_main_events+truncate+70_wal_events",
+    "approved_measurement_source_relpath": "overlay.go.txt",
+    "approved_measurement_source_sha256": "9b1dd1b2669f5b96f6661d1b2885860b768ffdbf35e8fe2315baa46bf5481c81"
+  },
+  "matrix_calibration_policy_matches_cases": true,
+  "per_stage_unchanged_r9": [
+    {
+      "stage": 1,
+      "st_dev": 16777278,
+      "f_frsize": 4096,
+      "f_bsize": 2097152,
+      "total_bytes": 16736256,
+      "avail_bytes": 16359424,
+      "evaluation": {
+        "ok": false,
+        "verdict": "INCONCLUSIVE",
+        "f_frsize": 4096,
+        "f_bsize": 2097152,
+        "r9_block_size": 2097152,
+        "r9_block_size_exceeds_validate_fixture_sizes_max": true,
+        "measured_main_size": 458752,
+        "measured_wal_size": 356412,
+        "total_bytes": 16736256,
+        "avail_bytes": 16359424,
+        "min_main_required_for_nonempty_stage2": 4194304,
+        "min_wal_required_for_nonempty_stage3": 4194304,
+        "stages": {
+          "stage1_scratch_mkdir": {
+            "bound_min": 0,
+            "bound_max": 2097152,
+            "nonempty": true,
+            "supported_by_capacity": true
+          },
+          "stage2_partial_main_copy": {
+            "bound_min": 2097152,
+            "bound_max": -1638400,
+            "nonempty": false,
+            "supported_by_capacity": false
+          },
+          "stage3_partial_wal_copy": {
+            "bound_min": 2555904,
+            "bound_max": -1281988,
+            "nonempty": false,
+            "supported_by_capacity": false
+          }
+        },
+        "errors": [
+          "Stage 2 interval EMPTY under R9 block_size=2097152: [2097152, -1638400] requires measured_main_size >= 4194304 (observed 458752)",
+          "Stage 3 interval EMPTY under R9 block_size=2097152: [2555904, -1281988] requires measured_wal_size >= 4194304 (observed 356412)"
+        ]
+      },
+      "r9_checks_stage_capacity_bounds_direct": {
+        "stage1_scratch_mkdir": {
+          "bound_min": 0,
+          "bound_max": 2097152
+        },
+        "stage2_partial_main_copy": {
+          "bound_min": 2097152,
+          "bound_max": -1638400
+        },
+        "stage3_partial_wal_copy": {
+          "bound_min": 2555904,
+          "bound_max": -1281988
+        }
+      }
+    },
+    {
+      "stage": 2,
+      "st_dev": 16777282,
+      "f_frsize": 4096,
+      "f_bsize": 2097152,
+      "total_bytes": 16736256,
+      "avail_bytes": 16359424,
+      "evaluation": {
+        "ok": false,
+        "verdict": "INCONCLUSIVE",
+        "f_frsize": 4096,
+        "f_bsize": 2097152,
+        "r9_block_size": 2097152,
+        "r9_block_size_exceeds_validate_fixture_sizes_max": true,
+        "measured_main_size": 458752,
+        "measured_wal_size": 356412,
+        "total_bytes": 16736256,
+        "avail_bytes": 16359424,
+        "min_main_required_for_nonempty_stage2": 4194304,
+        "min_wal_required_for_nonempty_stage3": 4194304,
+        "stages": {
+          "stage1_scratch_mkdir": {
+            "bound_min": 0,
+            "bound_max": 2097152,
+            "nonempty": true,
+            "supported_by_capacity": true
+          },
+          "stage2_partial_main_copy": {
+            "bound_min": 2097152,
+            "bound_max": -1638400,
+            "nonempty": false,
+            "supported_by_capacity": false
+          },
+          "stage3_partial_wal_copy": {
+            "bound_min": 2555904,
+            "bound_max": -1281988,
+            "nonempty": false,
+            "supported_by_capacity": false
+          }
+        },
+        "errors": [
+          "Stage 2 interval EMPTY under R9 block_size=2097152: [2097152, -1638400] requires measured_main_size >= 4194304 (observed 458752)",
+          "Stage 3 interval EMPTY under R9 block_size=2097152: [2555904, -1281988] requires measured_wal_size >= 4194304 (observed 356412)"
+        ]
+      },
+      "r9_checks_stage_capacity_bounds_direct": {
+        "stage1_scratch_mkdir": {
+          "bound_min": 0,
+          "bound_max": 2097152
+        },
+        "stage2_partial_main_copy": {
+          "bound_min": 2097152,
+          "bound_max": -1638400
+        },
+        "stage3_partial_wal_copy": {
+          "bound_min": 2555904,
+          "bound_max": -1281988
+        }
+      }
+    },
+    {
+      "stage": 3,
+      "st_dev": 16777286,
+      "f_frsize": 4096,
+      "f_bsize": 2097152,
+      "total_bytes": 16736256,
+      "avail_bytes": 16359424,
+      "evaluation": {
+        "ok": false,
+        "verdict": "INCONCLUSIVE",
+        "f_frsize": 4096,
+        "f_bsize": 2097152,
+        "r9_block_size": 2097152,
+        "r9_block_size_exceeds_validate_fixture_sizes_max": true,
+        "measured_main_size": 458752,
+        "measured_wal_size": 356412,
+        "total_bytes": 16736256,
+        "avail_bytes": 16359424,
+        "min_main_required_for_nonempty_stage2": 4194304,
+        "min_wal_required_for_nonempty_stage3": 4194304,
+        "stages": {
+          "stage1_scratch_mkdir": {
+            "bound_min": 0,
+            "bound_max": 2097152,
+            "nonempty": true,
+            "supported_by_capacity": true
+          },
+          "stage2_partial_main_copy": {
+            "bound_min": 2097152,
+            "bound_max": -1638400,
+            "nonempty": false,
+            "supported_by_capacity": false
+          },
+          "stage3_partial_wal_copy": {
+            "bound_min": 2555904,
+            "bound_max": -1281988,
+            "nonempty": false,
+            "supported_by_capacity": false
+          }
+        },
+        "errors": [
+          "Stage 2 interval EMPTY under R9 block_size=2097152: [2097152, -1638400] requires measured_main_size >= 4194304 (observed 458752)",
+          "Stage 3 interval EMPTY under R9 block_size=2097152: [2555904, -1281988] requires measured_wal_size >= 4194304 (observed 356412)"
+        ]
+      },
+      "r9_checks_stage_capacity_bounds_direct": {
+        "stage1_scratch_mkdir": {
+          "bound_min": 0,
+          "bound_max": 2097152
+        },
+        "stage2_partial_main_copy": {
+          "bound_min": 2097152,
+          "bound_max": -1638400
+        },
+        "stage3_partial_wal_copy": {
+          "bound_min": 2555904,
+          "bound_max": -1281988
+        }
+      }
+    }
+  ],
+  "per_stage_hypothetical_r10_f_frsize_reference": [
+    {
+      "stage": 1,
+      "hypothetical_r10_allocation_block_size": 4096,
+      "evaluation": {
+        "ok": true,
+        "verdict": "PASS",
+        "f_frsize": 4096,
+        "f_bsize": 4096,
+        "r9_block_size": 4096,
+        "r9_block_size_exceeds_validate_fixture_sizes_max": false,
+        "measured_main_size": 458752,
+        "measured_wal_size": 356412,
+        "total_bytes": 16736256,
+        "avail_bytes": 16359424,
+        "min_main_required_for_nonempty_stage2": 8192,
+        "min_wal_required_for_nonempty_stage3": 8192,
+        "stages": {
+          "stage1_scratch_mkdir": {
+            "bound_min": 0,
+            "bound_max": 4096,
+            "nonempty": true,
+            "supported_by_capacity": true
+          },
+          "stage2_partial_main_copy": {
+            "bound_min": 4096,
+            "bound_max": 454656,
+            "nonempty": true,
+            "supported_by_capacity": true
+          },
+          "stage3_partial_wal_copy": {
+            "bound_min": 462848,
+            "bound_max": 811068,
+            "nonempty": true,
+            "supported_by_capacity": true
+          }
+        },
+        "errors": []
+      }
+    },
+    {
+      "stage": 2,
+      "hypothetical_r10_allocation_block_size": 4096,
+      "evaluation": {
+        "ok": true,
+        "verdict": "PASS",
+        "f_frsize": 4096,
+        "f_bsize": 4096,
+        "r9_block_size": 4096,
+        "r9_block_size_exceeds_validate_fixture_sizes_max": false,
+        "measured_main_size": 458752,
+        "measured_wal_size": 356412,
+        "total_bytes": 16736256,
+        "avail_bytes": 16359424,
+        "min_main_required_for_nonempty_stage2": 8192,
+        "min_wal_required_for_nonempty_stage3": 8192,
+        "stages": {
+          "stage1_scratch_mkdir": {
+            "bound_min": 0,
+            "bound_max": 4096,
+            "nonempty": true,
+            "supported_by_capacity": true
+          },
+          "stage2_partial_main_copy": {
+            "bound_min": 4096,
+            "bound_max": 454656,
+            "nonempty": true,
+            "supported_by_capacity": true
+          },
+          "stage3_partial_wal_copy": {
+            "bound_min": 462848,
+            "bound_max": 811068,
+            "nonempty": true,
+            "supported_by_capacity": true
+          }
+        },
+        "errors": []
+      }
+    },
+    {
+      "stage": 3,
+      "hypothetical_r10_allocation_block_size": 4096,
+      "evaluation": {
+        "ok": true,
+        "verdict": "PASS",
+        "f_frsize": 4096,
+        "f_bsize": 4096,
+        "r9_block_size": 4096,
+        "r9_block_size_exceeds_validate_fixture_sizes_max": false,
+        "measured_main_size": 458752,
+        "measured_wal_size": 356412,
+        "total_bytes": 16736256,
+        "avail_bytes": 16359424,
+        "min_main_required_for_nonempty_stage2": 8192,
+        "min_wal_required_for_nonempty_stage3": 8192,
+        "stages": {
+          "stage1_scratch_mkdir": {
+            "bound_min": 0,
+            "bound_max": 4096,
+            "nonempty": true,
+            "supported_by_capacity": true
+          },
+          "stage2_partial_main_copy": {
+            "bound_min": 4096,
+            "bound_max": 454656,
+            "nonempty": true,
+            "supported_by_capacity": true
+          },
+          "stage3_partial_wal_copy": {
+            "bound_min": 462848,
+            "bound_max": 811068,
+            "nonempty": true,
+            "supported_by_capacity": true
+          }
+        },
+        "errors": []
+      }
+    }
+  ]
+}

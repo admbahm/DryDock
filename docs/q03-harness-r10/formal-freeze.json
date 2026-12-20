@@ -1,0 +1,61 @@
+{
+  "frozen_utc": "2026-12-20T12:47:27.309814+00:00",
+  "python_executable": "/opt/homebrew/opt/python@3.14/bin/python3.14",
+  "python_version": "3.14.6 (main, Jun 10 2026, 10:03:53) [Clang 21.0.0 (clang-2100.0.123.102)]",
+  "baseline_head": "37ccbc10780270beb38ca3d45d57a69fd0fbe2d4",
+  "implementation_candidate": "ecfc0e5004d780156f4c25be1798c59a1641cd08",
+  "frozen_sources": {
+    "README.md": "e2537cae6b0867b68539a471123b72fa6c4f8db0078136d35b4a59fce91e16f7",
+    "acceptance.md": "f911494ac8e26b8aa8bd7260fd92a1f897f7b81d40f31fbd04dc5f9506289b94",
+    "apfs_lifecycle.py": "4a6f219c82d4c9dd52b0d7b5b5fe1cc138d0b8bf5c59eac2ca1cc7c659ecfbac",
+    "calibration-math.md": "c22931ff51a516f8905aa2f7f88f8974abbf961bd00e7525c2cbef594412f8b4",
+    "candidate.sha256": "ef9c02fdce9d77662e11faaf750f69ef2ee24bc05cdba3f01d1f5eaec160844d",
+    "cases.json": "abecbaa87d12435f65975164000c464c81bf9cf696a70bf99c0e932360a811b1",
+    "checks.py": "fe5a1cd71605c01ef5b6c0ae5d57b0b79bcf4637d223b558cb3240ed07c7b2b9",
+    "dev-history.md": "c7cdfed36711e4d4b5512bcc39f10bab6584e30d01bd4fc76db5875eb1e46709",
+    "gate-c1b-proposal.md": "28ad3b31309b55777fd3a98174e318ec8d27197bdd8260aaaa31c1c9b4df1834",
+    "hooks_instrumented.go.txt": "52ddffd159e87fd6e8076bfbacd28e5f2a93027ae78521e8ed0f58ff8ccee109",
+    "hooks_uninstrumented.go.txt": "b4ff2f564f0486086877f2661dcbbe3bb72aeeb5c88068ff5af02d3c13392d75",
+    "instrumentation.md": "648ff950e68e6d78673aa8e1ae358026d8205e3e702ca5cc328eda3f73ebbb20",
+    "launch.py": "0bab0a5a4ec0c039bf40e1042e378de539770b3d7aef40d43edc45d51c72b5ae",
+    "matrix.json": "7e9e8c27d1f19fea569e57698826a1abe1e1ad04aa1ce80ef199564d678b2749",
+    "open.go.patch": "ce2e55034d368fd8668e9562f7ea140788e38cb4b77cc75862e061216ea98ceb",
+    "operational-preflight-contract.md": "711f7d2686ff7c9085faa50acf2372369ed2c4d5c7ab720e085b181e1d10d337",
+    "operational-validation-proposal.md": "e4a80beb08bc46df18c37d8c81806f995e2323b1f177f264740c22fd76c4b331",
+    "operations.md": "1575bdc1f2db30b094378f8d8931d386545a130e9079b7f4f9093d263c0f90cf",
+    "overlay.go.txt": "9b1dd1b2669f5b96f6661d1b2885860b768ffdbf35e8fe2315baa46bf5481c81",
+    "plan-addendum.md": "20369419af9622fa637003a7b3c2d749dcaad2fbc048fbdd65501da7a5b80017",
+    "preflight.py": "7bb2e689fa3e6ffc57b25138413a592bef8558cb764fdbe768c58658edc8ea25",
+    "reconcile.py": "c43acd484fabc258d56297b1fe5f6c4fb758949b16f309278e561006bb02ed43",
+    "review.md": "971b59ea1f4efdff5a48c4bc1828d820d5736c30489247fa4b244f21f4b32470",
+    "revision.md": "da01a53b4f16d2bf0c08b347b1886589d36e37e6080f167ebc71adc3f33c3d38",
+    "runner.py": "1b2da890216f17072404d3121e33ad37fa1329558ed855892196b76b931dde3d",
+    "source.sha256": "737b3340adb717484190a0a882055b1477d9c53b6d0b71f0001edaa0a5c227e5",
+    "static.md": "ecd133605fcc356a21d6ef29b5543adab02a529628ff46ddfb2fc49068adda78",
+    "tests/synthetic_builder.py": "81423ff24ed127cb57c332651a8dddcea153f9241b5a04701e7b4918871a2a40",
+    "tests/test_a_b_provenance_calibration.py": "898339e3ec0cc87ef25ae8ed14b44912825d050b2c9ca726d21507644fe1b9f4",
+    "tests/test_c_cleanup_ownership.py": "8ab307da9dc097ffbb6e1544369d5b33cabcfb9e269dc6f678bc8a181ee23c39",
+    "tests/test_d_e_h_runner_preservation_processes.py": "1258002bec23d1ca6f27406aac700f5a0edb9b8ad41cf469635228c2e895f4b8",
+    "tests/test_f_g_attribution_reconciliation.py": "df6dee0cfe52faec7175ee4829778463d75e3614fe8a670ddaf74773962fb269",
+    "tests/test_r10_c1a3_corrections_and_properties.py": "cc2c170904fcb3dfb56dd88ef9db2336c93cb670199a9f92ab1ad913fa001826",
+    "tests/test_r8_targeted_regressions.py": "6e0ca8e0aaf6a7168155bc6680b1152854c7871cec8d7efe214978b287879afc",
+    "tests/test_r9_runner_identity_regressions.py": "af7c614b315eb9a48bca0189c8a17cb33ea8cb73d7295084b484eb2b9e224377",
+    "unit-test-matrix.md": "5a074d7a2b134273cdf511e296e9c98968c5700d6d03109f9e3403dd2d0c8f7f"
+  },
+  "formal_commands": [
+    "FV-01: py_compile all R10 .py modules into temporary directory",
+    "FV-02: /opt/homebrew/bin/python3 -B -m unittest discover -s docs/q03-harness-r10/tests -v",
+    "FV-03: byte-for-byte compile-only inheritance comparison against R9 & R8 Compile-Only Attempt 002",
+    "FV-04: complete individual historical preservation comparison across R1..R9, C1-A..C1-A3, reconciliation, Attempts 001-002, 29 manifests, 23 source pins, 36 admin pins"
+  ],
+  "expected_outcomes": {
+    "FV-01": "all .py files compile with 0 syntax errors",
+    "FV-02": "184 test methods, 0 failures, 0 errors, 0 skips, exit 0",
+    "FV-03": "0 compile-only inheritance mismatches",
+    "FV-04": "0 historical preservation mismatches"
+  },
+  "stop_conditions": [
+    "Stop immediately on first formal FAIL or INCONCLUSIVE.",
+    "No formal retry, edit, or replacement command after freeze."
+  ]
+}

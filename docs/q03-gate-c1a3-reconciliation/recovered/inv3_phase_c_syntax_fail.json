@@ -1,0 +1,45 @@
+{
+  "transcript_source": "/Users/adam/.gemini/antigravity/brain/8fc5e25d-9a86-4bd7-b76e-029470337ce2/.system_generated/logs/transcript_full.jsonl",
+  "failed_invocation_request_line": 1469,
+  "failed_invocation_response_line": 1472,
+  "failed_invocation_request": {
+    "step_index": 1468,
+    "created_at": "2026-12-20T12:22:52Z",
+    "tool_calls": [
+      {
+        "id": null,
+        "name": "run_command",
+        "arguments": null
+      }
+    ]
+  },
+  "failed_invocation_response": {
+    "step_index": 1471,
+    "type": "GENERIC",
+    "status": "DONE",
+    "exit_code": 1,
+    "created_at": "2026-12-20T12:23:24Z",
+    "content": "Created At: 2026-12-20T07:23:24-05:00\nCompleted At: 2026-12-20T07:23:25-05:00\nCommand exited with code 1.\n\nCommand output:\n  File \"<string>\", line 240\r\n    print(f\"EXECUTABLE_SHA256={build_prov.get(\\\"executable_sha256\\\")}\")\r\n                                               ^\r\nSyntaxError: unexpected character after line continuation character\r\n"
+  },
+  "subsequent_invocation_request_line": 1473,
+  "subsequent_invocation_response_line": 1474,
+  "subsequent_invocation_request": {
+    "step_index": 1472,
+    "created_at": "2026-12-20T12:23:25Z",
+    "tool_calls": [
+      {
+        "id": null,
+        "name": "run_command",
+        "arguments": null
+      }
+    ]
+  },
+  "subsequent_invocation_response": {
+    "step_index": 1473,
+    "type": "GENERIC",
+    "status": "DONE",
+    "exit_code": 0,
+    "created_at": "2026-12-20T12:23:47Z",
+    "content": "Created At: 2026-12-20T07:23:47-05:00\nCompleted At: 2026-12-20T07:23:57-05:00\nCommand exited with code 0.\n\nCommand output:\nPHASE_C_VERDICT=PASS STOP_REASON=None\r\nEXECUTABLE_SHA256=ead38e48889a2e553277ea412f7982d6fa3afb70eb01d95ee52aa0185af069b1\r\nCLEANUP_ABSENT={'/tmp/drydock-c1a3-measure-clone': True, '/tmp/drydock-c1a3-measure-bin': True, '/tmp/drydock-c1a3-measure-gocache': True, '/tmp/drydock-c1a3-measure-tmp': True} ERRORS=[]\r\nFIXTURE_SIZES_JSON:\r\n{\r\n  \"measured_main_size\": 458752,\r\n  \"measured_wal_size\": 356412,\r\n  \"block_size\": 4096,\r\n  \"tolerance_bytes\": 16384,\r\n  \"measurement_policy\": \"q03-r7-three-device-v1\",\r\n  \"fixture_recipe\": \"q03PrepareRowEFixture:seed_v2+70_main_events+truncate+70_wal_events\",\r\n  \"measured_utc\": \"2026-12-20T12:23:57Z\",\r\n  \"source_sha256\": \"9b1dd1b2669f5b96f6661d1b2885860b768ffdbf35e8fe2315baa46bf5481c81\",\r\n  \"selection_rule\": \"midpoint_of_valid_v2_wal_and_wal_dependent_future_v99_verified_within_tolerance\",\r\n  \"variants\": [\r\n    {\r\n      \"source\": \"valid_v2_wal\",\r\n      \"main_size\": 458752,\r\n      \"wal_size\": 362592,\r\n      \"fs_observation\": {\r\n        \"source\": \"valid_v2_wal\",\r\n        \"api\": \"golang_syscall.Statfs\",\r\n        \"statfs_bsize\": 4096,\r\n        \"statfs_iosize\": 1048576,\r\n        \"statfs_blocks\": 242837545,\r\n        \"statfs_bavail\": 86900000\r\n      }\r\n    },\r\n    {\r\n      \"source\": \"wal_dependent_future_v99\",\r\n      \"main_size\": 458752,\r\n      \"wal_size\": 350232,\r\n      \"fs_observation\": {\r\n        \"source\": \"wal_dependent_future_v99\",\r\n        \"api\": \"golang_syscall.Statfs\",\r\n        \"statfs_bsize\": 4096,\r\n        \"statfs_iosize\": 1048576,\r\n        \"statfs_blocks\": 242837545,\r\n        \"statfs_bavail\": 86900000\r\n      }\r\n    }\r\n  ],\r\n  \"provenance\": {\r\n    \"candidate_commit\": \"ecfc0e5004d780156f4c25be1798c59a1641cd08\",\r\n    \"open_go_sha256\": \"b05e4f12efe6ddb1447e642f1ad9807e3007b657f8e7cf346f2af95570ddefa8\",\r\n    \"overlay_sha256\": \"9b1dd1b2669f5b96f6661d1b2885860b768ffdbf35e8fe2315baa46bf5481c81\",\r\n    \"uninstrumented_shim_sha256\": \"b4ff2f564f0486086877f2661dcbbe3bb72aeeb5c88068ff5af02d3c13392d75\",\r\n    \"adapter_sha256\": \"6cced777ceaed302e976c7f80e725fb6c7e493f4788c5a0731fb8f601b0f398b\",\r\n    \"block_size_api_provenance\": \"golang_syscall.Statfs_t.Bsize (fundamental filesystem block size on Darwin; Statfs_t.Iosize recorded separately)\"\r\n  }\r\n}\r\n\r\n"
+  }
+}

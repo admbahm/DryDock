@@ -1,0 +1,81 @@
+{
+  "verified_utc": "2026-12-20T12:59:18.038790+00:00",
+  "r8_compile_checkpoint_002_manifest_sha256": "3b8d101931cdd5b63d4748118978328ead6b368042fd4e50e1dc465c960bc449",
+  "r8_compile_checkpoint_002_post_seal_sha256": "5eeb7ab54c0f0f67fd5858189d26597817bca4725771b7b0aa33dee611dec861",
+  "go_sources_modified": false,
+  "mismatches": 0,
+  "records": [
+    {
+      "file": "overlay.go.txt",
+      "expected_approved_sha256": "9b1dd1b2669f5b96f6661d1b2885860b768ffdbf35e8fe2315baa46bf5481c81",
+      "r9_sha256": "9b1dd1b2669f5b96f6661d1b2885860b768ffdbf35e8fe2315baa46bf5481c81",
+      "r10_sha256": "9b1dd1b2669f5b96f6661d1b2885860b768ffdbf35e8fe2315baa46bf5481c81",
+      "r11_sha256": "9b1dd1b2669f5b96f6661d1b2885860b768ffdbf35e8fe2315baa46bf5481c81",
+      "match": true
+    },
+    {
+      "file": "hooks_uninstrumented.go.txt",
+      "expected_approved_sha256": "b4ff2f564f0486086877f2661dcbbe3bb72aeeb5c88068ff5af02d3c13392d75",
+      "r9_sha256": "b4ff2f564f0486086877f2661dcbbe3bb72aeeb5c88068ff5af02d3c13392d75",
+      "r10_sha256": "b4ff2f564f0486086877f2661dcbbe3bb72aeeb5c88068ff5af02d3c13392d75",
+      "r11_sha256": "b4ff2f564f0486086877f2661dcbbe3bb72aeeb5c88068ff5af02d3c13392d75",
+      "match": true
+    },
+    {
+      "file": "hooks_instrumented.go.txt",
+      "expected_approved_sha256": "52ddffd159e87fd6e8076bfbacd28e5f2a93027ae78521e8ed0f58ff8ccee109",
+      "r9_sha256": "52ddffd159e87fd6e8076bfbacd28e5f2a93027ae78521e8ed0f58ff8ccee109",
+      "r10_sha256": "52ddffd159e87fd6e8076bfbacd28e5f2a93027ae78521e8ed0f58ff8ccee109",
+      "r11_sha256": "52ddffd159e87fd6e8076bfbacd28e5f2a93027ae78521e8ed0f58ff8ccee109",
+      "match": true
+    },
+    {
+      "file": "open.go.patch",
+      "expected_approved_sha256": "ce2e55034d368fd8668e9562f7ea140788e38cb4b77cc75862e061216ea98ceb",
+      "r9_sha256": "ce2e55034d368fd8668e9562f7ea140788e38cb4b77cc75862e061216ea98ceb",
+      "r10_sha256": "ce2e55034d368fd8668e9562f7ea140788e38cb4b77cc75862e061216ea98ceb",
+      "r11_sha256": "ce2e55034d368fd8668e9562f7ea140788e38cb4b77cc75862e061216ea98ceb",
+      "match": true
+    },
+    {
+      "file": "source.sha256",
+      "expected_approved_sha256": "737b3340adb717484190a0a882055b1477d9c53b6d0b71f0001edaa0a5c227e5",
+      "r9_sha256": "737b3340adb717484190a0a882055b1477d9c53b6d0b71f0001edaa0a5c227e5",
+      "r10_sha256": "737b3340adb717484190a0a882055b1477d9c53b6d0b71f0001edaa0a5c227e5",
+      "r11_sha256": "737b3340adb717484190a0a882055b1477d9c53b6d0b71f0001edaa0a5c227e5",
+      "match": true
+    },
+    {
+      "file": "candidate.sha256",
+      "expected_approved_sha256": "ef9c02fdce9d77662e11faaf750f69ef2ee24bc05cdba3f01d1f5eaec160844d",
+      "r9_sha256": "ef9c02fdce9d77662e11faaf750f69ef2ee24bc05cdba3f01d1f5eaec160844d",
+      "r10_sha256": "ef9c02fdce9d77662e11faaf750f69ef2ee24bc05cdba3f01d1f5eaec160844d",
+      "r11_sha256": "ef9c02fdce9d77662e11faaf750f69ef2ee24bc05cdba3f01d1f5eaec160844d",
+      "match": true
+    },
+    {
+      "file": "cases.json",
+      "expected_approved_sha256": "abecbaa87d12435f65975164000c464c81bf9cf696a70bf99c0e932360a811b1",
+      "r9_sha256": "abecbaa87d12435f65975164000c464c81bf9cf696a70bf99c0e932360a811b1",
+      "r10_sha256": "abecbaa87d12435f65975164000c464c81bf9cf696a70bf99c0e932360a811b1",
+      "r11_sha256": "abecbaa87d12435f65975164000c464c81bf9cf696a70bf99c0e932360a811b1",
+      "match": true
+    },
+    {
+      "file": "matrix.json",
+      "expected_approved_sha256": "7e9e8c27d1f19fea569e57698826a1abe1e1ad04aa1ce80ef199564d678b2749",
+      "r9_sha256": "7e9e8c27d1f19fea569e57698826a1abe1e1ad04aa1ce80ef199564d678b2749",
+      "r10_sha256": "7e9e8c27d1f19fea569e57698826a1abe1e1ad04aa1ce80ef199564d678b2749",
+      "r11_sha256": "7e9e8c27d1f19fea569e57698826a1abe1e1ad04aa1ce80ef199564d678b2749",
+      "match": true
+    },
+    {
+      "file": "docs/q03-gate-c1a3/zz_q03_measure_test.go.txt",
+      "expected_approved_sha256": "6cced777ceaed302e976c7f80e725fb6c7e493f4788c5a0731fb8f601b0f398b",
+      "r9_sha256": "separate_external_adapter",
+      "r10_sha256": "separate_external_adapter",
+      "r11_sha256": "6cced777ceaed302e976c7f80e725fb6c7e493f4788c5a0731fb8f601b0f398b",
+      "match": true
+    }
+  ]
+}

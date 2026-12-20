@@ -1,0 +1,31 @@
+CMD: python3 -B -m unittest discover -s /Users/adam/dev/cross/DryDock/docs/q03-gate-c1a/tests -p test_*.py -v --failfast
+START: 2026-12-20T11:45:39.853221+00:00
+END: 2026-12-20T11:45:40.061670+00:00
+EXIT: 0
+--- STDOUT ---
+
+--- STDERR ---
+test_PF_UT01_valid_complete_frozen_r9_input_passes_and_dispatches (test_preflight.TestGateC1APreflight) ... ok
+test_PF_UT02_missing_cases_json_blocks_dispatch (test_preflight.TestGateC1APreflight) ... ok
+test_PF_UT03_missing_matrix_json_blocks_dispatch (test_preflight.TestGateC1APreflight) ... ok
+test_PF_UT04_inaccessible_mandatory_input_rejected (test_preflight.TestGateC1APreflight) ... ok
+test_PF_UT05_malformed_json_rejected (test_preflight.TestGateC1APreflight) ... ok
+test_PF_UT06_incorrect_file_identity_against_r9_freeze_rejected (test_preflight.TestGateC1APreflight) ... ok
+test_PF_UT07_missing_obligations_object_rejected (test_preflight.TestGateC1APreflight) ... ok
+test_PF_UT08_missing_required_regression_selections_rejected (test_preflight.TestGateC1APreflight) ... ok
+test_PF_UT09_incorrect_helper_total_rejected (test_preflight.TestGateC1APreflight) ... ok
+test_PF_UT10_correct_aggregate_44_with_wrong_per_command_distribution_rejected (test_preflight.TestGateC1APreflight) ... ok
+test_PF_UT11_duplicate_helper_relationship_rejected (test_preflight.TestGateC1APreflight) ... ok
+test_PF_UT12_invalid_helper_role_identity_rejected (test_preflight.TestGateC1APreflight) ... ok
+test_PF_UT13_inconsistent_case_inventory_rejected (test_preflight.TestGateC1APreflight) ... ok
+test_PF_UT14_missing_mandatory_approval_field_rejected (test_preflight.TestGateC1APreflight) ... ok
+test_PF_UT15_overlapping_evidence_and_outer_paths_rejected (test_preflight.TestGateC1APreflight) ... ok
+test_PF_UT16_formal_q03_attempt_id_forbidden_in_operational_validation (test_preflight.TestGateC1APreflight) ... ok
+test_PF_UT17_incorrect_preservation_provenance_rejected (test_preflight.TestGateC1APreflight) ... ok
+test_PF_UT18_integration_with_actual_r9_runner_obligation_loader (test_preflight.TestGateC1APreflight) ... ok
+
+----------------------------------------------------------------------
+Ran 18 tests in 0.148s
+
+OK
+

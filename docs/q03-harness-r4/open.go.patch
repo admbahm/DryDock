@@ -1,0 +1,68 @@
+--- a/internal/storage/open.go
++++ b/internal/storage/open.go
+@@ -52,6 +52,33 @@
+ 	faultHook FaultHook
+ }
+ 
++// Test-only Q03 qualification seams (Option 2 + approved Option B 4th hook). All nil by default.
++var (
++	q03HooksMu                 sync.RWMutex
++	q03HookAfterMainCopy       func(dbPath string)
++	q03HookAfterOwnerPreflight func(dbPath string)
++	q03HookAfterOwnerAcquire   func(dbPath string)
++	q03HookPreflightCopyResult func(dbPath, suffix string, copied int64, err error)
++)
++
++func invokeQ03Hook(get func() func(string), dbPath string) {
++	q03HooksMu.RLock()
++	fn := get()
++	q03HooksMu.RUnlock()
++	if fn != nil {
++		fn(dbPath)
++	}
++}
++
++func invokeQ03CopyResultHook(dbPath, suffix string, copied int64, err error) {
++	q03HooksMu.RLock()
++	fn := q03HookPreflightCopyResult
++	q03HooksMu.RUnlock()
++	if fn != nil {
++		fn(dbPath, suffix, copied, err)
++	}
++}
++
+ // OpenOwned acquires exclusive controller ownership on dbPath and opens a
+ // writable Store fenced by that lease. It is the only open path that creates
+ // or initializes a ledger. Fails closed with ErrControllerOwned if another
+@@ -63,10 +90,12 @@
+ 	if err := preflightSchema(ctx, dbPath); err != nil {
+ 		return nil, err
+ 	}
++	invokeQ03Hook(func() func(string) { return q03HookAfterOwnerPreflight }, dbPath)
+ 	lease, err := AcquireControllerOwnership(dbPath, ownerID)
+ 	if err != nil {
+ 		return nil, err
+ 	}
++	invokeQ03Hook(func() func(string) { return q03HookAfterOwnerAcquire }, dbPath)
+ 	s, err := openInternal(ctx, dbPath, false, lease, true)
+ 	if err != nil {
+ 		_ = lease.Release()
+@@ -558,13 +587,17 @@
+ 		if err != nil {
+ 			return err
+ 		}
+-		_, err = io.Copy(dst, src)
++		n, err := io.Copy(dst, src)
+ 		closeErr := dst.Close()
++		invokeQ03CopyResultHook(path, suffix, n, err)
+ 		if err != nil {
+ 			return err
+ 		}
+ 		if closeErr != nil {
+ 			return closeErr
++		}
++		if suffix == "" {
++			invokeQ03Hook(func() func(string) { return q03HookAfterMainCopy }, path)
+ 		}
+ 	}
+ 	db, err := sql.Open("sqlite", tmp)

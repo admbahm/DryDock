@@ -1,0 +1,426 @@
+{
+  "generated_utc": "2026-12-20T11:35:40.633832+00:00",
+  "r1_r8_and_r8_post_seal": {
+    "manifests": [
+      {
+        "path": "docs/q03-harness-r1/frozen.sha256",
+        "expected_sha256": "6c194d1621f7af3938e6ce78418e502807e42bc03e2aaf5d708801be92c0baaf",
+        "observed_sha256": "6c194d1621f7af3938e6ce78418e502807e42bc03e2aaf5d708801be92c0baaf",
+        "entries": 19,
+        "status": "PASS"
+      },
+      {
+        "path": "docs/q03-harness-r2/frozen.sha256",
+        "expected_sha256": "6c14b5c95ad9a14730e33ecbfd1ac520e6f0e0b64c320d50d6c9deaad58bba42",
+        "observed_sha256": "6c14b5c95ad9a14730e33ecbfd1ac520e6f0e0b64c320d50d6c9deaad58bba42",
+        "entries": 20,
+        "status": "PASS"
+      },
+      {
+        "path": "docs/q03-harness-r3/frozen.sha256",
+        "expected_sha256": "ef887994fb318a7f63b4238cc56fcbe19002f062b4bafd2e77a078550461f47a",
+        "observed_sha256": "ef887994fb318a7f63b4238cc56fcbe19002f062b4bafd2e77a078550461f47a",
+        "entries": 22,
+        "status": "PASS"
+      },
+      {
+        "path": "docs/q03-harness-r4/frozen.sha256",
+        "expected_sha256": "83affb2b01882423ba19cc8ddf87268d53ed912ba0244416e3fa7bda037a747c",
+        "observed_sha256": "83affb2b01882423ba19cc8ddf87268d53ed912ba0244416e3fa7bda037a747c",
+        "entries": 22,
+        "status": "PASS"
+      },
+      {
+        "path": "docs/q03-harness-r5/frozen.sha256",
+        "expected_sha256": "7e45d66bbfd001c14f994d35eea66977873db8c6be463e806f4d7e28f5783334",
+        "observed_sha256": "7e45d66bbfd001c14f994d35eea66977873db8c6be463e806f4d7e28f5783334",
+        "entries": 22,
+        "status": "PASS"
+      },
+      {
+        "path": "docs/q03-harness-r6/frozen.sha256",
+        "expected_sha256": "4164be3112d2a43dc72c332b6a34c62c7ad8a427a22319f6f40ec9c5cc6ee1c9",
+        "observed_sha256": "4164be3112d2a43dc72c332b6a34c62c7ad8a427a22319f6f40ec9c5cc6ee1c9",
+        "entries": 22,
+        "status": "PASS"
+      },
+      {
+        "path": "docs/q03-harness-r7/frozen.sha256",
+        "expected_sha256": "3f3770c940218d61e699ec71148925a30ebce2af6793df6816f74d240af68b2e",
+        "observed_sha256": "3f3770c940218d61e699ec71148925a30ebce2af6793df6816f74d240af68b2e",
+        "entries": 30,
+        "status": "PASS"
+      },
+      {
+        "path": "docs/q03-harness-r8/frozen.sha256",
+        "expected_sha256": "96ffc0249f91ab07707d5aa3584f5530bea50412d4ef5af557857a3dd6e4c8ed",
+        "observed_sha256": "96ffc0249f91ab07707d5aa3584f5530bea50412d4ef5af557857a3dd6e4c8ed",
+        "entries": 31,
+        "status": "PASS"
+      }
+    ],
+    "r8_post_seal": {
+      "expected_sha256": "d4a463b4cc5a2cad08cdcf4237c7ee3d8127bac346d59451e80e95338f6645fe",
+      "observed_sha256": "d4a463b4cc5a2cad08cdcf4237c7ee3d8127bac346d59451e80e95338f6645fe",
+      "status": "PASS"
+    }
+  },
+  "compile_attempts": [
+    {
+      "name": "attempt_001_manifest",
+      "path": "/Users/adam/.gemini/antigravity/brain/8fc5e25d-9a86-4bd7-b76e-029470337ce2/scratch/q03-r8-compile-checkpoint-001/manifest.sha256",
+      "expected_sha256": "1cd9f14fae4738639888ea81b80f327c2faa0e6ac1f19b2c54be6c887c97fcac",
+      "observed_sha256": "1cd9f14fae4738639888ea81b80f327c2faa0e6ac1f19b2c54be6c887c97fcac",
+      "status": "PASS"
+    },
+    {
+      "name": "attempt_001_post_seal",
+      "path": "/Users/adam/.gemini/antigravity/brain/8fc5e25d-9a86-4bd7-b76e-029470337ce2/scratch/q03-r8-compile-checkpoint-001-post-seal.log",
+      "expected_sha256": "a3e25df02ca423124b056e47f353a96b5676582b089978005fe19074b2a329a9",
+      "observed_sha256": "a3e25df02ca423124b056e47f353a96b5676582b089978005fe19074b2a329a9",
+      "status": "PASS"
+    },
+    {
+      "name": "attempt_002_manifest",
+      "path": "/Users/adam/.gemini/antigravity/brain/8fc5e25d-9a86-4bd7-b76e-029470337ce2/scratch/q03-r8-compile-checkpoint-002/manifest.sha256",
+      "expected_sha256": "3b8d101931cdd5b63d4748118978328ead6b368042fd4e50e1dc465c960bc449",
+      "observed_sha256": "3b8d101931cdd5b63d4748118978328ead6b368042fd4e50e1dc465c960bc449",
+      "status": "PASS"
+    },
+    {
+      "name": "attempt_002_post_seal",
+      "path": "/Users/adam/.gemini/antigravity/brain/8fc5e25d-9a86-4bd7-b76e-029470337ce2/scratch/q03-r8-compile-checkpoint-002-post-seal.log",
+      "expected_sha256": "5eeb7ab54c0f0f67fd5858189d26597817bca4725771b7b0aa33dee611dec861",
+      "observed_sha256": "5eeb7ab54c0f0f67fd5858189d26597817bca4725771b7b0aa33dee611dec861",
+      "status": "PASS"
+    },
+    {
+      "name": "attempt_002_procedure",
+      "path": "/Users/adam/.gemini/antigravity/brain/8fc5e25d-9a86-4bd7-b76e-029470337ce2/scratch/q03-r8-compile-checkpoint-002-procedure.py",
+      "expected_sha256": "055a837997d3f2f358137b31cd86a5c4b8385aea47cdeaea3672a9ece541de45",
+      "observed_sha256": "055a837997d3f2f358137b31cd86a5c4b8385aea47cdeaea3672a9ece541de45",
+      "status": "PASS"
+    }
+  ],
+  "issue1_preservation": [
+    {
+      "path": "docs/investigations/issue-1/independent-local-pipe.json",
+      "authoritative_source": "37ccbc10780270beb38ca3d45d57a69fd0fbe2d4:docs/q02-macos-harness-r2/preserve.sha256",
+      "expected_sha256": "d572ae946ebb60008a89ba1247ef22affc68fd27ae9309302251a7013e022338",
+      "observed_sha256": "d572ae946ebb60008a89ba1247ef22affc68fd27ae9309302251a7013e022338",
+      "status": "PASS"
+    },
+    {
+      "path": "docs/investigations/issue-1/local-pipe.json",
+      "authoritative_source": "37ccbc10780270beb38ca3d45d57a69fd0fbe2d4:docs/q02-macos-harness-r2/preserve.sha256",
+      "expected_sha256": "1600067f2ab55f67900c8e232f2630f1a9cb963bbc03a1275c321f255eeec3d6",
+      "observed_sha256": "1600067f2ab55f67900c8e232f2630f1a9cb963bbc03a1275c321f255eeec3d6",
+      "status": "PASS"
+    },
+    {
+      "path": "docs/investigations/issue-1/local-pipe.py",
+      "authoritative_source": "37ccbc10780270beb38ca3d45d57a69fd0fbe2d4:docs/q02-macos-harness-r2/preserve.sha256",
+      "expected_sha256": "7e488a04b07cc18e8c5e17d563775dd42d861e4a2085d15e3ddfe14ff1a7019f",
+      "observed_sha256": "7e488a04b07cc18e8c5e17d563775dd42d861e4a2085d15e3ddfe14ff1a7019f",
+      "status": "PASS"
+    },
+    {
+      "path": "tools/m0probe/reproduce_backpressure.py",
+      "authoritative_source": "37ccbc10780270beb38ca3d45d57a69fd0fbe2d4:docs/q02-macos-harness-r2/preserve.sha256",
+      "expected_sha256": "b7ec91a1ad8523c0705155f58febd61d8df40f45f45347ace035cb7d33d3ba10",
+      "observed_sha256": "b7ec91a1ad8523c0705155f58febd61d8df40f45f45347ace035cb7d33d3ba10",
+      "status": "PASS"
+    }
+  ],
+  "historical_28_manifests": {
+    "manifest_count": 28,
+    "total_entries_verified": 614,
+    "documented_filename_mappings": [
+      {
+        "manifest": "docs/evidence/i2-remediation-001/original-focused/manifest.sha256",
+        "recorded_name": "focused_review_test.go",
+        "actual_path": "docs/evidence/i2-remediation-001/original-focused/focused_review_test.go.txt",
+        "expected_sha256": "1b129bcbae759606a2d250a38209ac42d8776efd1d8efcdc37603f6dc230aaef",
+        "observed_sha256": "1b129bcbae759606a2d250a38209ac42d8776efd1d8efcdc37603f6dc230aaef",
+        "status": "PASS"
+      }
+    ],
+    "manifests": [
+      {
+        "manifest": "docs/evidence/i2-independent-verification-003/manifest.sha256",
+        "expected_sha256": "94c981274eb1e2d31fb514361b297aef07bf47afe0d29aac2339f3b4adca3ef6",
+        "observed_sha256": "94c981274eb1e2d31fb514361b297aef07bf47afe0d29aac2339f3b4adca3ef6",
+        "entries_verified": 13,
+        "status": "PASS"
+      },
+      {
+        "manifest": "docs/evidence/i2-linux-q01-001/manifest.sha256",
+        "expected_sha256": "cc8a8b8cc65197e99fedb42569a587268b8a517ae903691f202f506c71c8adf1",
+        "observed_sha256": "cc8a8b8cc65197e99fedb42569a587268b8a517ae903691f202f506c71c8adf1",
+        "entries_verified": 12,
+        "status": "PASS"
+      },
+      {
+        "manifest": "docs/evidence/i2-macos-q02-001/frozen.sha256",
+        "expected_sha256": "2614ac5bd4ed26461a5a1b7e0b3289d6086376f57cfe3713bdee50355f635e71",
+        "observed_sha256": "2614ac5bd4ed26461a5a1b7e0b3289d6086376f57cfe3713bdee50355f635e71",
+        "entries_verified": 5,
+        "status": "PASS"
+      },
+      {
+        "manifest": "docs/evidence/i2-macos-q02-001/manifest.sha256",
+        "expected_sha256": "5da232b7af91e925699162d562ead3910c50a1e8adc78295baf88a82b06bd742",
+        "observed_sha256": "5da232b7af91e925699162d562ead3910c50a1e8adc78295baf88a82b06bd742",
+        "entries_verified": 14,
+        "status": "PASS"
+      },
+      {
+        "manifest": "docs/evidence/i2-macos-q02-002/frozen.sha256",
+        "expected_sha256": "9f9f05f1b765614a6cc650db95d5371218858f77f60844fd5213bc3f3f511475",
+        "observed_sha256": "9f9f05f1b765614a6cc650db95d5371218858f77f60844fd5213bc3f3f511475",
+        "entries_verified": 5,
+        "status": "PASS"
+      },
+      {
+        "manifest": "docs/evidence/i2-macos-q02-002/manifest.sha256",
+        "expected_sha256": "88301461d4ad97efab0bc8ba8f9c8243a458b159d2038419e57a82c5819155fd",
+        "observed_sha256": "88301461d4ad97efab0bc8ba8f9c8243a458b159d2038419e57a82c5819155fd",
+        "entries_verified": 14,
+        "status": "PASS"
+      },
+      {
+        "manifest": "docs/evidence/i2-remediation-001/manifest.sha256",
+        "expected_sha256": "147336657aeea507e2613afb8605e78790eac013984c7761029464b877a12452",
+        "observed_sha256": "147336657aeea507e2613afb8605e78790eac013984c7761029464b877a12452",
+        "entries_verified": 24,
+        "status": "PASS"
+      },
+      {
+        "manifest": "docs/evidence/i2-remediation-001/original-focused/manifest.sha256",
+        "expected_sha256": "d0e65262c0603e05811709ea834d398623f4bbb7577b627274c087f2b3b8dbc8",
+        "observed_sha256": "d0e65262c0603e05811709ea834d398623f4bbb7577b627274c087f2b3b8dbc8",
+        "entries_verified": 8,
+        "status": "PASS"
+      },
+      {
+        "manifest": "docs/evidence/i2-remediation-002/manifest.sha256",
+        "expected_sha256": "85cfb24edad12a975ac66b60be6073e20e16d5f2468c3423e257c793af56ef27",
+        "observed_sha256": "85cfb24edad12a975ac66b60be6073e20e16d5f2468c3423e257c793af56ef27",
+        "entries_verified": 29,
+        "status": "PASS"
+      },
+      {
+        "manifest": "docs/evidence/i2-remediation-003/harness/manifest.sha256",
+        "expected_sha256": "c4084e30c18f5fa0ad6bf6dcea0d1003c26c9d5045eb1fdd16460c2428485516",
+        "observed_sha256": "c4084e30c18f5fa0ad6bf6dcea0d1003c26c9d5045eb1fdd16460c2428485516",
+        "entries_verified": 3,
+        "status": "PASS"
+      },
+      {
+        "manifest": "docs/evidence/i2-remediation-003/manifest.sha256",
+        "expected_sha256": "d698449376461e6792a98189aa482832e868307629a1c383a5acf3f87b443084",
+        "observed_sha256": "d698449376461e6792a98189aa482832e868307629a1c383a5acf3f87b443084",
+        "entries_verified": 29,
+        "status": "PASS"
+      },
+      {
+        "manifest": "docs/evidence/i2-remediation-004-local/manifest.sha256",
+        "expected_sha256": "012e1478b112724259050a9e3d3fd9eb038b01815b50a72a9f76ac375557ea6d",
+        "observed_sha256": "012e1478b112724259050a9e3d3fd9eb038b01815b50a72a9f76ac375557ea6d",
+        "entries_verified": 3,
+        "status": "PASS"
+      },
+      {
+        "manifest": "docs/evidence/i2-remediation-004-verification-001/manifest.sha256",
+        "expected_sha256": "98af3889eb64355e5169e9974bfe4292a2e60910a7bb3811e75324a1a0d0e07d",
+        "observed_sha256": "98af3889eb64355e5169e9974bfe4292a2e60910a7bb3811e75324a1a0d0e07d",
+        "entries_verified": 40,
+        "status": "PASS"
+      },
+      {
+        "manifest": "docs/evidence/i2-remediation-004-verification-002/frozen.sha256",
+        "expected_sha256": "f409f23e12fc693a2b23e3196c1ae1cc5c9c966a0cce9fef24539c5b2999f72b",
+        "observed_sha256": "f409f23e12fc693a2b23e3196c1ae1cc5c9c966a0cce9fef24539c5b2999f72b",
+        "entries_verified": 14,
+        "status": "PASS"
+      },
+      {
+        "manifest": "docs/evidence/i2-remediation-004-verification-002/manifest.sha256",
+        "expected_sha256": "eb6c970ee7588b0ad423dca6a4be1b5d6beaed8aeccbdea670283f4cef386007",
+        "observed_sha256": "eb6c970ee7588b0ad423dca6a4be1b5d6beaed8aeccbdea670283f4cef386007",
+        "entries_verified": 43,
+        "status": "PASS"
+      },
+      {
+        "manifest": "docs/evidence/i2-remediation-004-verification-003/frozen.sha256",
+        "expected_sha256": "cafa25c2996ede682c90222f1695558be2e01b8f5bd7f032fe2ee8d590604263",
+        "observed_sha256": "cafa25c2996ede682c90222f1695558be2e01b8f5bd7f032fe2ee8d590604263",
+        "entries_verified": 15,
+        "status": "PASS"
+      },
+      {
+        "manifest": "docs/evidence/i2-remediation-004-verification-003/manifest.sha256",
+        "expected_sha256": "99f3d83fe97f31538e0ee319bbeb6cc78223aef790a66213e6a3889ea7144bd2",
+        "observed_sha256": "99f3d83fe97f31538e0ee319bbeb6cc78223aef790a66213e6a3889ea7144bd2",
+        "entries_verified": 89,
+        "status": "PASS"
+      },
+      {
+        "manifest": "docs/evidence/i2-remediation-005-verification-001/frozen.sha256",
+        "expected_sha256": "89b2cee06f17747aec5304587cd4cd8b0b4b1a029759a4981deff235e4390a91",
+        "observed_sha256": "89b2cee06f17747aec5304587cd4cd8b0b4b1a029759a4981deff235e4390a91",
+        "entries_verified": 8,
+        "status": "PASS"
+      },
+      {
+        "manifest": "docs/evidence/i2-remediation-005-verification-001/manifest.sha256",
+        "expected_sha256": "205843023527439a86479bdec4e74c9eba56cbf3111e15ac667c6096e7375588",
+        "observed_sha256": "205843023527439a86479bdec4e74c9eba56cbf3111e15ac667c6096e7375588",
+        "entries_verified": 63,
+        "status": "PASS"
+      },
+      {
+        "manifest": "docs/evidence/i2-remediation-005-verification-002/frozen.sha256",
+        "expected_sha256": "cd299a26dc3cbbad0c5ad560c6c16f554208200697806eb9e745574a74c36408",
+        "observed_sha256": "cd299a26dc3cbbad0c5ad560c6c16f554208200697806eb9e745574a74c36408",
+        "entries_verified": 10,
+        "status": "PASS"
+      },
+      {
+        "manifest": "docs/evidence/i2-remediation-005-verification-002/manifest.sha256",
+        "expected_sha256": "eb87111e3a2c9785d57c0bbfd8c648d99c4c0c5c208514f9d78387d456100480",
+        "observed_sha256": "eb87111e3a2c9785d57c0bbfd8c648d99c4c0c5c208514f9d78387d456100480",
+        "entries_verified": 65,
+        "status": "PASS"
+      },
+      {
+        "manifest": "docs/evidence/i2-review-preparation-001/manifest.sha256",
+        "expected_sha256": "2ea32a2b99f17d947be0f508c4768d06a52f607a414307755cb28f307919d028",
+        "observed_sha256": "2ea32a2b99f17d947be0f508c4768d06a52f607a414307755cb28f307919d028",
+        "entries_verified": 11,
+        "status": "PASS"
+      },
+      {
+        "manifest": "docs/evidence/m0-001/manifest.sha256",
+        "expected_sha256": "a91e3fbd138056330c93d65e685c0835609a45f75226b13c1b4e54bf37ad2581",
+        "observed_sha256": "a91e3fbd138056330c93d65e685c0835609a45f75226b13c1b4e54bf37ad2581",
+        "entries_verified": 3,
+        "status": "PASS"
+      },
+      {
+        "manifest": "docs/evidence/m0-002/manifest.sha256",
+        "expected_sha256": "fe968feb2cb80233125c3380f1295b3a8358609603e0f6f4f6011e3bb04bc9d8",
+        "observed_sha256": "fe968feb2cb80233125c3380f1295b3a8358609603e0f6f4f6011e3bb04bc9d8",
+        "entries_verified": 5,
+        "status": "PASS"
+      },
+      {
+        "manifest": "docs/evidence/m0-003/manifest.sha256",
+        "expected_sha256": "a2e4ffff4dbfc760ce0ac12c0ba008568f1b38498f932cf280451e80697e34c6",
+        "observed_sha256": "a2e4ffff4dbfc760ce0ac12c0ba008568f1b38498f932cf280451e80697e34c6",
+        "entries_verified": 4,
+        "status": "PASS"
+      },
+      {
+        "manifest": "docs/evidence/m0-004/manifest.sha256",
+        "expected_sha256": "a0f26ecf5aaf7ba38c5e56d6abf12af17ea32d2be17f9d5f9f85bb0831521a89",
+        "observed_sha256": "a0f26ecf5aaf7ba38c5e56d6abf12af17ea32d2be17f9d5f9f85bb0831521a89",
+        "entries_verified": 61,
+        "status": "PASS"
+      },
+      {
+        "manifest": "docs/investigations/issue-2/run-86a56976e3cf/manifest.sha256",
+        "expected_sha256": "3ed262e313b0cb8d047d407fc0f274c6429ecc682817e74bc5ad144750827894",
+        "observed_sha256": "3ed262e313b0cb8d047d407fc0f274c6429ecc682817e74bc5ad144750827894",
+        "entries_verified": 12,
+        "status": "PASS"
+      },
+      {
+        "manifest": "docs/investigations/issue-2/run-e8a097595a56/manifest.sha256",
+        "expected_sha256": "ad63e834156435ea857625c0b2cb522b71b1069218814e80fcd6b2514b7dc8c4",
+        "observed_sha256": "ad63e834156435ea857625c0b2cb522b71b1069218814e80fcd6b2514b7dc8c4",
+        "entries_verified": 12,
+        "status": "PASS"
+      }
+    ]
+  },
+  "r8_to_r9_preserved_equality": [
+    {
+      "file": "overlay.go.txt",
+      "authoritative_source": "docs/q03-harness-r8/frozen.sha256",
+      "expected_sha256": "9b1dd1b2669f5b96f6661d1b2885860b768ffdbf35e8fe2315baa46bf5481c81",
+      "observed_sha256": "9b1dd1b2669f5b96f6661d1b2885860b768ffdbf35e8fe2315baa46bf5481c81",
+      "status": "PASS"
+    },
+    {
+      "file": "hooks_uninstrumented.go.txt",
+      "authoritative_source": "docs/q03-harness-r8/frozen.sha256",
+      "expected_sha256": "b4ff2f564f0486086877f2661dcbbe3bb72aeeb5c88068ff5af02d3c13392d75",
+      "observed_sha256": "b4ff2f564f0486086877f2661dcbbe3bb72aeeb5c88068ff5af02d3c13392d75",
+      "status": "PASS"
+    },
+    {
+      "file": "hooks_instrumented.go.txt",
+      "authoritative_source": "docs/q03-harness-r8/frozen.sha256",
+      "expected_sha256": "52ddffd159e87fd6e8076bfbacd28e5f2a93027ae78521e8ed0f58ff8ccee109",
+      "observed_sha256": "52ddffd159e87fd6e8076bfbacd28e5f2a93027ae78521e8ed0f58ff8ccee109",
+      "status": "PASS"
+    },
+    {
+      "file": "open.go.patch",
+      "authoritative_source": "docs/q03-harness-r8/frozen.sha256",
+      "expected_sha256": "ce2e55034d368fd8668e9562f7ea140788e38cb4b77cc75862e061216ea98ceb",
+      "observed_sha256": "ce2e55034d368fd8668e9562f7ea140788e38cb4b77cc75862e061216ea98ceb",
+      "status": "PASS"
+    },
+    {
+      "file": "cases.json",
+      "authoritative_source": "docs/q03-harness-r8/frozen.sha256",
+      "expected_sha256": "abecbaa87d12435f65975164000c464c81bf9cf696a70bf99c0e932360a811b1",
+      "observed_sha256": "abecbaa87d12435f65975164000c464c81bf9cf696a70bf99c0e932360a811b1",
+      "status": "PASS"
+    },
+    {
+      "file": "matrix.json",
+      "authoritative_source": "docs/q03-harness-r8/frozen.sha256",
+      "expected_sha256": "7e9e8c27d1f19fea569e57698826a1abe1e1ad04aa1ce80ef199564d678b2749",
+      "observed_sha256": "7e9e8c27d1f19fea569e57698826a1abe1e1ad04aa1ce80ef199564d678b2749",
+      "status": "PASS"
+    },
+    {
+      "file": "source.sha256",
+      "authoritative_source": "docs/q03-harness-r8/frozen.sha256",
+      "expected_sha256": "737b3340adb717484190a0a882055b1477d9c53b6d0b71f0001edaa0a5c227e5",
+      "observed_sha256": "737b3340adb717484190a0a882055b1477d9c53b6d0b71f0001edaa0a5c227e5",
+      "status": "PASS"
+    },
+    {
+      "file": "candidate.sha256",
+      "authoritative_source": "docs/q03-harness-r8/frozen.sha256",
+      "expected_sha256": "ef9c02fdce9d77662e11faaf750f69ef2ee24bc05cdba3f01d1f5eaec160844d",
+      "observed_sha256": "ef9c02fdce9d77662e11faaf750f69ef2ee24bc05cdba3f01d1f5eaec160844d",
+      "status": "PASS"
+    },
+    {
+      "file": "checks.py",
+      "authoritative_source": "docs/q03-harness-r8/frozen.sha256",
+      "expected_sha256": "cd037d2d1bb169f3f589552aff91b011bfb486f75334fd83aef71a312b9d159c",
+      "observed_sha256": "cd037d2d1bb169f3f589552aff91b011bfb486f75334fd83aef71a312b9d159c",
+      "status": "PASS"
+    },
+    {
+      "file": "launch.py",
+      "authoritative_source": "docs/q03-harness-r8/frozen.sha256",
+      "expected_sha256": "0bab0a5a4ec0c039bf40e1042e378de539770b3d7aef40d43edc45d51c72b5ae",
+      "observed_sha256": "0bab0a5a4ec0c039bf40e1042e378de539770b3d7aef40d43edc45d51c72b5ae",
+      "status": "PASS"
+    },
+    {
+      "file": "reconcile.py",
+      "authoritative_source": "docs/q03-harness-r8/frozen.sha256",
+      "expected_sha256": "54e0e5b197ef0bb67d1333ec375055ddbd42a7ff224872fd5e906955430088f9",
+      "observed_sha256": "54e0e5b197ef0bb67d1333ec375055ddbd42a7ff224872fd5e906955430088f9",
+      "status": "PASS"
+    }
+  ]
+}

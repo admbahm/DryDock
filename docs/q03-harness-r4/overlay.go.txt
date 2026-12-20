@@ -1,0 +1,1906 @@
+// Inert Gate B R4 test-only qualification overlay: materialized as
+// internal/storage/zz_q03_qual_test.go ONLY in a separately authorized
+// disposable build clone. Never applied to the tracked repository.
+package storage
+
+import (
+	"bufio"
+	"context"
+	"crypto/sha256"
+	"database/sql"
+	"encoding/hex"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"sort"
+	"strings"
+	"sync"
+	"sync/atomic"
+	"syscall"
+	"testing"
+	"time"
+)
+
+type q03TraceEvent struct {
+	UTC       string `json:"utc"`
+	ElapsedNS int64  `json:"elapsed_ns"`
+	PID       int    `json:"pid"`
+	CmdID     string `json:"cmd_id,omitempty"`
+	Kind      string `json:"kind"`
+	Data      any    `json:"data"`
+}
+
+type q03FileStat struct {
+	Exists  bool   `json:"exists"`
+	Type    string `json:"type"`
+	Dev     uint64 `json:"dev"`
+	Ino     uint64 `json:"ino"`
+	Links   uint64 `json:"links"`
+	Mode    string `json:"mode"`
+	Size    int64  `json:"size"`
+	MtimeNS int64  `json:"mtime_ns"`
+	SHA256  string `json:"sha256,omitempty"`
+	Target  string `json:"target,omitempty"`
+}
+
+type q03TableDump struct {
+	Columns []string   `json:"columns"`
+	Rows    [][]string `json:"rows"`
+}
+
+type q03CopyEvent struct {
+	Suffix string `json:"suffix"`
+	Copied int64  `json:"copied"`
+	Err    string `json:"err"`
+}
+
+type q03Tracer struct {
+	t     *testing.T
+	start time.Time
+	cmdID string
+	f     *os.File
+}
+
+type q03HelperHandle struct {
+	role   string
+	caseID string
+	cmd    *exec.Cmd
+	stdin  io.WriteCloser
+	sc     *bufio.Scanner
+	waited atomic.Bool
+}
+
+func q03Fail(t *testing.T, format string, args ...any) {
+	t.Helper()
+	t.Fatalf("Q03_VERDICT=FAIL "+format, args...)
+}
+
+func q03Inconclusive(t *testing.T, format string, args ...any) {
+	t.Helper()
+	t.Fatalf("Q03_VERDICT=INCONCLUSIVE "+format, args...)
+}
+
+func newQ03Tracer(t *testing.T) *q03Tracer {
+	t.Helper()
+	dir := os.Getenv("DD_Q03_TRACE")
+	cmdID := os.Getenv("DD_Q03_CMD_ID")
+	if dir == "" {
+		return &q03Tracer{t: t, start: time.Now(), cmdID: cmdID}
+	}
+	p := filepath.Join(dir, fmt.Sprintf("trace-%d.jsonl", os.Getpid()))
+	f, err := os.OpenFile(p, os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0600)
+	if err != nil {
+		q03Inconclusive(t, "open trace %s: %v", p, err)
+	}
+	t.Cleanup(func() {
+		if err := f.Close(); err != nil {
+			t.Errorf("Q03_VERDICT=INCONCLUSIVE close trace %s: %v", p, err)
+		}
+	})
+	return &q03Tracer{t: t, start: time.Now(), cmdID: cmdID, f: f}
+}
+
+func (tr *q03Tracer) emit(kind string, data any) {
+	if tr == nil || tr.f == nil {
+		return
+	}
+	ev := q03TraceEvent{
+		UTC:       time.Now().UTC().Format(time.RFC3339Nano),
+		ElapsedNS: time.Since(tr.start).Nanoseconds(),
+		PID:       os.Getpid(),
+		CmdID:     tr.cmdID,
+		Kind:      kind,
+		Data:      data,
+	}
+	b, err := json.Marshal(ev)
+	if err != nil {
+		q03Inconclusive(tr.t, "trace marshal (%s): %v", kind, err)
+	}
+	if _, err := tr.f.Write(append(b, '\n')); err != nil {
+		q03Inconclusive(tr.t, "trace write (%s): %v", kind, err)
+	}
+}
+
+func q03StatSafe(path string) (q03FileStat, error) {
+	fi, err := os.Lstat(path)
+	if err != nil {
+		if os.IsNotExist(err) {
+			return q03FileStat{Exists: false, Type: "absent"}, nil
+		}
+		return q03FileStat{}, fmt.Errorf("lstat %s: %w", path, err)
+	}
+	raw, ok := fi.Sys().(*syscall.Stat_t)
+	if !ok {
+		return q03FileStat{}, fmt.Errorf("missing syscall.Stat_t for %s", path)
+	}
+	st := q03FileStat{
+		Exists:  true,
+		Dev:     uint64(raw.Dev),
+		Ino:     uint64(raw.Ino),
+		Links:   uint64(raw.Nlink),
+		Mode:    fmt.Sprintf("%04o", fi.Mode().Perm()),
+		Size:    fi.Size(),
+		MtimeNS: fi.ModTime().UnixNano(),
+	}
+	switch {
+	case fi.Mode()&os.ModeSymlink != 0:
+		st.Type = "symlink"
+		target, err := os.Readlink(path)
+		if err != nil {
+			return q03FileStat{}, fmt.Errorf("readlink %s: %w", path, err)
+		}
+		st.Target = target
+	case fi.IsDir():
+		st.Type = "dir"
+	case fi.Mode()&os.ModeNamedPipe != 0:
+		st.Type = "fifo"
+	case fi.Mode().IsRegular():
+		st.Type = "regular"
+		b, err := os.ReadFile(path)
+		if err != nil {
+			return q03FileStat{}, fmt.Errorf("read %s: %w", path, err)
+		}
+		sum := sha256.Sum256(b)
+		st.SHA256 = hex.EncodeToString(sum[:])
+	default:
+		st.Type = fi.Mode().Type().String()
+	}
+	return st, nil
+}
+
+func q03SnapshotDir(t *testing.T, dbPath string) map[string]q03FileStat {
+	t.Helper()
+	dir := filepath.Dir(dbPath)
+	base := filepath.Base(dbPath)
+	out := make(map[string]q03FileStat)
+	for key, p := range map[string]string{
+		"main":            dbPath,
+		"main-wal":        dbPath + "-wal",
+		"main-shm":        dbPath + "-shm",
+		"main-journal":    dbPath + "-journal",
+		"main.owner.lock": dbPath + ".owner.lock",
+	} {
+		st, err := q03StatSafe(p)
+		if err != nil {
+			q03Inconclusive(t, "stat failed for %s: %v", key, err)
+		}
+		out[key] = st
+	}
+	entries, err := os.ReadDir(dir)
+	if err != nil {
+		q03Inconclusive(t, "readdir %s: %v", dir, err)
+	}
+	for _, e := range entries {
+		name := e.Name()
+		if name == base || name == base+"-wal" || name == base+"-shm" || name == base+"-journal" || name == base+".owner.lock" {
+			continue
+		}
+		st, err := q03StatSafe(filepath.Join(dir, name))
+		if err != nil {
+			q03Inconclusive(t, "stat extra %s: %v", name, err)
+		}
+		out["extra:"+name] = st
+	}
+	return out
+}
+
+func q03StatEqual(a, b q03FileStat) bool {
+	return a.Exists == b.Exists &&
+		a.Type == b.Type &&
+		a.Dev == b.Dev &&
+		a.Ino == b.Ino &&
+		a.Links == b.Links &&
+		a.Mode == b.Mode &&
+		a.Size == b.Size &&
+		a.MtimeNS == b.MtimeNS &&
+		a.SHA256 == b.SHA256 &&
+		a.Target == b.Target
+}
+
+func q03FilesEqualStrict(a, b map[string]q03FileStat) (bool, string) {
+	if len(a) != len(b) {
+		return false, fmt.Sprintf("entry count %d != %d", len(a), len(b))
+	}
+	for k, va := range a {
+		vb, ok := b[k]
+		if !ok {
+			return false, fmt.Sprintf("missing key %s", k)
+		}
+		if !q03StatEqual(va, vb) {
+			return false, fmt.Sprintf("changed %s: before=%+v after=%+v", k, va, vb)
+		}
+	}
+	return true, ""
+}
+
+// R3-01 & R3-02: separate equivalent directories for examined vs control fixtures.
+func q03PairedFixtureDirs(t *testing.T, dbName string) (string, string) {
+	t.Helper()
+	root := q03FixtureRoot(t)
+	examDir := filepath.Join(root, "examined")
+	ctrlDir := filepath.Join(root, "control")
+	if err := os.MkdirAll(examDir, 0700); err != nil {
+		q03Inconclusive(t, "mkdir examined: %v", err)
+	}
+	if err := os.MkdirAll(ctrlDir, 0700); err != nil {
+		q03Inconclusive(t, "mkdir control: %v", err)
+	}
+	return filepath.Join(examDir, dbName), filepath.Join(ctrlDir, dbName)
+}
+
+// R3-01 & R3-05: perform actual raw comparisons and emit raw file maps (ZERO hardcoded verification booleans).
+func q03VerifyObserverFiles(t *testing.T, tr *q03Tracer, caseID string, examBefore, examAfter, ctrlBefore, ctrlAfter map[string]q03FileStat) {
+	t.Helper()
+	for k, va := range examBefore {
+		if k == "main-shm" {
+			continue
+		}
+		vb, ok := examAfter[k]
+		if !ok || !q03StatEqual(va, vb) {
+			q03Fail(t, "QP-05/R3-01 observer mutated non-SHM entry %s on %s", k, caseID)
+		}
+	}
+	for k := range examAfter {
+		if k == "main-shm" {
+			continue
+		}
+		if _, ok := examBefore[k]; !ok {
+			q03Fail(t, "QP-05/R3-01 observer created unexpected entry %s on %s", k, caseID)
+		}
+	}
+	if ok, diff := q03FilesEqualStrict(ctrlBefore, ctrlAfter); !ok {
+		q03Inconclusive(t, "R3-01 paired no-opener control drifted on %s: %s", caseID, diff)
+	}
+	if !q03StatEqual(examBefore["main-shm"], examAfter["main-shm"]) {
+		sa := examAfter["main-shm"]
+		if !sa.Exists || sa.Type != "regular" || sa.SHA256 == "" {
+			q03Fail(t, "R3-01 invalid observer SHM state on %s: %+v", caseID, sa)
+		}
+	}
+	tr.emit("shm-attribution", map[string]any{
+		"case":        caseID,
+		"exam_before": examBefore,
+		"exam_after":  examAfter,
+		"ctrl_before": ctrlBefore,
+		"ctrl_after":  ctrlAfter,
+	})
+}
+
+func q03AssertObserverWriteDenied(t *testing.T, ctx context.Context, s *Store, caseID string) {
+	t.Helper()
+	parsed := makeParsedContract(t, "task-q03-obs-deny", 1, nil)
+	_, err := s.AdmitContract(ctx, parsed, "ev-obs-deny-"+caseID, time.Now().UTC())
+	if !errors.Is(err, ErrOwnershipRequired) {
+		q03Fail(t, "R2-01 observer write was not denied with ErrOwnershipRequired on %s: %v", caseID, err)
+	}
+}
+
+func q03OpenByAPI(ctx context.Context, api, dbPath, ownerID string) (*Store, error) {
+	switch api {
+	case "Open":
+		return Open(ctx, dbPath)
+	case "OpenReadOnly":
+		return OpenReadOnly(ctx, dbPath)
+	case "OpenOwned":
+		return OpenOwned(ctx, dbPath, ownerID)
+	default:
+		return nil, fmt.Errorf("unknown Q03 API %q", api)
+	}
+}
+
+func q03SeedValidV2(t *testing.T, ctx context.Context, dbPath, gen string) {
+	t.Helper()
+	s, err := OpenOwned(ctx, dbPath, "seed-owner")
+	if err != nil {
+		q03Inconclusive(t, "seed OpenOwned: %v", err)
+	}
+	defer func() {
+		if err := s.Close(); err != nil {
+			q03Inconclusive(t, "seed Close: %v", err)
+		}
+	}()
+	now := time.Now().UTC().Format(time.RFC3339Nano)
+	res, err := s.db.ExecContext(ctx, `
+		INSERT INTO contract_revisions (
+			task_id, revision, contract_digest, schema_version, raw_bytes,
+			repository_id, base_commit, verification_profile_id, verification_profile_digest,
+			sandbox_profile_id, image_digest, local_worker_id, authorized_by, authorized_at,
+			policy_revision, frontier_allowed, admitted_at
+		) VALUES (
+			'task-q03', 1, 'sha256:contract-q03', '1', X'7b7d',
+			'repo-q03', '0123456789abcdef0123456789abcdef01234567', 'vp-1', 'sha256:vp-1',
+			'sp-1', 'sha256:img-1', 'worker-1', 'owner', ?, 'pol-1', 0, ?
+		)`, now, now)
+	if err != nil {
+		q03Inconclusive(t, "seed contract_revisions: %v", err)
+	}
+	if n, err := res.RowsAffected(); err != nil || n != 1 {
+		q03Inconclusive(t, "seed contract_revisions rows=%d err=%v", n, err)
+	}
+	cpJSON := fmt.Sprintf(`{"gen":%q}`, gen)
+	res, err = s.db.ExecContext(ctx, `
+		INSERT INTO tasks (
+			task_id, current_revision, contract_digest, state, state_version,
+			execution_gate, cleanup_required, checkpoint_json, created_at, updated_at
+		) VALUES (
+			'task-q03', 1, 'sha256:contract-q03', 'QUEUED', 1,
+			'BLOCKED_UNQUALIFIED', 0, ?, ?, ?
+		)`, cpJSON, now, now)
+	if err != nil {
+		q03Inconclusive(t, "seed tasks: %v", err)
+	}
+	if n, err := res.RowsAffected(); err != nil || n != 1 {
+		q03Inconclusive(t, "seed tasks rows=%d err=%v", n, err)
+	}
+	res, err = s.db.ExecContext(ctx, `
+		INSERT INTO events (
+			event_id, task_id, contract_revision, event_type, actor, payload_json, created_at
+		) VALUES (?, 'task-q03', 1, 'GEN_MARKER', 'q03-seed', ?, ?)`,
+		"gen-"+gen, cpJSON, now)
+	if err != nil {
+		q03Inconclusive(t, "seed events: %v", err)
+	}
+	if n, err := res.RowsAffected(); err != nil || n != 1 {
+		q03Inconclusive(t, "seed events rows=%d err=%v", n, err)
+	}
+}
+
+func q03PadEvents(t *testing.T, ctx context.Context, db *sql.DB, prefix string, rows int, disableAutoCP bool) {
+	t.Helper()
+	if disableAutoCP {
+		if _, err := db.ExecContext(ctx, "PRAGMA wal_autocheckpoint = 0"); err != nil {
+			q03Inconclusive(t, "disable wal_autocheckpoint: %v", err)
+		}
+	}
+	payload := fmt.Sprintf(`{"pad":%q}`, strings.Repeat("x", 4096))
+	now := time.Now().UTC().Format(time.RFC3339Nano)
+	tx, err := db.BeginTx(ctx, nil)
+	if err != nil {
+		q03Inconclusive(t, "begin pad tx: %v", err)
+	}
+	for i := 0; i < rows; i++ {
+		if _, err := tx.ExecContext(ctx, `
+			INSERT INTO events (event_id, task_id, contract_revision, event_type, actor, payload_json, created_at)
+			VALUES (?, 'task-q03', 1, 'PAD', 'q03-pad', ?, ?)`,
+			fmt.Sprintf("%s-%04d", prefix, i), payload, now); err != nil {
+			_ = tx.Rollback()
+			q03Inconclusive(t, "insert pad event %d: %v", i, err)
+		}
+	}
+	if err := tx.Commit(); err != nil {
+		q03Inconclusive(t, "commit pad tx: %v", err)
+	}
+}
+
+func q03CommitGeneration(ctx context.Context, db *sql.DB, gen string, disableAutoCheckpoint bool) error {
+	if disableAutoCheckpoint {
+		if _, err := db.ExecContext(ctx, "PRAGMA wal_autocheckpoint = 0"); err != nil {
+			return fmt.Errorf("disable wal_autocheckpoint: %w", err)
+		}
+	}
+	tx, err := db.BeginTx(ctx, nil)
+	if err != nil {
+		return fmt.Errorf("begin gen tx: %w", err)
+	}
+	now := time.Now().UTC().Format(time.RFC3339Nano)
+	cpJSON := fmt.Sprintf(`{"gen":%q}`, gen)
+	res, err := tx.ExecContext(ctx, `UPDATE tasks SET checkpoint_json = ?, state_version = state_version + 1, updated_at = ? WHERE task_id = 'task-q03'`, cpJSON, now)
+	if err != nil {
+		_ = tx.Rollback()
+		return fmt.Errorf("update task gen %s: %w", gen, err)
+	}
+	if n, err := res.RowsAffected(); err != nil || n != 1 {
+		_ = tx.Rollback()
+		return fmt.Errorf("update task gen %s rows=%d err=%v", gen, n, err)
+	}
+	res, err = tx.ExecContext(ctx, `
+		INSERT INTO events (event_id, task_id, contract_revision, event_type, actor, payload_json, created_at)
+		VALUES (?, 'task-q03', 1, 'GEN_MARKER', 'q03-writer', ?, ?)`, "gen-"+gen, cpJSON, now)
+	if err != nil {
+		_ = tx.Rollback()
+		return fmt.Errorf("insert event gen %s: %w", gen, err)
+	}
+	if n, err := res.RowsAffected(); err != nil || n != 1 {
+		_ = tx.Rollback()
+		return fmt.Errorf("insert event gen %s rows=%d err=%v", gen, n, err)
+	}
+	return tx.Commit()
+}
+
+func q03ReadGeneration(ctx context.Context, s *Store) (string, error) {
+	var cp string
+	if err := s.db.QueryRowContext(ctx, `SELECT checkpoint_json FROM tasks WHERE task_id = 'task-q03'`).Scan(&cp); err != nil {
+		return "", err
+	}
+	return cp, nil
+}
+
+// R3-04: actual fixture-specific readback of MAX(schema_migrations.version) and tasks.checkpoint_json
+// on a disposable copy (preserving original files).
+func q03ReadSchemaAndGen(ctx context.Context, dbPath string, includeWAL bool) (int, string, error) {
+	tmpDir, err := os.MkdirTemp("", "q03-readback-")
+	if err != nil {
+		return 0, "", err
+	}
+	defer os.RemoveAll(tmpDir)
+	dst := filepath.Join(tmpDir, "copy.db")
+	suffixes := []string{""}
+	if includeWAL {
+		suffixes = append(suffixes, "-wal")
+	}
+	for _, suf := range suffixes {
+		b, err := os.ReadFile(dbPath + suf)
+		if suf != "" && os.IsNotExist(err) {
+			continue
+		}
+		if err != nil {
+			return 0, "", err
+		}
+		if err := os.WriteFile(dst+suf, b, 0600); err != nil {
+			return 0, "", err
+		}
+	}
+	db, err := sql.Open("sqlite", dst)
+	if err != nil {
+		return 0, "", err
+	}
+	defer db.Close()
+	var ver int
+	if err := db.QueryRowContext(ctx, `SELECT MAX(version) FROM schema_migrations`).Scan(&ver); err != nil {
+		return 0, "", err
+	}
+	var cp string
+	if err := db.QueryRowContext(ctx, `SELECT checkpoint_json FROM tasks WHERE task_id = 'task-q03'`).Scan(&cp); err != nil {
+		return 0, "", err
+	}
+	return ver, cp, nil
+}
+
+func q03RunCheckpoint(ctx context.Context, db *sql.DB, mode string) (int, int, int, error) {
+	var busy, logFrames, checkpointed int
+	if err := db.QueryRowContext(ctx, fmt.Sprintf("PRAGMA wal_checkpoint(%s)", mode)).Scan(&busy, &logFrames, &checkpointed); err != nil {
+		return 0, 0, 0, err
+	}
+	return busy, logFrames, checkpointed, nil
+}
+
+func q03DumpTables(ctx context.Context, dbPath string) (map[string]q03TableDump, [][]string, [][]string, error) {
+	tmpDir, err := os.MkdirTemp("", "q03-inspect-")
+	if err != nil {
+		return nil, nil, nil, err
+	}
+	defer os.RemoveAll(tmpDir)
+	dst := filepath.Join(tmpDir, "inspect.db")
+	for _, suf := range []string{"", "-wal"} {
+		src, err := os.Open(dbPath + suf)
+		if suf != "" && os.IsNotExist(err) {
+			continue
+		}
+		if err != nil {
+			return nil, nil, nil, err
+		}
+		out, err := os.OpenFile(dst+suf, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0600)
+		if err != nil {
+			_ = src.Close()
+			return nil, nil, nil, err
+		}
+		_, cErr := io.Copy(out, src)
+		_ = src.Close()
+		_ = out.Close()
+		if cErr != nil {
+			return nil, nil, nil, cErr
+		}
+	}
+	db, err := sql.Open("sqlite", dst)
+	if err != nil {
+		return nil, nil, nil, err
+	}
+	defer db.Close()
+	tables := make(map[string]q03TableDump, len(requiredTablesV2))
+	sortedTables := append([]string(nil), requiredTablesV2...)
+	sort.Strings(sortedTables)
+	for _, tbl := range sortedTables {
+		rows, err := db.QueryContext(ctx, fmt.Sprintf("SELECT * FROM %s ORDER BY rowid", tbl))
+		if err != nil {
+			return nil, nil, nil, err
+		}
+		cols, err := rows.Columns()
+		if err != nil {
+			_ = rows.Close()
+			return nil, nil, nil, err
+		}
+		var outRows [][]string
+		for rows.Next() {
+			vals := make([]any, len(cols))
+			ptrs := make([]any, len(cols))
+			for i := range vals {
+				ptrs[i] = &vals[i]
+			}
+			if err := rows.Scan(ptrs...); err != nil {
+				_ = rows.Close()
+				return nil, nil, nil, err
+			}
+			r := make([]string, len(cols))
+			for i, v := range vals {
+				r[i] = fmt.Sprintf("%v", v)
+			}
+			outRows = append(outRows, r)
+		}
+		_ = rows.Close()
+		tables[tbl] = q03TableDump{Columns: cols, Rows: outRows}
+	}
+	icRows, err := q03QueryPragma(ctx, db, "PRAGMA integrity_check")
+	if err != nil {
+		return nil, nil, nil, err
+	}
+	fkRows, err := q03QueryPragma(ctx, db, "PRAGMA foreign_key_check")
+	if err != nil {
+		return nil, nil, nil, err
+	}
+	return tables, icRows, fkRows, nil
+}
+
+func q03QueryPragma(ctx context.Context, db *sql.DB, q string) ([][]string, error) {
+	rows, err := db.QueryContext(ctx, q)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	cols, err := rows.Columns()
+	if err != nil {
+		return nil, err
+	}
+	var out [][]string
+	for rows.Next() {
+		vals := make([]any, len(cols))
+		ptrs := make([]any, len(cols))
+		for i := range vals {
+			ptrs[i] = &vals[i]
+		}
+		if err := rows.Scan(ptrs...); err != nil {
+			return nil, err
+		}
+		r := make([]string, len(cols))
+		for i, v := range vals {
+			r[i] = fmt.Sprintf("%v", v)
+		}
+		out = append(out, r)
+	}
+	return out, rows.Err()
+}
+
+func q03FixtureRoot(t *testing.T) string {
+	t.Helper()
+	base := os.Getenv("DD_Q03_FIXTURES")
+	if base == "" {
+		return t.TempDir()
+	}
+	dir, err := os.MkdirTemp(base, "q03-fix-")
+	if err != nil {
+		q03Inconclusive(t, "mkdirtemp fixture: %v", err)
+	}
+	t.Cleanup(func() {
+		if err := os.RemoveAll(dir); err != nil {
+			t.Errorf("Q03_VERDICT=INCONCLUSIVE remove fixture %s: %v", dir, err)
+		}
+	})
+	return dir
+}
+
+func q03SpawnHelper(t *testing.T, tr *q03Tracer, caseID, role, dbPath string, overrides map[string]string) *q03HelperHandle {
+	t.Helper()
+	cmd := exec.Command(os.Args[0], "-test.run=^TestQ03Helper$", "-test.v")
+	cmd.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
+	envMap := make(map[string]string)
+	for _, kv := range os.Environ() {
+		if k, v, ok := strings.Cut(kv, "="); ok {
+			envMap[k] = v
+		}
+	}
+	envMap["DD_Q03_HELPER_ROLE"] = role
+	envMap["DD_Q03_HELPER_DB"] = dbPath
+	envMap["DD_Q03_HELPER_CASE"] = caseID
+	for k, v := range overrides {
+		envMap[k] = v
+	}
+	envList := make([]string, 0, len(envMap))
+	for k, v := range envMap {
+		envList = append(envList, k+"="+v)
+	}
+	sort.Strings(envList)
+	cmd.Env = envList
+
+	stdin, err := cmd.StdinPipe()
+	if err != nil {
+		q03Inconclusive(t, "helper stdin: %v", err)
+	}
+	stdout, err := cmd.StdoutPipe()
+	if err != nil {
+		q03Inconclusive(t, "helper stdout: %v", err)
+	}
+	if err := cmd.Start(); err != nil {
+		q03Inconclusive(t, "helper start (%s): %v", role, err)
+	}
+	h := &q03HelperHandle{role: role, caseID: caseID, cmd: cmd, stdin: stdin, sc: bufio.NewScanner(stdout)}
+	t.Cleanup(func() {
+		if !h.waited.Load() {
+			_ = syscall.Kill(-h.cmd.Process.Pid, syscall.SIGKILL)
+			_ = h.cmd.Wait()
+		}
+	})
+	return h
+}
+
+func (h *q03HelperHandle) wait(t *testing.T, tr *q03Tracer) {
+	t.Helper()
+	_ = h.stdin.Close()
+	err := h.cmd.Wait()
+	h.waited.Store(true)
+	exitCode := 0
+	if err != nil {
+		var exitErr *exec.ExitError
+		if errors.As(err, &exitErr) {
+			exitCode = exitErr.ExitCode()
+		} else {
+			exitCode = -1
+		}
+	}
+	pid := h.cmd.Process.Pid
+	gone := syscall.Kill(-pid, 0) == syscall.ESRCH
+	errStr := ""
+	if err != nil {
+		errStr = err.Error()
+	}
+	tr.emit("helper-wait", map[string]any{
+		"case": h.caseID,
+		"role": h.role,
+		"pid":  pid,
+		"exit": exitCode,
+		"gone": gone,
+		"err":  errStr,
+	})
+	if err != nil || exitCode != 0 || !gone {
+		q03Inconclusive(t, "helper %s failed on %s: exit=%d gone=%v err=%v", h.role, h.caseID, exitCode, gone, err)
+	}
+}
+
+func q03WaitLine(t *testing.T, sc *bufio.Scanner, prefix string) string {
+	t.Helper()
+	ch := make(chan string, 1)
+	go func() {
+		for sc.Scan() {
+			line := sc.Text()
+			if strings.HasPrefix(line, prefix) {
+				ch <- line
+				return
+			}
+		}
+		ch <- ""
+	}()
+	select {
+	case line := <-ch:
+		if line == "" {
+			q03Inconclusive(t, "helper closed stdout before %q", prefix)
+		}
+		return line
+	case <-time.After(55 * time.Second):
+		q03Inconclusive(t, "helper timed out waiting for %q", prefix)
+		return ""
+	}
+}
+
+func TestQ03Helper(t *testing.T) {
+	role := os.Getenv("DD_Q03_HELPER_ROLE")
+	if role == "" {
+		return
+	}
+	tr := newQ03Tracer(t)
+	dbPath := os.Getenv("DD_Q03_HELPER_DB")
+	caseID := os.Getenv("DD_Q03_HELPER_CASE")
+	ctx, cancel := context.WithTimeout(context.Background(), 50*time.Second)
+	defer cancel()
+
+	switch role {
+	case "row_e_opener", "row_e_copy_obs":
+		api := os.Getenv("DD_Q03_HELPER_API")
+		stage := os.Getenv("DD_Q03_HELPER_STAGE")
+		tmpDir := os.TempDir()
+		capSt, err := q03StatSafe(tmpDir)
+		if err != nil {
+			q03Inconclusive(t, "stat TMPDIR: %v", err)
+		}
+		fixSt, err := q03StatSafe(filepath.Dir(dbPath))
+		if err != nil {
+			q03Inconclusive(t, "stat fixture dir: %v", err)
+		}
+		traceDir := os.Getenv("DD_Q03_TRACE")
+		traceDev := uint64(0)
+		if traceDir != "" {
+			if tst, err := q03StatSafe(traceDir); err == nil {
+				traceDev = tst.Dev
+			}
+		}
+		devIsolated := capSt.Dev != fixSt.Dev && (traceDev == 0 || capSt.Dev != traceDev)
+		if !devIsolated {
+			q03Inconclusive(t, "capped TMPDIR %s shares device with fixture/trace", tmpDir)
+		}
+		mainSt, err := q03StatSafe(dbPath)
+		if err != nil {
+			q03Inconclusive(t, "stat main: %v", err)
+		}
+		walSt, err := q03StatSafe(dbPath + "-wal")
+		if err != nil {
+			q03Inconclusive(t, "stat wal: %v", err)
+		}
+		var fsBefore, fsAfter syscall.Statfs_t
+		if err := syscall.Statfs(tmpDir, &fsBefore); err != nil {
+			q03Inconclusive(t, "statfs before: %v", err)
+		}
+		availBefore := uint64(fsBefore.Bavail) * uint64(fsBefore.Bsize)
+
+		var copyMu sync.Mutex
+		var copyEvents []q03CopyEvent
+		if role == "row_e_copy_obs" {
+			if !q03HooksAvailable() {
+				q03Inconclusive(t, "row_e_copy_obs requires storage.instrumented.test")
+			}
+			cleanup := q03SetHooks(t, nil, nil, nil, func(_path, suffix string, copied int64, cErr error) {
+				errStr := ""
+				if cErr != nil {
+					errStr = cErr.Error()
+				}
+				copyMu.Lock()
+				copyEvents = append(copyEvents, q03CopyEvent{Suffix: suffix, Copied: copied, Err: errStr})
+				copyMu.Unlock()
+			})
+			defer cleanup()
+		}
+
+		s, err := q03OpenByAPI(ctx, api, dbPath, "row-e-owner")
+		if err == nil {
+			_ = s.Close()
+		}
+		if fsErr := syscall.Statfs(tmpDir, &fsAfter); fsErr != nil {
+			q03Inconclusive(t, "statfs after: %v", fsErr)
+		}
+		availAfter := uint64(fsAfter.Bavail) * uint64(fsAfter.Bsize)
+		var errnoStr, failOp, failPath string
+		if errors.Is(err, syscall.ENOSPC) {
+			errnoStr = "ENOSPC"
+		} else if errors.Is(err, syscall.EDQUOT) {
+			errnoStr = "EDQUOT"
+		}
+		var pathErr *os.PathError
+		if errors.As(err, &pathErr) {
+			failOp = pathErr.Op
+			failPath = pathErr.Path
+		}
+		entries, rdErr := os.ReadDir(tmpDir)
+		if rdErr != nil {
+			q03Inconclusive(t, "readdir tmpDir: %v", rdErr)
+		}
+		scratchClean := true
+		for _, e := range entries {
+			if strings.HasPrefix(e.Name(), "drydock-schema-") {
+				scratchClean = false
+			}
+		}
+		if role == "row_e_copy_obs" {
+			tr.emit("copy-obs", map[string]any{
+				"case":            caseID,
+				"stage":           stage,
+				"api":             api,
+				"errno":           errnoStr,
+				"fail_op":         failOp,
+				"fail_path":       failPath,
+				"device_isolated": devIsolated,
+				"scratch_clean":   scratchClean,
+				"main_size":       mainSt.Size,
+				"wal_size":        walSt.Size,
+				"copy_events":     copyEvents,
+			})
+		} else {
+			tr.emit("exhaustion", map[string]any{
+				"case":              caseID,
+				"stage":             stage,
+				"api":               api,
+				"errno":             errnoStr,
+				"fail_op":           failOp,
+				"fail_path":         failPath,
+				"device_isolated":   devIsolated,
+				"scratch_clean":     scratchClean,
+				"main_size":         mainSt.Size,
+				"wal_size":          walSt.Size,
+				"avail_before_open": availBefore,
+				"avail_after_open":  availAfter,
+				"err":               fmt.Sprintf("%v", err),
+			})
+		}
+		fmt.Printf("RESULT errno=%s op=%s isolated=%v clean=%v\n", errnoStr, failOp, devIsolated, scratchClean)
+	case "row_d_owner_hold":
+		s, err := OpenOwned(ctx, dbPath, "helper-live-owner")
+		if err != nil {
+			q03Inconclusive(t, "helper OpenOwned: %v", err)
+		}
+		fmt.Println("ACK ACQUIRED")
+		sc := bufio.NewScanner(os.Stdin)
+		if sc.Scan() && sc.Text() == "release" {
+			if err := s.Close(); err != nil {
+				q03Inconclusive(t, "helper Close: %v", err)
+			}
+			fmt.Println("ACK RELEASED")
+		}
+	case "row_d_contender":
+		api := os.Getenv("DD_Q03_HELPER_API")
+		s, err := q03OpenByAPI(ctx, api, dbPath, "helper-contender")
+		writeDenied := false
+		if err == nil {
+			if api != "OpenOwned" {
+				parsed := makeParsedContract(t, "task-q03-contender-deny", 1, nil)
+				_, wErr := s.AdmitContract(ctx, parsed, "ev-contender-deny", time.Now().UTC())
+				writeDenied = errors.Is(wErr, ErrOwnershipRequired)
+			}
+			_ = s.Close()
+		}
+		fmt.Printf("ACK DONE writeDenied=%v err=%v\n", writeDenied, err)
+	default:
+		q03Inconclusive(t, "unknown helper role %q", role)
+	}
+}
+
+// TestQ03RowAPositiveControls covers Row A (15 cells) using separate examined/ and control/ directories (R3-02).
+func TestQ03RowAPositiveControls(t *testing.T) {
+	tr := newQ03Tracer(t)
+	ctx := context.Background()
+	fixtures := []string{"absent", "zero_byte", "v2_wal_checkpointed", "v2_wal_uncheckpointed_marker", "v2_delete_mode"}
+	apis := []string{"Open", "OpenReadOnly", "OpenOwned"}
+
+	for _, fix := range fixtures {
+		for _, api := range apis {
+			name := fix + "/" + api
+			caseID := "A/" + name
+			t.Run(name, func(t *testing.T) {
+				dbPath, ctrlPath := q03PairedFixtureDirs(t, "ledger.db")
+				switch fix {
+				case "absent":
+				case "zero_byte":
+					if err := os.WriteFile(dbPath, nil, 0600); err != nil {
+						q03Inconclusive(t, "write zero_byte: %v", err)
+					}
+				case "v2_wal_checkpointed":
+					q03SeedValidV2(t, ctx, dbPath, "a")
+					q03SeedValidV2(t, ctx, ctrlPath, "a")
+				case "v2_wal_uncheckpointed_marker":
+					q03SeedValidV2(t, ctx, dbPath, "a")
+					q03SeedValidV2(t, ctx, ctrlPath, "a")
+					rawDB, err := sql.Open("sqlite", dbPath)
+					if err != nil {
+						q03Inconclusive(t, "open writer: %v", err)
+					}
+					if err := q03CommitGeneration(ctx, rawDB, "b", true); err != nil {
+						_ = rawDB.Close()
+						q03Inconclusive(t, "commit wal marker: %v", err)
+					}
+					t.Cleanup(func() { _ = rawDB.Close() })
+					ctrlDB, err := sql.Open("sqlite", ctrlPath)
+					if err != nil {
+						q03Inconclusive(t, "open ctrl writer: %v", err)
+					}
+					if err := q03CommitGeneration(ctx, ctrlDB, "b", true); err != nil {
+						_ = ctrlDB.Close()
+						q03Inconclusive(t, "commit ctrl wal marker: %v", err)
+					}
+					t.Cleanup(func() { _ = ctrlDB.Close() })
+					mainVer, mainGen, err := q03ReadSchemaAndGen(ctx, dbPath, false)
+					if err != nil {
+						q03Inconclusive(t, "read main-only: %v", err)
+					}
+					walVer, walGen, err := q03ReadSchemaAndGen(ctx, dbPath, true)
+					if err != nil {
+						q03Inconclusive(t, "read wal-inclusive: %v", err)
+					}
+					walSt, err := q03StatSafe(dbPath + "-wal")
+					if err != nil || !walSt.Exists || walSt.Size == 0 {
+						q03Inconclusive(t, "missing non-empty WAL: st=%+v err=%v", walSt, err)
+					}
+					tr.emit("wal-residency", map[string]any{
+						"case":            caseID,
+						"main_schema_ver": mainVer,
+						"wal_schema_ver":  walVer,
+						"main_only_gen":   mainGen,
+						"wal_gen":         walGen,
+						"wal_bytes":       walSt.Size,
+					})
+				case "v2_delete_mode":
+					q03SeedValidV2(t, ctx, dbPath, "a")
+					rawDB, err := sql.Open("sqlite", dbPath)
+					if err != nil {
+						q03Inconclusive(t, "open delete writer: %v", err)
+					}
+					if _, err := rawDB.ExecContext(ctx, "PRAGMA journal_mode=DELETE"); err != nil {
+						_ = rawDB.Close()
+						q03Inconclusive(t, "set DELETE mode: %v", err)
+					}
+					if err := rawDB.Close(); err != nil {
+						q03Inconclusive(t, "close delete writer: %v", err)
+					}
+				}
+				before := q03SnapshotDir(t, dbPath)
+				ctrlBefore := q03SnapshotDir(t, ctrlPath)
+				tr.emit("files", map[string]any{"case": caseID, "label": "before", "phase": "quiescent", "files": before})
+
+				s, err := q03OpenByAPI(ctx, api, dbPath, "row-a-owner")
+				isObserver := api != "OpenOwned"
+				expectReject := isObserver && (fix == "absent" || fix == "zero_byte" || fix == "v2_delete_mode")
+				if expectReject {
+					if err == nil {
+						_ = s.Close()
+						q03Fail(t, "expected observer rejection on %s", caseID)
+					}
+					after := q03SnapshotDir(t, dbPath)
+					tr.emit("files", map[string]any{"case": caseID, "label": "after", "phase": "quiescent", "files": after})
+					if ok, diff := q03FilesEqualStrict(before, after); !ok {
+						q03Fail(t, "QP-05 rejected open mutated files: %s", diff)
+					}
+					tr.emit("cell-result", map[string]any{"case": caseID, "outcome": "rejected"})
+					return
+				}
+				if err != nil {
+					q03Fail(t, "unexpected open error on %s: %v", caseID, err)
+				}
+				defer func() { _ = s.Close() }()
+				if fix != "absent" && fix != "zero_byte" {
+					gotGen, err := q03ReadGeneration(ctx, s)
+					if err != nil {
+						q03Fail(t, "read generation on %s: %v", caseID, err)
+					}
+					tr.emit("generation", map[string]any{"case": caseID, "observed": gotGen})
+				}
+				if isObserver {
+					q03AssertObserverWriteDenied(t, ctx, s, caseID)
+					after := q03SnapshotDir(t, dbPath)
+					ctrlAfter := q03SnapshotDir(t, ctrlPath)
+					tr.emit("files", map[string]any{"case": caseID, "label": "after-live", "phase": "live", "files": after})
+					q03VerifyObserverFiles(t, tr, caseID, before, after, ctrlBefore, ctrlAfter)
+				} else {
+					after := q03SnapshotDir(t, dbPath)
+					tr.emit("files", map[string]any{"case": caseID, "label": "after-live", "phase": "live", "files": after})
+				}
+				tables, ic, fk, err := q03DumpTables(ctx, dbPath)
+				if err != nil {
+					q03Inconclusive(t, "dump tables: %v", err)
+				}
+				tr.emit("snapshot", map[string]any{"case": caseID, "tables": tables, "integrity": ic, "foreign_keys": fk})
+				tr.emit("cell-result", map[string]any{"case": caseID, "outcome": "opened"})
+			})
+		}
+	}
+}
+
+func TestQ03RowBStableRejection(t *testing.T) {
+	tr := newQ03Tracer(t)
+	ctx := context.Background()
+	apis := []string{"Open", "OpenReadOnly", "OpenOwned"}
+
+	type negCase struct {
+		fix    string
+		errSub string
+	}
+	cases := []negCase{
+		{"v1_main", "unsupported schema version"},
+		{"future_main", "unsupported schema version"},
+		{"future_wal_only", "unsupported schema version"},
+		{"unknown_bytes", "not a database"},
+		{"rollback_journal_present", "rollback journal present"},
+		{"absent_main_orphan_wal", "orphan SQLite sidecar"},
+		{"empty_main_orphan_wal", "orphan SQLite sidecar"},
+		{"empty_main_orphan_shm", "orphan SQLite sidecar"},
+		{"target_directory", "expected regular SQLite file"},
+		{"target_fifo", "expected regular SQLite file"},
+		{"target_dangling_symlink", "cannot establish database target"},
+	}
+	for _, tbl := range requiredTablesV2 {
+		sub := fmt.Sprintf(`incomplete schema v2: missing required table %q`, tbl)
+		if tbl == "schema_migrations" {
+			sub = "missing schema_migrations table"
+		}
+		cases = append(cases, negCase{"missing_table_" + tbl, sub})
+	}
+	for _, idx := range requiredIndexesV2 {
+		cases = append(cases, negCase{"missing_index_" + idx, fmt.Sprintf(`incomplete schema v2: missing required index %q`, idx)})
+	}
+	for _, trg := range requiredTriggersV2 {
+		cases = append(cases, negCase{"missing_trigger_" + trg, fmt.Sprintf(`incomplete schema v2: missing required immutability trigger %q`, trg)})
+	}
+	cases = append(cases,
+		negCase{"missing_column_operation_intents_state_version", "no such column"},
+		negCase{"missing_column_operation_intents_candidate_digest", "no such column"},
+		negCase{"missing_column_operation_completions_inspection_json", "no such column"},
+	)
+
+	for _, nc := range cases {
+		for _, api := range apis {
+			name := nc.fix + "/" + api
+			caseID := "B/" + name
+			t.Run(name, func(t *testing.T) {
+				dir := q03FixtureRoot(t)
+				dbPath := filepath.Join(dir, "neg.db")
+				q03BuildNegativeFixture(t, ctx, nc.fix, dbPath)
+
+				before := q03SnapshotDir(t, dbPath)
+				tr.emit("files", map[string]any{"case": caseID, "label": "before", "phase": "quiescent", "files": before})
+
+				s, err := q03OpenByAPI(ctx, api, dbPath, "row-b-owner")
+				if err == nil {
+					_ = s.Close()
+					q03Fail(t, "accepted unsupported fixture %s via %s", nc.fix, api)
+				}
+				if !strings.Contains(err.Error(), nc.errSub) {
+					q03Fail(t, "HB-05 wrong rejection boundary on %s: got %q, want substring %q", caseID, err.Error(), nc.errSub)
+				}
+				tr.emit("denial", map[string]any{"case": caseID, "err": err.Error(), "expected_substr": nc.errSub})
+				after := q03SnapshotDir(t, dbPath)
+				tr.emit("files", map[string]any{"case": caseID, "label": "after", "phase": "quiescent", "files": after})
+				if ok, diff := q03FilesEqualStrict(before, after); !ok {
+					q03Fail(t, "QP-05 rejected open mutated evidence on %s: %s", caseID, diff)
+				}
+				tr.emit("cell-result", map[string]any{"case": caseID, "outcome": "rejected"})
+			})
+		}
+	}
+}
+
+func q03BuildNegativeFixture(t *testing.T, ctx context.Context, fix, dbPath string) {
+	t.Helper()
+	writeSentinel := func() {
+		if err := os.WriteFile(dbPath+".owner.lock", []byte("prior-diagnostic-sentinel"), 0600); err != nil {
+			q03Inconclusive(t, "write sentinel: %v", err)
+		}
+	}
+	mustExec := func(db *sql.DB, q string) {
+		if _, err := db.ExecContext(ctx, q); err != nil {
+			_ = db.Close()
+			q03Inconclusive(t, "fixture %s exec failed: %v", fix, err)
+		}
+	}
+	switch {
+	case fix == "target_directory":
+		if err := os.Mkdir(dbPath, 0700); err != nil {
+			q03Inconclusive(t, "mkdir: %v", err)
+		}
+		writeSentinel()
+	case fix == "target_fifo":
+		if err := syscall.Mkfifo(dbPath, 0600); err != nil {
+			q03Inconclusive(t, "mkfifo: %v", err)
+		}
+		writeSentinel()
+	case fix == "target_dangling_symlink":
+		if err := os.Symlink(filepath.Join(filepath.Dir(dbPath), "does-not-exist.db"), dbPath); err != nil {
+			q03Inconclusive(t, "symlink: %v", err)
+		}
+		writeSentinel()
+	case fix == "unknown_bytes":
+		if err := os.WriteFile(dbPath, []byte("opaque-non-sqlite-bytes"), 0600); err != nil {
+			q03Inconclusive(t, "write unknown: %v", err)
+		}
+		writeSentinel()
+	case fix == "absent_main_orphan_wal":
+		if err := os.WriteFile(dbPath+"-wal", []byte("orphan-wal"), 0600); err != nil {
+			q03Inconclusive(t, "write orphan wal: %v", err)
+		}
+		writeSentinel()
+	case fix == "empty_main_orphan_wal":
+		if err := os.WriteFile(dbPath, nil, 0600); err != nil {
+			q03Inconclusive(t, "write empty: %v", err)
+		}
+		if err := os.WriteFile(dbPath+"-wal", []byte("orphan-wal"), 0600); err != nil {
+			q03Inconclusive(t, "write orphan wal: %v", err)
+		}
+		writeSentinel()
+	case fix == "empty_main_orphan_shm":
+		if err := os.WriteFile(dbPath, nil, 0600); err != nil {
+			q03Inconclusive(t, "write empty: %v", err)
+		}
+		if err := os.WriteFile(dbPath+"-shm", []byte("orphan-shm"), 0600); err != nil {
+			q03Inconclusive(t, "write orphan shm: %v", err)
+		}
+		writeSentinel()
+	case fix == "v1_main":
+		db, err := sql.Open("sqlite", dbPath)
+		if err != nil {
+			q03Inconclusive(t, "open v1: %v", err)
+		}
+		mustExec(db, `CREATE TABLE schema_migrations (version INTEGER PRIMARY KEY, applied_at TEXT NOT NULL); INSERT INTO schema_migrations VALUES (1, 'v1');`)
+		_ = db.Close()
+		writeSentinel()
+	case fix == "future_main":
+		q03SeedValidV2(t, ctx, dbPath, "a")
+		db, err := sql.Open("sqlite", dbPath)
+		if err != nil {
+			q03Inconclusive(t, "open future: %v", err)
+		}
+		mustExec(db, `INSERT INTO schema_migrations VALUES (99, 'future'); PRAGMA wal_checkpoint(TRUNCATE);`)
+		_ = db.Close()
+		writeSentinel()
+	case fix == "future_wal_only":
+		q03SeedValidV2(t, ctx, dbPath, "a")
+		db, err := sql.Open("sqlite", dbPath)
+		if err != nil {
+			q03Inconclusive(t, "open future wal: %v", err)
+		}
+		mustExec(db, `PRAGMA wal_autocheckpoint = 0; INSERT INTO schema_migrations VALUES (99, 'future-wal');`)
+		t.Cleanup(func() { _ = db.Close() })
+		writeSentinel()
+	case fix == "rollback_journal_present":
+		q03SeedValidV2(t, ctx, dbPath, "a")
+		if err := os.WriteFile(dbPath+"-journal", []byte("hot-journal"), 0600); err != nil {
+			q03Inconclusive(t, "write journal: %v", err)
+		}
+		writeSentinel()
+	case strings.HasPrefix(fix, "missing_table_"):
+		tbl := strings.TrimPrefix(fix, "missing_table_")
+		q03SeedValidV2(t, ctx, dbPath, "a")
+		db, err := sql.Open("sqlite", dbPath)
+		if err != nil {
+			q03Inconclusive(t, "open missing_table: %v", err)
+		}
+		mustExec(db, "PRAGMA foreign_keys = OFF")
+		mustExec(db, fmt.Sprintf("DROP TABLE %s", tbl))
+		_ = db.Close()
+		writeSentinel()
+	case strings.HasPrefix(fix, "missing_index_"):
+		idx := strings.TrimPrefix(fix, "missing_index_")
+		q03SeedValidV2(t, ctx, dbPath, "a")
+		db, err := sql.Open("sqlite", dbPath)
+		if err != nil {
+			q03Inconclusive(t, "open missing_index: %v", err)
+		}
+		mustExec(db, fmt.Sprintf("DROP INDEX %s", idx))
+		_ = db.Close()
+		writeSentinel()
+	case strings.HasPrefix(fix, "missing_trigger_"):
+		trg := strings.TrimPrefix(fix, "missing_trigger_")
+		q03SeedValidV2(t, ctx, dbPath, "a")
+		db, err := sql.Open("sqlite", dbPath)
+		if err != nil {
+			q03Inconclusive(t, "open missing_trigger: %v", err)
+		}
+		mustExec(db, fmt.Sprintf("DROP TRIGGER %s", trg))
+		_ = db.Close()
+		writeSentinel()
+	case strings.HasPrefix(fix, "missing_column_"):
+		q03SeedValidV2(t, ctx, dbPath, "a")
+		db, err := sql.Open("sqlite", dbPath)
+		if err != nil {
+			q03Inconclusive(t, "open missing_column: %v", err)
+		}
+		mustExec(db, "PRAGMA foreign_keys = OFF")
+		switch fix {
+		case "missing_column_operation_intents_state_version":
+			mustExec(db, `
+				DROP TABLE operation_intents;
+				CREATE TABLE operation_intents (
+					operation_id TEXT PRIMARY KEY, task_id TEXT NOT NULL, contract_revision INTEGER NOT NULL,
+					attempt_id TEXT, owner_session_id TEXT NOT NULL DEFAULT '', operation_type TEXT NOT NULL,
+					candidate_digest TEXT NOT NULL DEFAULT '', payload_digest TEXT NOT NULL,
+					policy_revision TEXT NOT NULL, tool_ref TEXT NOT NULL, created_at TEXT NOT NULL
+				);
+				CREATE TRIGGER trg_operation_intents_no_update BEFORE UPDATE ON operation_intents BEGIN SELECT RAISE(ABORT, 'immutable'); END;
+				CREATE TRIGGER trg_operation_intents_no_delete BEFORE DELETE ON operation_intents BEGIN SELECT RAISE(ABORT, 'immutable'); END;`)
+		case "missing_column_operation_intents_candidate_digest":
+			mustExec(db, `
+				DROP TABLE operation_intents;
+				CREATE TABLE operation_intents (
+					operation_id TEXT PRIMARY KEY, task_id TEXT NOT NULL, contract_revision INTEGER NOT NULL,
+					attempt_id TEXT, owner_session_id TEXT NOT NULL DEFAULT '', operation_type TEXT NOT NULL,
+					state_version INTEGER NOT NULL CHECK (state_version >= 2), payload_digest TEXT NOT NULL,
+					policy_revision TEXT NOT NULL, tool_ref TEXT NOT NULL, created_at TEXT NOT NULL
+				);
+				CREATE TRIGGER trg_operation_intents_no_update BEFORE UPDATE ON operation_intents BEGIN SELECT RAISE(ABORT, 'immutable'); END;
+				CREATE TRIGGER trg_operation_intents_no_delete BEFORE DELETE ON operation_intents BEGIN SELECT RAISE(ABORT, 'immutable'); END;`)
+		case "missing_column_operation_completions_inspection_json":
+			mustExec(db, `
+				DROP TABLE operation_completions;
+				CREATE TABLE operation_completions (
+					operation_id TEXT PRIMARY KEY, task_id TEXT NOT NULL, contract_revision INTEGER NOT NULL,
+					outcome_class TEXT NOT NULL, result_digest TEXT NOT NULL, usage_json TEXT NOT NULL,
+					settlements_digest TEXT NOT NULL DEFAULT '', completed_at TEXT NOT NULL
+				);
+				CREATE TRIGGER trg_operation_completions_no_update BEFORE UPDATE ON operation_completions BEGIN SELECT RAISE(ABORT, 'immutable'); END;
+				CREATE TRIGGER trg_operation_completions_no_delete BEFORE DELETE ON operation_completions BEGIN SELECT RAISE(ABORT, 'immutable'); END;`)
+		}
+		_ = db.Close()
+		writeSentinel()
+	default:
+		q03Inconclusive(t, "unknown negative fixture %q", fix)
+	}
+}
+
+// TestQ03RowCWALTransitions exercises Row C (18 cells) with separate paired-control dirs and raw comparisons (R3-01, R3-02).
+func TestQ03RowCWALTransitions(t *testing.T) {
+	if !q03HooksAvailable() {
+		q03Inconclusive(t, "Row C requires storage.instrumented.test")
+	}
+	tr := newQ03Tracer(t)
+	ctx := context.Background()
+	transitions := []string{
+		"control_before_copy", "control_after_copy",
+		"supported_wal_commit", "future_schema_wal_commit",
+		"wal_checkpoint_passive_truncate", "wal_truncate_restart",
+	}
+	apis := []string{"Open", "OpenReadOnly", "OpenOwned"}
+
+	for _, trans := range transitions {
+		for _, api := range apis {
+			name := trans + "/" + api
+			caseID := "C/" + name
+			t.Run(name, func(t *testing.T) {
+				dbPath, ctrlPath := q03PairedFixtureDirs(t, "wal.db")
+				q03SeedValidV2(t, ctx, dbPath, "a")
+				q03SeedValidV2(t, ctx, ctrlPath, "a")
+
+				wDB, err := sql.Open("sqlite", dbPath)
+				if err != nil {
+					q03Inconclusive(t, "open writer: %v", err)
+				}
+				t.Cleanup(func() { _ = wDB.Close() })
+				ctrlDB, err := sql.Open("sqlite", ctrlPath)
+				if err != nil {
+					q03Inconclusive(t, "open ctrl writer: %v", err)
+				}
+				t.Cleanup(func() { _ = ctrlDB.Close() })
+
+				if trans == "control_before_copy" {
+					if err := q03CommitGeneration(ctx, wDB, "b", true); err != nil {
+						q03Inconclusive(t, "control_before_copy commit: %v", err)
+					}
+					if err := q03CommitGeneration(ctx, ctrlDB, "b", true); err != nil {
+						q03Inconclusive(t, "ctrl control_before_copy commit: %v", err)
+					}
+				}
+
+				var beforeReject, postActorExam, postActorCtrl map[string]q03FileStat
+				barrierHit := false
+				cleanup := q03SetHooks(t, func(p string) {
+					barrierHit = true
+					tr.emit("barrier", map[string]any{"case": caseID, "hook": "q03HookAfterMainCopy", "path": p})
+					switch trans {
+					case "control_before_copy", "control_after_copy":
+					case "supported_wal_commit":
+						if err := q03CommitGeneration(ctx, wDB, "b", true); err != nil {
+							t.Errorf("Q03_VERDICT=INCONCLUSIVE supported_wal_commit: %v", err)
+						}
+						if err := q03CommitGeneration(ctx, ctrlDB, "b", true); err != nil {
+							t.Errorf("Q03_VERDICT=INCONCLUSIVE ctrl supported_wal_commit: %v", err)
+						}
+					case "future_schema_wal_commit":
+						if _, err := wDB.ExecContext(ctx, `PRAGMA wal_autocheckpoint = 0; INSERT INTO schema_migrations VALUES (99, 'future-gen');`); err != nil {
+							t.Errorf("Q03_VERDICT=INCONCLUSIVE future_schema_wal_commit: %v", err)
+						}
+						beforeReject = q03SnapshotDir(t, dbPath)
+					case "wal_checkpoint_passive_truncate":
+						if err := q03CommitGeneration(ctx, wDB, "b", true); err != nil {
+							t.Errorf("Q03_VERDICT=INCONCLUSIVE pre-checkpoint commit: %v", err)
+						}
+						if err := q03CommitGeneration(ctx, ctrlDB, "b", true); err != nil {
+							t.Errorf("Q03_VERDICT=INCONCLUSIVE ctrl pre-checkpoint commit: %v", err)
+						}
+						busy, logF, cpF, err := q03RunCheckpoint(ctx, wDB, "TRUNCATE")
+						if err != nil || busy != 0 {
+							t.Errorf("Q03_VERDICT=INCONCLUSIVE checkpoint TRUNCATE busy=%d err=%v", busy, err)
+						}
+						_, _, _, _ = q03RunCheckpoint(ctx, ctrlDB, "TRUNCATE")
+						tr.emit("checkpoint", map[string]any{"case": caseID, "mode": "TRUNCATE", "busy": busy, "log": logF, "checkpointed": cpF})
+					case "wal_truncate_restart":
+						if err := q03CommitGeneration(ctx, wDB, "b", true); err != nil {
+							t.Errorf("Q03_VERDICT=INCONCLUSIVE pre-restart commit: %v", err)
+						}
+						if err := q03CommitGeneration(ctx, ctrlDB, "b", true); err != nil {
+							t.Errorf("Q03_VERDICT=INCONCLUSIVE ctrl pre-restart commit: %v", err)
+						}
+						busy, logF, cpF, err := q03RunCheckpoint(ctx, wDB, "RESTART")
+						if err != nil || busy != 0 {
+							t.Errorf("Q03_VERDICT=INCONCLUSIVE checkpoint RESTART busy=%d err=%v", busy, err)
+						}
+						_, _, _, _ = q03RunCheckpoint(ctx, ctrlDB, "RESTART")
+						tr.emit("checkpoint", map[string]any{"case": caseID, "mode": "RESTART", "busy": busy, "log": logF, "checkpointed": cpF})
+					}
+					postActorExam = q03SnapshotDir(t, dbPath)
+					postActorCtrl = q03SnapshotDir(t, ctrlPath)
+				}, nil, nil, nil)
+				defer cleanup()
+
+				before := q03SnapshotDir(t, dbPath)
+				tr.emit("files", map[string]any{"case": caseID, "label": "before", "phase": "quiescent", "files": before})
+
+				s, err := q03OpenByAPI(ctx, api, dbPath, "row-c-owner")
+				if !barrierHit {
+					if s != nil {
+						_ = s.Close()
+					}
+					q03Inconclusive(t, "main-copy barrier not hit for %s", caseID)
+				}
+				if trans == "future_schema_wal_commit" {
+					if err == nil {
+						_ = s.Close()
+						q03Fail(t, "accepted future_schema_wal_commit on %s", caseID)
+					}
+					afterReject := q03SnapshotDir(t, dbPath)
+					tr.emit("files", map[string]any{"case": caseID, "label": "after-rejection", "phase": "quiescent", "files": afterReject})
+					if ok, diff := q03FilesEqualStrict(beforeReject, afterReject); !ok {
+						q03Fail(t, "QP-05 rejected future_schema_wal_commit mutated files: %s", diff)
+					}
+					tr.emit("cell-result", map[string]any{"case": caseID, "outcome": "rejected"})
+					return
+				}
+				if err != nil {
+					q03Fail(t, "unexpected error on %s: %v", caseID, err)
+				}
+				defer func() { _ = s.Close() }()
+				if trans == "control_after_copy" {
+					if err := q03CommitGeneration(ctx, wDB, "b", true); err != nil {
+						q03Inconclusive(t, "control_after_copy commit: %v", err)
+					}
+					if err := q03CommitGeneration(ctx, ctrlDB, "b", true); err != nil {
+						q03Inconclusive(t, "ctrl control_after_copy commit: %v", err)
+					}
+					postActorExam = q03SnapshotDir(t, dbPath)
+					postActorCtrl = q03SnapshotDir(t, ctrlPath)
+				}
+				gotGen, err := q03ReadGeneration(ctx, s)
+				if err != nil {
+					q03Fail(t, "read generation on %s: %v", caseID, err)
+				}
+				tr.emit("generation", map[string]any{"case": caseID, "observed": gotGen})
+				if api != "OpenOwned" {
+					q03AssertObserverWriteDenied(t, ctx, s, caseID)
+					after := q03SnapshotDir(t, dbPath)
+					ctrlAfter := q03SnapshotDir(t, ctrlPath)
+					tr.emit("files", map[string]any{"case": caseID, "label": "after-live", "phase": "live", "files": after})
+					q03VerifyObserverFiles(t, tr, caseID, postActorExam, after, postActorCtrl, ctrlAfter)
+				} else {
+					after := q03SnapshotDir(t, dbPath)
+					tr.emit("files", map[string]any{"case": caseID, "label": "after-live", "phase": "live", "files": after})
+				}
+				tables, ic, fk, err := q03DumpTables(ctx, dbPath)
+				if err != nil {
+					q03Inconclusive(t, "dump tables: %v", err)
+				}
+				tr.emit("snapshot", map[string]any{"case": caseID, "tables": tables, "integrity": ic, "foreign_keys": fk})
+				tr.emit("cell-result", map[string]any{"case": caseID, "outcome": "opened"})
+			})
+		}
+	}
+}
+
+func TestQ03RowDValidationToOpenObserver(t *testing.T) {
+	tr := newQ03Tracer(t)
+	ctx := context.Background()
+	scenarios := []string{"post_preflight_owner_holds", "post_preflight_supported_release", "post_preflight_unsupported_release"}
+	for _, scen := range scenarios {
+		for _, api := range []string{"Open", "OpenReadOnly"} {
+			name := scen + "/" + api
+			caseID := "D/" + name
+			t.Run(name, func(t *testing.T) {
+				dbPath, ctrlPath := q03PairedFixtureDirs(t, "d.db")
+				q03SeedValidV2(t, ctx, dbPath, "1")
+				q03SeedValidV2(t, ctx, ctrlPath, "1")
+				before := q03SnapshotDir(t, dbPath)
+				tr.emit("files", map[string]any{"case": caseID, "label": "before", "phase": "quiescent", "files": before})
+
+				var beforeReject, postActorExam, postActorCtrl map[string]q03FileStat
+				hit := false
+				s, err := openObserver(ctx, dbPath, func() {
+					hit = true
+					tr.emit("barrier", map[string]any{"case": caseID, "hook": "beforeConnect"})
+					switch scen {
+					case "post_preflight_owner_holds":
+						h := q03SpawnHelper(t, tr, caseID, "row_d_owner_hold", dbPath, nil)
+						q03WaitLine(t, h.sc, "ACK ACQUIRED")
+						t.Cleanup(func() {
+							_, _ = io.WriteString(h.stdin, "release\n")
+							h.wait(t, tr)
+						})
+					case "post_preflight_supported_release":
+						for _, p := range []string{dbPath, ctrlPath} {
+							wDB, dErr := sql.Open("sqlite", p)
+							if dErr != nil {
+								t.Errorf("Q03_VERDICT=INCONCLUSIVE open writer: %v", dErr)
+								return
+							}
+							if err := q03CommitGeneration(ctx, wDB, "2", false); err != nil {
+								t.Errorf("Q03_VERDICT=INCONCLUSIVE commit gen-2: %v", err)
+							}
+							_ = wDB.Close()
+						}
+					case "post_preflight_unsupported_release":
+						wDB, dErr := sql.Open("sqlite", dbPath)
+						if dErr != nil {
+							t.Errorf("Q03_VERDICT=INCONCLUSIVE open writer: %v", dErr)
+							return
+						}
+						if _, err := wDB.ExecContext(ctx, `INSERT INTO schema_migrations VALUES (99, 'v99-gap'); PRAGMA wal_checkpoint(TRUNCATE);`); err != nil {
+							t.Errorf("Q03_VERDICT=INCONCLUSIVE write v99: %v", err)
+						}
+						_ = wDB.Close()
+						beforeReject = q03SnapshotDir(t, dbPath)
+					}
+					postActorExam = q03SnapshotDir(t, dbPath)
+					postActorCtrl = q03SnapshotDir(t, ctrlPath)
+				})
+				if !hit {
+					q03Inconclusive(t, "beforeConnect not hit on %s", caseID)
+				}
+				if scen == "post_preflight_unsupported_release" {
+					if err == nil {
+						_ = s.Close()
+						q03Fail(t, "observer opened unsupported v99 on %s", caseID)
+					}
+					afterReject := q03SnapshotDir(t, dbPath)
+					tr.emit("files", map[string]any{"case": caseID, "label": "after-rejection", "phase": "quiescent", "files": afterReject})
+					if ok, diff := q03FilesEqualStrict(beforeReject, afterReject); !ok {
+						q03Fail(t, "QP-05 rejected observer mutated unsupported files: %s", diff)
+					}
+					tr.emit("cell-result", map[string]any{"case": caseID, "outcome": "rejected"})
+					return
+				}
+				if err != nil {
+					q03Fail(t, "observer failed on %s: %v", caseID, err)
+				}
+				defer func() { _ = s.Close() }()
+				q03AssertObserverWriteDenied(t, ctx, s, caseID)
+				gotGen, err := q03ReadGeneration(ctx, s)
+				if err != nil {
+					q03Fail(t, "read generation on %s: %v", caseID, err)
+				}
+				tr.emit("generation", map[string]any{"case": caseID, "observed": gotGen})
+				after := q03SnapshotDir(t, dbPath)
+				ctrlAfter := q03SnapshotDir(t, ctrlPath)
+				tr.emit("files", map[string]any{"case": caseID, "label": "after-live", "phase": "live", "files": after})
+				q03VerifyObserverFiles(t, tr, caseID, postActorExam, after, postActorCtrl, ctrlAfter)
+				tables, ic, fk, err := q03DumpTables(ctx, dbPath)
+				if err != nil {
+					q03Inconclusive(t, "dump tables: %v", err)
+				}
+				tr.emit("snapshot", map[string]any{"case": caseID, "tables": tables, "integrity": ic, "foreign_keys": fk})
+				tr.emit("cell-result", map[string]any{"case": caseID, "outcome": "opened"})
+			})
+		}
+	}
+
+	for _, pair := range []struct {
+		ctrl string
+		api  string
+	}{
+		{"after_rejected_owner", "OpenOwned"},
+		{"after_rejected_observer", "Open"},
+	} {
+		caseID := "D/successor_control/" + pair.ctrl
+		t.Run("successor_control/"+pair.ctrl, func(t *testing.T) {
+			badPath, goodPath := q03PairedFixtureDirs(t, "succ.db")
+			q03BuildNegativeFixture(t, ctx, "v1_main", badPath)
+			if sBad, err := q03OpenByAPI(ctx, pair.api, badPath, "rejected-first"); err == nil {
+				_ = sBad.Close()
+				q03Fail(t, "control prerequisite failed: %s accepted v1_main", pair.api)
+			}
+			q03SeedValidV2(t, ctx, goodPath, "succ")
+			before := q03SnapshotDir(t, goodPath)
+			tr.emit("files", map[string]any{"case": caseID, "label": "before", "phase": "quiescent", "files": before})
+			s, err := OpenOwned(ctx, goodPath, "legitimate-successor")
+			if err != nil {
+				q03Fail(t, "successor OpenOwned failed on %s: %v", caseID, err)
+			}
+			defer func() { _ = s.Close() }()
+			gotGen, err := q03ReadGeneration(ctx, s)
+			if err != nil {
+				q03Fail(t, "read generation on %s: %v", caseID, err)
+			}
+			tr.emit("generation", map[string]any{"case": caseID, "observed": gotGen})
+			after := q03SnapshotDir(t, goodPath)
+			tr.emit("files", map[string]any{"case": caseID, "label": "after-live", "phase": "live", "files": after})
+			tables, ic, fk, err := q03DumpTables(ctx, goodPath)
+			if err != nil {
+				q03Inconclusive(t, "dump tables: %v", err)
+			}
+			tr.emit("snapshot", map[string]any{"case": caseID, "tables": tables, "integrity": ic, "foreign_keys": fk})
+			tr.emit("cell-result", map[string]any{"case": caseID, "outcome": "opened"})
+		})
+	}
+}
+
+func TestQ03RowDValidationToOpenOwner(t *testing.T) {
+	if !q03HooksAvailable() {
+		q03Inconclusive(t, "Row D owner scenarios require storage.instrumented.test")
+	}
+	tr := newQ03Tracer(t)
+	ctx := context.Background()
+
+	t.Run("post_preflight_owner_holds/OpenOwned", func(t *testing.T) {
+		caseID := "D/post_preflight_owner_holds/OpenOwned"
+		dir := q03FixtureRoot(t)
+		dbPath := filepath.Join(dir, "d-own.db")
+		q03SeedValidV2(t, ctx, dbPath, "1")
+		before := q03SnapshotDir(t, dbPath)
+		tr.emit("files", map[string]any{"case": caseID, "label": "before", "phase": "quiescent", "files": before})
+		hit := false
+		cleanup := q03SetHooks(t, nil, func(p string) {
+			hit = true
+			tr.emit("barrier", map[string]any{"case": caseID, "hook": "q03HookAfterOwnerPreflight"})
+			h := q03SpawnHelper(t, tr, caseID, "row_d_owner_hold", dbPath, nil)
+			q03WaitLine(t, h.sc, "ACK ACQUIRED")
+			t.Cleanup(func() {
+				_, _ = io.WriteString(h.stdin, "release\n")
+				h.wait(t, tr)
+			})
+		}, nil, nil)
+		defer cleanup()
+		s, err := OpenOwned(ctx, dbPath, "losing-owner")
+		if !hit {
+			q03Inconclusive(t, "q03HookAfterOwnerPreflight not hit")
+		}
+		if !errors.Is(err, ErrControllerOwned) {
+			if s != nil {
+				_ = s.Close()
+			}
+			q03Fail(t, "expected ErrControllerOwned, got %v", err)
+		}
+		after := q03SnapshotDir(t, dbPath)
+		tr.emit("files", map[string]any{"case": caseID, "label": "after-rejection", "phase": "live", "files": after})
+		tr.emit("cell-result", map[string]any{"case": caseID, "outcome": "rejected"})
+	})
+
+	t.Run("post_preflight_supported_release/OpenOwned", func(t *testing.T) {
+		caseID := "D/post_preflight_supported_release/OpenOwned"
+		dir := q03FixtureRoot(t)
+		dbPath := filepath.Join(dir, "d-sup.db")
+		q03SeedValidV2(t, ctx, dbPath, "1")
+		before := q03SnapshotDir(t, dbPath)
+		tr.emit("files", map[string]any{"case": caseID, "label": "before", "phase": "quiescent", "files": before})
+		hit := false
+		cleanup := q03SetHooks(t, nil, func(p string) {
+			hit = true
+			tr.emit("barrier", map[string]any{"case": caseID, "hook": "q03HookAfterOwnerPreflight"})
+			wDB, err := sql.Open("sqlite", dbPath)
+			if err != nil {
+				t.Errorf("Q03_VERDICT=INCONCLUSIVE open writer: %v", err)
+				return
+			}
+			if err := q03CommitGeneration(ctx, wDB, "2", false); err != nil {
+				t.Errorf("Q03_VERDICT=INCONCLUSIVE commit gen-2: %v", err)
+			}
+			_ = wDB.Close()
+		}, nil, nil)
+		defer cleanup()
+		s, err := OpenOwned(ctx, dbPath, "supported-gap-owner")
+		if !hit {
+			q03Inconclusive(t, "q03HookAfterOwnerPreflight not hit")
+		}
+		if err != nil {
+			q03Fail(t, "OpenOwned rejected supported post-preflight transition: %v", err)
+		}
+		defer func() { _ = s.Close() }()
+		gotGen, err := q03ReadGeneration(ctx, s)
+		if err != nil || gotGen != `{"gen":"2"}` {
+			q03Fail(t, "expected gen-2, got %q err=%v", gotGen, err)
+		}
+		tr.emit("generation", map[string]any{"case": caseID, "observed": gotGen})
+		after := q03SnapshotDir(t, dbPath)
+		tr.emit("files", map[string]any{"case": caseID, "label": "after-live", "phase": "live", "files": after})
+		tables, ic, fk, err := q03DumpTables(ctx, dbPath)
+		if err != nil {
+			q03Inconclusive(t, "dump tables: %v", err)
+		}
+		tr.emit("snapshot", map[string]any{"case": caseID, "tables": tables, "integrity": ic, "foreign_keys": fk})
+		tr.emit("cell-result", map[string]any{"case": caseID, "outcome": "opened"})
+	})
+
+	t.Run("post_preflight_unsupported_release/OpenOwned", func(t *testing.T) {
+		caseID := "D/post_preflight_unsupported_release/OpenOwned"
+		dir := q03FixtureRoot(t)
+		dbPath := filepath.Join(dir, "d-unsup.db")
+		q03SeedValidV2(t, ctx, dbPath, "1")
+		before := q03SnapshotDir(t, dbPath)
+		tr.emit("files", map[string]any{"case": caseID, "label": "before", "phase": "quiescent", "files": before})
+		var beforeReject map[string]q03FileStat
+		hit := false
+		cleanup := q03SetHooks(t, nil, func(p string) {
+			hit = true
+			tr.emit("barrier", map[string]any{"case": caseID, "hook": "q03HookAfterOwnerPreflight"})
+			wDB, err := sql.Open("sqlite", dbPath)
+			if err != nil {
+				t.Errorf("Q03_VERDICT=INCONCLUSIVE open writer: %v", err)
+				return
+			}
+			if _, err := wDB.ExecContext(ctx, `INSERT INTO schema_migrations VALUES (99, 'v99-gap'); PRAGMA wal_checkpoint(TRUNCATE);`); err != nil {
+				t.Errorf("Q03_VERDICT=INCONCLUSIVE write v99: %v", err)
+			}
+			_ = wDB.Close()
+			beforeReject = q03SnapshotDir(t, dbPath)
+		}, nil, nil)
+		defer cleanup()
+		s, err := OpenOwned(ctx, dbPath, "post-gap-owner")
+		if !hit {
+			q03Inconclusive(t, "q03HookAfterOwnerPreflight not hit")
+		}
+		if err == nil {
+			_ = s.Close()
+			q03Fail(t, "OpenOwned accepted unsupported v99 after preflight")
+		}
+		afterReject := q03SnapshotDir(t, dbPath)
+		tr.emit("files", map[string]any{"case": caseID, "label": "after-rejection", "phase": "quiescent", "files": afterReject})
+		if ok, diff := q03FilesEqualStrict(beforeReject, afterReject); !ok {
+			q03Fail(t, "QP-05 rejected OpenOwned modified unsupported ledger/sidecars: %s", diff)
+		}
+		tr.emit("cell-result", map[string]any{"case": caseID, "outcome": "rejected"})
+	})
+
+	for _, pair := range []struct {
+		sub string
+		api string
+	}{
+		{"contender_OpenOwned", "OpenOwned"},
+		{"observer_Open", "Open"},
+		{"observer_OpenReadOnly", "OpenReadOnly"},
+	} {
+		caseID := "D/post_acquire_before_connect/" + pair.sub
+		t.Run("post_acquire_before_connect/"+pair.sub, func(t *testing.T) {
+			dir := q03FixtureRoot(t)
+			dbPath := filepath.Join(dir, "d-acq.db")
+			q03SeedValidV2(t, ctx, dbPath, "1")
+			before := q03SnapshotDir(t, dbPath)
+			tr.emit("files", map[string]any{"case": caseID, "label": "before", "phase": "quiescent", "files": before})
+			hit := false
+			var contenderLine string
+			cleanup := q03SetHooks(t, nil, nil, func(p string) {
+				hit = true
+				tr.emit("barrier", map[string]any{"case": caseID, "hook": "q03HookAfterOwnerAcquire"})
+				h := q03SpawnHelper(t, tr, caseID, "row_d_contender", dbPath, map[string]string{"DD_Q03_HELPER_API": pair.api})
+				contenderLine = q03WaitLine(t, h.sc, "ACK DONE")
+				h.wait(t, tr)
+			}, nil)
+			defer cleanup()
+			s, err := OpenOwned(ctx, dbPath, "primary-owner")
+			if !hit {
+				q03Inconclusive(t, "q03HookAfterOwnerAcquire not hit")
+			}
+			if err != nil {
+				q03Fail(t, "primary OpenOwned failed: %v", err)
+			}
+			defer func() { _ = s.Close() }()
+			if pair.api == "OpenOwned" {
+				if !strings.Contains(contenderLine, "exclusively owned") {
+					q03Fail(t, "competing OpenOwned not denied during acquire-to-connect gap: %s", contenderLine)
+				}
+			} else if !strings.Contains(contenderLine, "writeDenied=true") {
+				q03Fail(t, "observer did not confirm write denial during acquire-to-connect gap: %s", contenderLine)
+			}
+			gotGen, err := q03ReadGeneration(ctx, s)
+			if err != nil {
+				q03Fail(t, "read generation on %s: %v", caseID, err)
+			}
+			tr.emit("generation", map[string]any{"case": caseID, "observed": gotGen})
+			after := q03SnapshotDir(t, dbPath)
+			tr.emit("files", map[string]any{"case": caseID, "label": "after-live", "phase": "live", "files": after})
+			tables, ic, fk, err := q03DumpTables(ctx, dbPath)
+			if err != nil {
+				q03Inconclusive(t, "dump tables: %v", err)
+			}
+			tr.emit("snapshot", map[string]any{"case": caseID, "tables": tables, "integrity": ic, "foreign_keys": fk})
+			tr.emit("cell-result", map[string]any{"case": caseID, "outcome": "opened"})
+		})
+	}
+}
+
+func q03PrepareRowEFixture(t *testing.T, ctx context.Context, dbPath, src string) {
+	t.Helper()
+	q03SeedValidV2(t, ctx, dbPath, "e-a")
+	wDB, err := sql.Open("sqlite", dbPath)
+	if err != nil {
+		q03Inconclusive(t, "open row E writer: %v", err)
+	}
+	t.Cleanup(func() { _ = wDB.Close() })
+	q03PadEvents(t, ctx, wDB, "pad-main", 70, false)
+	if _, _, _, err := q03RunCheckpoint(ctx, wDB, "TRUNCATE"); err != nil {
+		q03Inconclusive(t, "pad main checkpoint: %v", err)
+	}
+	q03PadEvents(t, ctx, wDB, "pad-wal", 70, true)
+	if src == "wal_dependent_future_v99" {
+		if _, err := wDB.ExecContext(ctx, `PRAGMA wal_autocheckpoint = 0; INSERT INTO schema_migrations VALUES (99, 'e-future-wal');`); err != nil {
+			q03Inconclusive(t, "write e-future-wal: %v", err)
+		}
+	} else {
+		if err := q03CommitGeneration(ctx, wDB, "e-b", true); err != nil {
+			q03Inconclusive(t, "commit e-b: %v", err)
+		}
+	}
+}
+
+// TestQ03RowEScratchExhaustion runs the 24 uninstrumented Row E cells (ample controls + uninstrumented exhaustion).
+func TestQ03RowEScratchExhaustion(t *testing.T) {
+	capDir := os.Getenv("DD_Q03_CAP_TMPDIR")
+	if capDir == "" {
+		q03Inconclusive(t, "DD_Q03_CAP_TMPDIR not configured for Row E")
+	}
+	tr := newQ03Tracer(t)
+	ctx := context.Background()
+	sources := []string{"valid_v2_wal", "wal_dependent_future_v99"}
+	stages := []string{"ample_control", "stage1_scratch_mkdir", "stage2_partial_main_copy", "stage3_partial_wal_copy"}
+	apis := []string{"Open", "OpenReadOnly", "OpenOwned"}
+
+	for _, src := range sources {
+		for _, stage := range stages {
+			for _, api := range apis {
+				name := src + "/" + stage + "/" + api
+				caseID := "E/" + name
+				t.Run(name, func(t *testing.T) {
+					dbPath, ctrlPath := q03PairedFixtureDirs(t, "e.db")
+					q03PrepareRowEFixture(t, ctx, dbPath, src)
+					q03PrepareRowEFixture(t, ctx, ctrlPath, src)
+
+					// R3-04: actual fixture-specific readback on disposable copies (zero hardcoded WAL generation).
+					if stage == "stage3_partial_wal_copy" {
+						mainVer, mainGen, err := q03ReadSchemaAndGen(ctx, dbPath, false)
+						if err != nil {
+							q03Inconclusive(t, "Stage 3 main-only readback: %v", err)
+						}
+						walVer, walGen, err := q03ReadSchemaAndGen(ctx, dbPath, true)
+						if err != nil {
+							q03Inconclusive(t, "Stage 3 wal-inclusive readback: %v", err)
+						}
+						walSt, err := q03StatSafe(dbPath + "-wal")
+						if err != nil || walSt.Size < 262144 {
+							q03Inconclusive(t, "Stage 3 WAL < 256 KiB: st=%+v err=%v", walSt, err)
+						}
+						tr.emit("wal-residency", map[string]any{
+							"case":            caseID,
+							"main_schema_ver": mainVer,
+							"wal_schema_ver":  walVer,
+							"main_only_gen":   mainGen,
+							"wal_gen":         walGen,
+							"wal_bytes":       walSt.Size,
+						})
+					}
+
+					before := q03SnapshotDir(t, dbPath)
+					ctrlBefore := q03SnapshotDir(t, ctrlPath)
+					tr.emit("files", map[string]any{"case": caseID, "label": "before", "phase": "quiescent", "files": before})
+
+					if stage == "ample_control" {
+						s, err := q03OpenByAPI(ctx, api, dbPath, "e-ample-owner")
+						if src == "wal_dependent_future_v99" {
+							if err == nil {
+								_ = s.Close()
+								q03Fail(t, "ample_control accepted wal_dependent_future_v99 on %s", api)
+							}
+							after := q03SnapshotDir(t, dbPath)
+							tr.emit("files", map[string]any{"case": caseID, "label": "after", "phase": "quiescent", "files": after})
+							if ok, diff := q03FilesEqualStrict(before, after); !ok {
+								q03Fail(t, "QP-05 rejected ample_control mutated files: %s", diff)
+							}
+							tr.emit("cell-result", map[string]any{"case": caseID, "outcome": "rejected"})
+							return
+						}
+						if err != nil {
+							q03Fail(t, "ample_control failed on valid_v2_wal/%s: %v", api, err)
+						}
+						defer func() { _ = s.Close() }()
+						gotGen, err := q03ReadGeneration(ctx, s)
+						if err != nil {
+							q03Fail(t, "read generation on %s: %v", caseID, err)
+						}
+						tr.emit("generation", map[string]any{"case": caseID, "observed": gotGen})
+						if api != "OpenOwned" {
+							q03AssertObserverWriteDenied(t, ctx, s, caseID)
+							after := q03SnapshotDir(t, dbPath)
+							ctrlAfter := q03SnapshotDir(t, ctrlPath)
+							tr.emit("files", map[string]any{"case": caseID, "label": "after-live", "phase": "live", "files": after})
+							q03VerifyObserverFiles(t, tr, caseID, before, after, ctrlBefore, ctrlAfter)
+						} else {
+							after := q03SnapshotDir(t, dbPath)
+							tr.emit("files", map[string]any{"case": caseID, "label": "after-live", "phase": "live", "files": after})
+						}
+						tables, ic, fk, err := q03DumpTables(ctx, dbPath)
+						if err != nil {
+							q03Inconclusive(t, "dump tables: %v", err)
+						}
+						tr.emit("snapshot", map[string]any{"case": caseID, "tables": tables, "integrity": ic, "foreign_keys": fk})
+						tr.emit("cell-result", map[string]any{"case": caseID, "outcome": "opened"})
+						return
+					}
+
+					stageDir := filepath.Join(capDir, stage)
+					h := q03SpawnHelper(t, tr, caseID, "row_e_opener", dbPath, map[string]string{
+						"TMPDIR":              stageDir,
+						"DD_Q03_HELPER_API":   api,
+						"DD_Q03_HELPER_STAGE": stage,
+					})
+					line := q03WaitLine(t, h.sc, "RESULT ")
+					h.wait(t, tr)
+					if !strings.Contains(line, "errno=ENOSPC") && !strings.Contains(line, "errno=EDQUOT") {
+						q03Inconclusive(t, "stage %s did not record ENOSPC/EDQUOT (%s)", caseID, line)
+					}
+					if !strings.Contains(line, "isolated=true") || !strings.Contains(line, "clean=true") {
+						q03Inconclusive(t, "isolation/cleanup failed on %s (%s)", caseID, line)
+					}
+					after := q03SnapshotDir(t, dbPath)
+					tr.emit("files", map[string]any{"case": caseID, "label": "after", "phase": "quiescent", "files": after})
+					if ok, diff := q03FilesEqualStrict(before, after); !ok {
+						q03Fail(t, "QP-05 exhausted opener mutated source/sidecars on %s: %s", caseID, diff)
+					}
+					tr.emit("cell-result", map[string]any{"case": caseID, "outcome": "exhausted"})
+				})
+			}
+		}
+	}
+}
+
+// TestQ03RowECopyObservation runs the 18 Option B direct partial-copy byte observation cells on storage.instrumented.test (R3-03).
+func TestQ03RowECopyObservation(t *testing.T) {
+	if !q03HooksAvailable() {
+		q03Inconclusive(t, "ROW_E_COPY_OBS requires storage.instrumented.test")
+	}
+	capDir := os.Getenv("DD_Q03_CAP_TMPDIR")
+	if capDir == "" {
+		q03Inconclusive(t, "DD_Q03_CAP_TMPDIR not configured for ROW_E_COPY_OBS")
+	}
+	tr := newQ03Tracer(t)
+	ctx := context.Background()
+	sources := []string{"valid_v2_wal", "wal_dependent_future_v99"}
+	stages := []string{"stage1_scratch_mkdir", "stage2_partial_main_copy", "stage3_partial_wal_copy"}
+	apis := []string{"Open", "OpenReadOnly", "OpenOwned"}
+
+	for _, src := range sources {
+		for _, stage := range stages {
+			for _, api := range apis {
+				name := src + "/" + stage + "/" + api
+				caseID := "E/" + name
+				t.Run(name, func(t *testing.T) {
+					dir := q03FixtureRoot(t)
+					dbPath := filepath.Join(dir, "e-obs.db")
+					q03PrepareRowEFixture(t, ctx, dbPath, src)
+					before := q03SnapshotDir(t, dbPath)
+
+					stageDir := filepath.Join(capDir, stage)
+					h := q03SpawnHelper(t, tr, caseID, "row_e_copy_obs", dbPath, map[string]string{
+						"TMPDIR":              stageDir,
+						"DD_Q03_HELPER_API":   api,
+						"DD_Q03_HELPER_STAGE": stage,
+					})
+					line := q03WaitLine(t, h.sc, "RESULT ")
+					h.wait(t, tr)
+					if !strings.Contains(line, "errno=ENOSPC") && !strings.Contains(line, "errno=EDQUOT") {
+						q03Inconclusive(t, "copy-obs %s did not record ENOSPC/EDQUOT (%s)", caseID, line)
+					}
+					after := q03SnapshotDir(t, dbPath)
+					if ok, diff := q03FilesEqualStrict(before, after); !ok {
+						q03Fail(t, "QP-05 copy-obs exhausted opener mutated source/sidecars on %s: %s", caseID, diff)
+					}
+				})
+			}
+		}
+	}
+}

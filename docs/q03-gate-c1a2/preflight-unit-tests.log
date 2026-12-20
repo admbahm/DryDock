@@ -1,0 +1,39 @@
+CMD: python3 -B -m unittest discover -s /Users/adam/dev/cross/DryDock/docs/q03-gate-c1a2/tests -p test_*.py -v --failfast
+START: 2026-12-20T12:08:24.730017+00:00
+END: 2026-12-20T12:08:24.913602+00:00
+EXIT: 0
+--- STDOUT ---
+
+--- STDERR ---
+test_C1A2_A03_execute_mode_with_auth_false_prevents_dispatch (test_c1a2_preflight.TestSection6AAuthorizationSemantics) ... ok
+test_C1A2_A04_missing_authorization_rejected (test_c1a2_preflight.TestSection6AAuthorizationSemantics) ... ok
+test_C1A2_A05_null_and_non_bool_authorization_rejected (test_c1a2_preflight.TestSection6AAuthorizationSemantics) ... ok
+test_C1A2_A06_missing_serial_recalibration_rejected (test_c1a2_preflight.TestSection6AAuthorizationSemantics) ... ok
+test_C1A2_A07_prohibited_serial_recalibration_true_rejected (test_c1a2_preflight.TestSection6AAuthorizationSemantics) ... ok
+test_C1A2_A08_invalid_or_formal_namespace_rejected (test_c1a2_preflight.TestSection6AAuthorizationSemantics) ... ok
+test_PF_UT01a_validate_only_with_auth_false_passes_and_never_dispatches (test_c1a2_preflight.TestSection6AAuthorizationSemantics) ... ok
+test_PF_UT01b_execute_mode_with_auth_true_permits_mocked_dispatch (test_c1a2_preflight.TestSection6AAuthorizationSemantics) ... ok
+test_C1A2_B01_valid_sibling_directories_pass (test_c1a2_preflight.TestSection6BPathIsolation) ... ok
+test_C1A2_B02_identical_paths_rejected (test_c1a2_preflight.TestSection6BPathIsolation) ... ok
+test_C1A2_B03_evidence_nested_beneath_fixtures_rejected (test_c1a2_preflight.TestSection6BPathIsolation) ... ok
+test_C1A2_B04_fixtures_nested_beneath_evidence_rejected (test_c1a2_preflight.TestSection6BPathIsolation) ... ok
+test_C1A2_B05_launcher_evidence_nested_beneath_fixtures_rejected (test_c1a2_preflight.TestSection6BPathIsolation) ... ok
+test_C1A2_B06_measurement_dir_nested_inside_fixtures_rejected (test_c1a2_preflight.TestSection6BPathIsolation) ... ok
+test_C1A2_B07_overlapping_scratch_and_fixtures_rejected (test_c1a2_preflight.TestSection6BPathIsolation) ... ok
+test_C1A2_B08_unexpected_symlink_in_evidence_dir_rejected (test_c1a2_preflight.TestSection6BPathIsolation) ... ok
+test_C1A2_B09_existing_unrelated_material_in_evidence_dir_rejected_and_preserved (test_c1a2_preflight.TestSection6BPathIsolation) ... ok
+test_C1A2_B10_path_outside_op_root_or_relative_rejected (test_c1a2_preflight.TestSection6BPathIsolation) ... ok
+test_C1A2_C01_changed_approval_after_validation_blocks_dispatch (test_c1a2_preflight.TestSection6CVerifiedInputContinuity) ... ok
+test_C1A2_C02_changed_cases_json_after_validation_blocks_dispatch (test_c1a2_preflight.TestSection6CVerifiedInputContinuity) ... ok
+test_C1A2_C03_changed_measurement_record_blocks_dispatch (test_c1a2_preflight.TestSection6CVerifiedInputContinuity) ... ok
+test_C1A2_C04_missing_mandatory_measurement_record_blocks_dispatch (test_c1a2_preflight.TestSection6CVerifiedInputContinuity) ... ok
+test_C1A2_C05_incorrect_actual_binary_identity_blocks_dispatch (test_c1a2_preflight.TestSection6CVerifiedInputContinuity) ... ok
+test_C1A2_C06_missing_binary_provenance_blocks_dispatch (test_c1a2_preflight.TestSection6CVerifiedInputContinuity) ... ok
+test_C1A2_C07_r9_runner_obligation_integration_check (test_c1a2_preflight.TestSection6CVerifiedInputContinuity) ... ok
+test_C1A2_D01_outcome_classifications (test_c1a2_preflight.TestSection6DOutcomeInterpretation) ... ok
+
+----------------------------------------------------------------------
+Ran 26 tests in 0.122s
+
+OK
+

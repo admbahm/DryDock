@@ -1,0 +1,20 @@
+{
+  "verdict": "INCONCLUSIVE",
+  "stop_reason": "hdiutil create stage 1 failed (rc=1): hdiutil: WARNING: 'hdiutil create -size -volname ...' is deprecated. Please use 'diskutil image create from/blank -size --volumeName ...' instead.\nhdiutil: create failed - Device not configured",
+  "completed_utc": "2026-12-20T11:45:41.682961+00:00",
+  "host": {
+    "macos_version": "27.2.1",
+    "build_version": "26B131",
+    "arch": "arm64",
+    "host_st_dev": 16777234,
+    "host_avail_bytes": 355942400000,
+    "hdiutil_sha256": "726137735d3cc07985520204bc7ae135c988ec9f3c52eb39bcb1c5b299cfe55c",
+    "diskutil_sha256": "ff405d21781cde02f92cc6e0b5c33ef0880f5af4c46d673a5c73adb53c3252e7"
+  },
+  "stages": [],
+  "cleanup": {
+    "scratch_root_absent": true,
+    "mounts_restored_identical": true,
+    "errors": []
+  }
+}

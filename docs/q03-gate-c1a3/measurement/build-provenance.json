@@ -1,0 +1,25 @@
+{
+  "built_utc": "2026-12-20T12:23:57.452230+00:00",
+  "go_version": "go version go1.24.5 darwin/arm64",
+  "go_binary": "/opt/homebrew/bin/go",
+  "env": {
+    "GOTOOLCHAIN": "local",
+    "CGO_ENABLED": "0",
+    "GOPROXY": "off",
+    "GOSUMDB": "off",
+    "GOOS": "darwin",
+    "GOARCH": "arm64"
+  },
+  "admin_head": "37ccbc10780270beb38ca3d45d57a69fd0fbe2d4",
+  "candidate_commit": "ecfc0e5004d780156f4c25be1798c59a1641cd08",
+  "source_pins_verified": 23,
+  "admin_pins_verified": 36,
+  "open_go_sha256": "b05e4f12efe6ddb1447e642f1ad9807e3007b657f8e7cf346f2af95570ddefa8",
+  "four_hook_patch_applied": false,
+  "overlay_sha256": "9b1dd1b2669f5b96f6661d1b2885860b768ffdbf35e8fe2315baa46bf5481c81",
+  "uninstrumented_shim_sha256": "b4ff2f564f0486086877f2661dcbbe3bb72aeeb5c88068ff5af02d3c13392d75",
+  "adapter_sha256": "6cced777ceaed302e976c7f80e725fb6c7e493f4788c5a0731fb8f601b0f398b",
+  "executable_path": "/tmp/drydock-c1a3-measure-bin/storage.measure.test",
+  "executable_sha256": "ead38e48889a2e553277ea412f7982d6fa3afb70eb01d95ee52aa0185af069b1",
+  "executable_size_bytes": 11691986
+}

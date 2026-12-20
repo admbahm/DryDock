@@ -1,0 +1,164 @@
+// Inert Gate C1-A2 standalone Row E fixture-generation and measurement adapter proposal (C1A-05).
+// Materialized as internal/storage/zz_q03_measure_test.go ONLY in a separately authorized
+// disposable measurement clone alongside unchanged R9 overlay.go.txt (9b1dd1b2...) and
+// hooks_uninstrumented.go.txt (b4ff2f56...) on unmodified internal/storage/open.go (b05e4f12...).
+// NEVER materialized in the tracked repository or in R9 qualification binaries.
+// NOT compiled or executed during Gate C1-A2.
+package storage
+
+import (
+	"context"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"os"
+	"path/filepath"
+	"syscall"
+	"testing"
+	"time"
+)
+
+const (
+	q03MeasureMinBytes          = int64(262144)
+	q03MeasureMaxToleranceBytes = int64(65536)
+	q03MeasurePolicy            = "q03-r7-three-device-v1"
+	q03MeasureRecipe            = "q03PrepareRowEFixture:seed_v2+70_main_events+truncate+70_wal_events"
+	q03MeasureApprovedOverlay   = "9b1dd1b2669f5b96f6661d1b2885860b768ffdbf35e8fe2315baa46bf5481c81"
+)
+
+type q03VariantMeasurement struct {
+	Source   string `json:"source"`
+	MainSize int64  `json:"main_size"`
+	WalSize  int64  `json:"wal_size"`
+}
+
+type q03FixtureSizesRecord struct {
+	MeasuredMainSize  int64                   `json:"measured_main_size"`
+	MeasuredWalSize   int64                   `json:"measured_wal_size"`
+	BlockSize         int64                   `json:"block_size"`
+	ToleranceBytes    int64                   `json:"tolerance_bytes"`
+	MeasurementPolicy string                  `json:"measurement_policy"`
+	FixtureRecipe     string                  `json:"fixture_recipe"`
+	MeasuredUTC       string                  `json:"measured_utc"`
+	SourceSHA256      string                  `json:"source_sha256"`
+	SelectionRule     string                  `json:"selection_rule"`
+	Variants          []q03VariantMeasurement `json:"variants"`
+}
+
+// TestQ03MeasureRowEFixtures measures both Row E fixture variants (valid_v2_wal and
+// wal_dependent_future_v99) in separate fresh disposable directories using the unchanged
+// q03PrepareRowEFixture recipe BEFORE live WAL state is discarded, verifies both fit
+// within approved block-aligned tolerance <= 65536 B, and writes fixture-sizes.json.
+func TestQ03MeasureRowEFixtures(t *testing.T) {
+	outPath := os.Getenv("DD_Q03_MEASURE_OUT")
+	if outPath == "" {
+		q03Inconclusive(t, "C1A-05 DD_Q03_MEASURE_OUT not set")
+	}
+	overlayPath := os.Getenv("DD_Q03_OVERLAY_PATH")
+	if overlayPath == "" {
+		q03Inconclusive(t, "C1A-05 DD_Q03_OVERLAY_PATH not set")
+	}
+	ovBytes, err := os.ReadFile(overlayPath)
+	if err != nil {
+		q03Inconclusive(t, "C1A-05 read overlay %s: %v", overlayPath, err)
+	}
+	ovSum := sha256.Sum256(ovBytes)
+	ovHex := hex.EncodeToString(ovSum[:])
+	if ovHex != q03MeasureApprovedOverlay {
+		q03Inconclusive(t, "C1A-05 overlay SHA-256 mismatch: got %s, want %s", ovHex, q03MeasureApprovedOverlay)
+	}
+
+	ctx := context.Background()
+	sources := []string{"valid_v2_wal", "wal_dependent_future_v99"}
+	variants := make([]q03VariantMeasurement, 0, len(sources))
+	var blockSize int64
+
+	for _, src := range sources {
+		// Measure each variant in an isolated subtest so wDB stays live until AFTER stat,
+		// ensuring WAL bytes are measured before any close/checkpoint can discard WAL state.
+		var vm q03VariantMeasurement
+		t.Run(src, func(t *testing.T) {
+			dir := t.TempDir()
+			var fs syscall.Statfs_t
+			if err := syscall.Statfs(dir, &fs); err != nil {
+				q03Inconclusive(t, "C1A-05 statfs %s: %v", dir, err)
+			}
+			bs := int64(fs.Bsize)
+			if bs <= 0 {
+				bs = 4096
+			}
+			if blockSize == 0 || bs > blockSize {
+				blockSize = bs
+			}
+			dbPath := filepath.Join(dir, "measure.db")
+			q03PrepareRowEFixture(t, ctx, dbPath, src)
+
+			mainSt, err := q03StatSafe(dbPath)
+			if err != nil || !mainSt.Exists || mainSt.Size < q03MeasureMinBytes {
+				q03Inconclusive(t, "C1A-05 invalid main fixture for %s: st=%+v err=%v", src, mainSt, err)
+			}
+			walSt, err := q03StatSafe(dbPath + "-wal")
+			if err != nil || !walSt.Exists || walSt.Size < q03MeasureMinBytes {
+				q03Inconclusive(t, "C1A-05 invalid WAL fixture for %s: st=%+v err=%v", src, walSt, err)
+			}
+			vm = q03VariantMeasurement{
+				Source:   src,
+				MainSize: mainSt.Size,
+				WalSize:  walSt.Size,
+			}
+		})
+		variants = append(variants, vm)
+	}
+
+	if len(variants) != 2 {
+		q03Inconclusive(t, "C1A-05 expected 2 variant measurements, got %d", len(variants))
+	}
+
+	// Deterministic representative selection: midpoint of the two observed variant sizes,
+	// requiring both variants to stay strictly within tolerance_bytes <= 65536 B.
+	repMain := (variants[0].MainSize + variants[1].MainSize) / 2
+	repWal := (variants[0].WalSize + variants[1].WalSize) / 2
+	tol := blockSize * 4
+	if tol < 16384 {
+		tol = 16384
+	}
+	if tol > q03MeasureMaxToleranceBytes {
+		q03Inconclusive(t, "C1A-05 computed tolerance %d exceeds max %d", tol, q03MeasureMaxToleranceBytes)
+	}
+
+	abs64 := func(x int64) int64 {
+		if x < 0 {
+			return -x
+		}
+		return x
+	}
+	for _, v := range variants {
+		if abs64(v.MainSize-repMain) > tol || abs64(v.WalSize-repWal) > tol {
+			q03Inconclusive(
+				t,
+				"C1A-05 variants incompatible within tolerance %d: %+v vs rep=(%d,%d)",
+				tol, variants, repMain, repWal,
+			)
+		}
+	}
+
+	rec := q03FixtureSizesRecord{
+		MeasuredMainSize:  repMain,
+		MeasuredWalSize:   repWal,
+		BlockSize:         blockSize,
+		ToleranceBytes:    tol,
+		MeasurementPolicy: q03MeasurePolicy,
+		FixtureRecipe:     q03MeasureRecipe,
+		MeasuredUTC:       time.Now().UTC().Format(time.RFC3339),
+		SourceSHA256:      ovHex,
+		SelectionRule:     "midpoint_of_valid_v2_wal_and_wal_dependent_future_v99_verified_within_tolerance",
+		Variants:          variants,
+	}
+	b, err := json.MarshalIndent(rec, "", "  ")
+	if err != nil {
+		q03Inconclusive(t, "C1A-05 marshal fixture-sizes.json: %v", err)
+	}
+	if err := os.WriteFile(outPath, append(b, '\n'), 0600); err != nil {
+		q03Inconclusive(t, "C1A-05 write %s: %v", outPath, err)
+	}
+}

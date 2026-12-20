@@ -1,0 +1,11 @@
+PASS: Git baseline HEAD=37ccbc10780270beb38ca3d45d57a69fd0fbe2d4, tracked & staged tree clean
+PASS: R1-R5 frozen.sha256 manifests and all entries verified byte-for-byte
+PASS: 4 unrelated Issue #1 untracked files verified intact
+PASS: Python AST parse PASS (4/4: launch.py, checks.py, runner.py, reconcile.py)
+PASS: Go syntax check (/opt/homebrew/bin/gofmt -e) PASS (3/3)
+PASS: R5-01/R5-03 forbidden pattern checks PASS
+PASS: open.go.patch (ce2e55034d368fd8668e9562f7ea140788e38cb4b77cc75862e061216ea98ceb) --dry-run PASS against internal/storage/open.go (b05e4f12efe6ddb1447e642f1ad9807e3007b657f8e7cf346f2af95570ddefa8)
+PASS: cases.json == matrix.json consistency PASS (10 cmds, 173 cells, 102 denials, 44 helpers, 46 snaps, 30 barriers, 18+18 Row E)
+PASS: source.sha256 (23/23) and candidate.sha256 (36/36) PASS
+PASS: All pre-seal static checks PASS
+PASS: Markdown local link check PASS (0 broken links)

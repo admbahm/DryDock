@@ -1,0 +1,75 @@
+{
+  "record_id": "inv4_seal_syntax_fail",
+  "transcript_source": "/Users/adam/.gemini/antigravity/brain/8fc5e25d-9a86-4bd7-b76e-029470337ce2/.system_generated/logs/transcript_full.jsonl",
+  "previous_omission_explanation": "Original reconciliation extracted tc.get('arguments') instead of tc.get('args'), causing arguments=null in docs/q03-gate-c1a3-reconciliation/recovered/*.json. This supplement recovers tool_calls[i].args.CommandLine selected explicitly by name=='run_command'.",
+  "failed_invocation": {
+    "request_line": 1483,
+    "response_line": 1486,
+    "request": {
+      "step_index": 1482,
+      "created_at": "2026-12-20T12:24:48Z",
+      "run_command": {
+        "tool_call_index": 2,
+        "id": null,
+        "name": "run_command",
+        "toolSummary": "Seal C1-A3 frozen manifest and external post-seal record",
+        "BypassSandbox": false,
+        "WaitMsBeforeAsync": 10000,
+        "CommandLine": "/opt/homebrew/bin/python3 -B -c '\nimport hashlib, json, subprocess\nfrom datetime import datetime, timezone\nfrom pathlib import Path\n\nREPO = Path(\"/Users/adam/dev/cross/DryDock\")\nC1A3 = REPO / \"docs/q03-gate-c1a3\"\nPOST_SEAL = REPO / \"docs/q03-gate-c1a3-post-seal.log\"\n\ndef sha256_file(p: Path) -> str:\n    h = hashlib.sha256()\n    with p.open(\"rb\") as f:\n        for c in iter(lambda: f.read(65536), b\"\"):\n            h.update(c)\n    return h.hexdigest()\n\n# Verify zero __pycache__ inside C1A3\npycaches = list(C1A3.rglob(\"__pycache__\")) + list(C1A3.rglob(\"*.pyc\"))\nassert not pycaches, f\"Found bytecode artifacts: {pycaches}\"\n\n# Verify every Phase A frozen artifact still matches phase-a-freeze.json byte-for-byte\npf = json.loads((C1A3 / \"phase-a-freeze.json\").read_text())\nfor rel, want in pf[\"frozen_artifacts\"].items():\n    got = sha256_file(C1A3 / rel)\n    assert got == want, f\"Phase A drift on {rel}: {got} != {want}\"\n\n# Build frozen.sha256\nfiles = sorted(\n    p for p in C1A3.rglob(\"*\")\n    if p.is_file() and p.name != \"frozen.sha256\"\n)\nlines = [f\"{sha256_file(p)}  {p.relative_to(C1A3)}\" for p in files]\nmf_path = C1A3 / \"frozen.sha256\"\nmf_path.write_text(\"\\n\".join(lines) + \"\\n\")\nmf_sha = sha256_file(mf_path)\n\n# Independent external post-seal verification via shasum -a 256 -c\nchk = subprocess.run([\"shasum\", \"-a\", \"256\", \"-c\", \"frozen.sha256\"], cwd=C1A3, capture_output=True, text=True)\nassert chk.returncode == 0, f\"shasum -c failed: {chk.stderr}\"\ngit_diff = subprocess.check_output([\"git\", \"diff\", \"--stat\"], cwd=REPO, text=True)\ngit_cached = subprocess.check_output([\"git\", \"diff\", \"--cached\", \"--stat\"], cwd=REPO, text=True)\nassert git_diff == \"\" and git_cached == \"\", \"Tracked/staged tree not clean!\"\ntmp_left = list(Path(\"/tmp\").glob(\"drydock-c1a3*\"))\nassert not tmp_left, f\"Leftover tmp: {tmp_left}\"\n\npost_text = (\n    f\"POST_SEAL_UTC: {datetime.now(timezone.utc).isoformat()}\\n\"\n    f\"PACKAGE: docs/q03-gate-c1a3/\\n\"\n    f\"FROZEN_MANIFEST_ENTRIES: {len(files)}\\n\"\n    f\"FROZEN_MANIFEST_SHA256: {mf_sha}\\n\"\n    f\"PHASE_A_FREEZE_VERIFIED: 9/9 MATCH\\n\"\n    f\"GIT_HEAD: 37ccbc10780270beb38ca3d45d57a69fd0fbe2d4\\n\"\n    f\"TRACKED_TREE_CLEAN: True\\n\"\n    f\"TMP_DRYDOCK_C1A3_ABSENT: True\\n\"\n    f\"SHASUM_CHECK_EXIT: {chk.returncode}\\n\"\n    f\"SHASUM_CHECK_OUTPUT:\\n{chk.stdout}\"\n)\nPOST_SEAL.write_text(post_text)\npost_sha = sha256_file(POST_SEAL)\n\nprint(f\"ENTRIES={len(files)}\")\nprint(f\"FROZEN_MANIFEST_SHA256={mf_sha}\")\nprint(f\"POST_SEAL_SHA256={post_sha}\")\nprint(f\"FIXTURE_SIZES_SHA256={sha256_file(C1A3 / \\\"measurement/fixture-sizes.json\\\")}\")\nprint(f\"MEAS_PROV_SHA256={sha256_file(C1A3 / \\\"measurement/measurement-provenance.json\\\")}\")\nprint(f\"BUILD_PROV_SHA256={sha256_file(C1A3 / \\\"measurement/build-provenance.json\\\")}\")\nprint(f\"CAP_JSON_SHA256={sha256_file(C1A3 / \\\"capability/apfs-capability.json\\\")}\")\nprint(f\"CAL_FEAS_SHA256={sha256_file(C1A3 / \\\"calibration-feasibility.json\\\")}\")\n'",
+        "CommandLine_sha256": "4d655c032ecc736b9a4c889744cdb6f24d6944b37cf0f8b4788637573f8769de"
+      }
+    },
+    "response": {
+      "step_index": 1485,
+      "type": "GENERIC",
+      "status": "DONE",
+      "exit_code": 1,
+      "created_at": "2026-12-20T12:24:59Z",
+      "content": "Created At: 2026-12-20T07:24:59-05:00\nCompleted At: 2026-12-20T07:25:00-05:00\nCommand exited with code 1.\n\nThere were sandbox errors that may or may not be related to the failure. If you think the failure is because of running in the sandbox, you can run the command again with `BypassSandbox` set to true to request explicit user permission.\n\nCommand output:\n  File \"<string>\", line 64\r\n    print(f\"FIXTURE_SIZES_SHA256={sha256_file(C1A3 / \\\"measurement/fixture-sizes.json\\\")}\")\r\n                                                      ^\r\nSyntaxError: unexpected character after line continuation character\r\n",
+      "content_sha256": "49b6141c8a59b7e69b4a12fd088722b9c0670f32043f0f43fd9f21e60cf60bdf"
+    }
+  },
+  "subsequent_invocation": {
+    "request_line": 1487,
+    "response_line": 1488,
+    "request": {
+      "step_index": 1486,
+      "created_at": "2026-12-20T12:25:00Z",
+      "run_command": {
+        "tool_call_index": 0,
+        "id": null,
+        "name": "run_command",
+        "toolSummary": "Seal C1-A3 frozen manifest and external post-seal record",
+        "BypassSandbox": false,
+        "WaitMsBeforeAsync": 10000,
+        "CommandLine": "/opt/homebrew/bin/python3 -B -c '\nimport hashlib, json, subprocess\nfrom datetime import datetime, timezone\nfrom pathlib import Path\n\nREPO = Path(\"/Users/adam/dev/cross/DryDock\")\nC1A3 = REPO / \"docs/q03-gate-c1a3\"\nPOST_SEAL = REPO / \"docs/q03-gate-c1a3-post-seal.log\"\n\ndef sha256_file(p: Path) -> str:\n    h = hashlib.sha256()\n    with p.open(\"rb\") as f:\n        for c in iter(lambda: f.read(65536), b\"\"):\n            h.update(c)\n    return h.hexdigest()\n\npycaches = list(C1A3.rglob(\"__pycache__\")) + list(C1A3.rglob(\"*.pyc\"))\nassert not pycaches, f\"Found bytecode artifacts: {pycaches}\"\n\npf = json.loads((C1A3 / \"phase-a-freeze.json\").read_text())\nfor rel, want in pf[\"frozen_artifacts\"].items():\n    got = sha256_file(C1A3 / rel)\n    assert got == want, f\"Phase A drift on {rel}: {got} != {want}\"\n\nfiles = sorted(\n    p for p in C1A3.rglob(\"*\")\n    if p.is_file() and p.name != \"frozen.sha256\"\n)\nlines = [f\"{sha256_file(p)}  {p.relative_to(C1A3)}\" for p in files]\nmf_path = C1A3 / \"frozen.sha256\"\nmf_path.write_text(\"\\n\".join(lines) + \"\\n\")\nmf_sha = sha256_file(mf_path)\n\nchk = subprocess.run([\"shasum\", \"-a\", \"256\", \"-c\", \"frozen.sha256\"], cwd=C1A3, capture_output=True, text=True)\nassert chk.returncode == 0, f\"shasum -c failed: {chk.stderr}\"\ngit_diff = subprocess.check_output([\"git\", \"diff\", \"--stat\"], cwd=REPO, text=True)\ngit_cached = subprocess.check_output([\"git\", \"diff\", \"--cached\", \"--stat\"], cwd=REPO, text=True)\nassert git_diff == \"\" and git_cached == \"\", \"Tracked/staged tree not clean!\"\ntmp_left = list(Path(\"/tmp\").glob(\"drydock-c1a3*\"))\nassert not tmp_left, f\"Leftover tmp: {tmp_left}\"\n\npost_text = (\n    f\"POST_SEAL_UTC: {datetime.now(timezone.utc).isoformat()}\\n\"\n    f\"PACKAGE: docs/q03-gate-c1a3/\\n\"\n    f\"FROZEN_MANIFEST_ENTRIES: {len(files)}\\n\"\n    f\"FROZEN_MANIFEST_SHA256: {mf_sha}\\n\"\n    f\"PHASE_A_FREEZE_VERIFIED: 9/9 MATCH\\n\"\n    f\"GIT_HEAD: 37ccbc10780270beb38ca3d45d57a69fd0fbe2d4\\n\"\n    f\"TRACKED_TREE_CLEAN: True\\n\"\n    f\"TMP_DRYDOCK_C1A3_ABSENT: True\\n\"\n    f\"SHASUM_CHECK_EXIT: {chk.returncode}\\n\"\n    f\"SHASUM_CHECK_OUTPUT:\\n{chk.stdout}\"\n)\nPOST_SEAL.write_text(post_text)\npost_sha = sha256_file(POST_SEAL)\n\nprint(f\"ENTRIES={len(files)}\")\nprint(f\"FROZEN_MANIFEST_SHA256={mf_sha}\")\nprint(f\"POST_SEAL_SHA256={post_sha}\")\nfor label, rel in [\n    (\"FIXTURE_SIZES_SHA256\", \"measurement/fixture-sizes.json\"),\n    (\"MEAS_PROV_SHA256\", \"measurement/measurement-provenance.json\"),\n    (\"BUILD_PROV_SHA256\", \"measurement/build-provenance.json\"),\n    (\"CAP_JSON_SHA256\", \"capability/apfs-capability.json\"),\n    (\"CAL_FEAS_SHA256\", \"calibration-feasibility.json\"),\n]:\n    print(f\"{label}={sha256_file(C1A3 / rel)}\")\n'",
+        "CommandLine_sha256": "573f1fa67f23a5283d69f47d2393a8dfeb1a853be16a364bed4c6f2950c04b76"
+      }
+    },
+    "response": {
+      "step_index": 1487,
+      "type": "GENERIC",
+      "status": "DONE",
+      "exit_code": 0,
+      "created_at": "2026-12-20T12:25:08Z",
+      "content": "Created At: 2026-12-20T07:25:08-05:00\nCompleted At: 2026-12-20T07:25:09-05:00\nCommand exited with code 0.\n\nCommand output:\nENTRIES=21\r\nFROZEN_MANIFEST_SHA256=4eb9e7b88c9fde58ecf4f2ea0fd798f23928920734e62be5ec0c4c5d6f123316\r\nPOST_SEAL_SHA256=99819dde0cc1b632ae2d477b83fe86deaa51b79e72f5084fb38f7d70b26beed0\r\nFIXTURE_SIZES_SHA256=67d2a514f03b9a89cd8b74138bbe627711d19af16d4c1048d23c8ad14943bdfd\r\nMEAS_PROV_SHA256=a912b51baaa2b9631f2ea732d3815de3071b3773952df6aef1b798d923988b28\r\nBUILD_PROV_SHA256=8bf5c35022a29b5d3b4cf015554e2b4de47a4f874c262eec5faaa8e8a64b2eb2\r\nCAP_JSON_SHA256=9706f913f4e46de895cc3352bd447009f968cb4728e191a42069cb16a78c85b1\r\nCAL_FEAS_SHA256=3fa7358b7050363152b0532523c40dad7a0dab966e4748d5c140964cc6229937\r\n",
+      "content_sha256": "dc64f44e2f0ef1649b7107fc55df41ea4e11e80e5480d88d004d962c1669147e"
+    }
+  },
+  "static_ast_parse_check": {
+    "failed_invocation": {
+      "extracted": true,
+      "syntax_valid": false,
+      "error_type": "SyntaxError",
+      "lineno": 64,
+      "offset": 51,
+      "msg": "unexpected character after line continuation character",
+      "text": "print(f\"FIXTURE_SIZES_SHA256={sha256_file(C1A3 / \\\"measurement/fixture-sizes.json\\\")}\")\n"
+    },
+    "subsequent_invocation": {
+      "extracted": true,
+      "syntax_valid": true,
+      "error": null
+    }
+  }
+}

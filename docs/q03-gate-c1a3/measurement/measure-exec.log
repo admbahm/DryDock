@@ -1,0 +1,42 @@
+[2026-12-20T12:23:51.539210+00:00 -> 2026-12-20T12:23:51.753585+00:00] GIT_CLONE
+CMD: ['git', 'clone', '--no-hardlinks', '/Users/adam/dev/cross/DryDock', '/tmp/drydock-c1a3-measure-clone']
+EXIT: 0
+STDOUT:
+
+STDERR:
+Cloning into '/tmp/drydock-c1a3-measure-clone'...
+done.
+
+
+[2026-12-20T12:23:51.763548+00:00 -> 2026-12-20T12:23:51.834109+00:00] GIT_CHECKOUT_CANDIDATE
+CMD: ['git', 'checkout', '--detach', 'ecfc0e5004d780156f4c25be1798c59a1641cd08']
+EXIT: 0
+STDOUT:
+
+STDERR:
+HEAD is now at ecfc0e5 fix(i2): preserve diagnostic sidecar integrity and close out Remediation 005 (#23)
+
+
+[2026-12-20T12:23:52.234576+00:00 -> 2026-12-20T12:23:57.446701+00:00] GO_BUILD_MEASURE_BINARY
+CMD: ['/opt/homebrew/bin/go', 'test', '-c', '-o', '/tmp/drydock-c1a3-measure-bin/storage.measure.test', './internal/storage']
+EXIT: 0
+STDOUT:
+
+STDERR:
+
+
+[2026-12-20T12:23:57.452311+00:00 -> 2026-12-20T12:23:57.629196+00:00] EXEC_TEST_Q03_MEASURE_ROW_E_FIXTURES
+CMD: ['/tmp/drydock-c1a3-measure-bin/storage.measure.test', '-test.v', '-test.failfast', '-test.count=1', '-test.timeout=60s', '-test.run=^TestQ03MeasureRowEFixtures$']
+EXIT: 0
+STDOUT:
+=== RUN   TestQ03MeasureRowEFixtures
+=== RUN   TestQ03MeasureRowEFixtures/valid_v2_wal
+=== RUN   TestQ03MeasureRowEFixtures/wal_dependent_future_v99
+--- PASS: TestQ03MeasureRowEFixtures (0.02s)
+    --- PASS: TestQ03MeasureRowEFixtures/valid_v2_wal (0.01s)
+    --- PASS: TestQ03MeasureRowEFixtures/wal_dependent_future_v99 (0.01s)
+PASS
+
+STDERR:
+
+

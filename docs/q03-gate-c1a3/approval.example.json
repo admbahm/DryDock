@@ -1,0 +1,26 @@
+{
+  "execution_authorized": false,
+  "serial_recalibration": false,
+  "attempt_id": "opval-macos-c1b-example",
+  "evidence_dir": "/tmp/drydock-opval-macos-c1b-example/evidence",
+  "fixtures_dir": "/tmp/drydock-opval-macos-c1b-example/fixtures",
+  "capped_scratch_mount": "/tmp/drydock-opval-macos-c1b-example/cap-mounts",
+  "measurement_dir": "/tmp/drydock-opval-macos-c1b-example/measurement",
+  "binaries_dir": "/tmp/drydock-opval-macos-c1b-example/bin",
+  "matrix_path": "/Users/adam/dev/cross/DryDock/docs/q03-harness-r9/matrix.json",
+  "cases_path": "/Users/adam/dev/cross/DryDock/docs/q03-harness-r9/cases.json",
+  "fixture_sizes_path": "/tmp/drydock-opval-macos-c1b-example/measurement/fixture-sizes.json",
+  "measurement_provenance_path": "/tmp/drydock-opval-macos-c1b-example/measurement/measurement-provenance.json",
+  "build_provenance_path": "/tmp/drydock-opval-macos-c1b-example/bin/build-provenance.json",
+  "binaries": {
+    "uninstrumented": "/tmp/drydock-opval-macos-c1b-example/bin/storage.uninstrumented.test",
+    "instrumented": "/tmp/drydock-opval-macos-c1b-example/bin/storage.instrumented.test"
+  },
+  "approved_binary_sha256": {
+    "uninstrumented": "0000000000000000000000000000000000000000000000000000000000000001",
+    "instrumented": "0000000000000000000000000000000000000000000000000000000000000002"
+  },
+  "approved_fixture_sizes_sha256": "0000000000000000000000000000000000000000000000000000000000000003",
+  "approved_measurement_provenance_sha256": "0000000000000000000000000000000000000000000000000000000000000004",
+  "approved_build_provenance_sha256": "0000000000000000000000000000000000000000000000000000000000000005"
+}

@@ -1,0 +1,47 @@
+{
+  "verdict": "INCONCLUSIVE",
+  "stop_reason": "stage 1 failed approved eligibility constraint: {'stage': 1, 'requested_size': '16MiB', 'image_path': '/tmp/drydock-c1a2-apfs-scratch/c1a2-stage1.dmg', 'image_size_bytes': 16777216, 'mount_point': '/tmp/drydock-c1a2-apfs-scratch/mnt-stage1', 'attach_output': '/dev/disk23  \\tGUID_partition_scheme\\n/dev/disk23s1\\tApple_APFS\\n/dev/disk24  \\tApple_APFS_Container\\n/dev/disk24s1\\tApple_APFS_Volume    \\t/private/tmp/drydock-c1a2-apfs-scratch/mnt-stage1', 'fs_is_apfs': False, 'st_dev': 16777278, 'distinct_from_host': True, 'total_bytes': 16736256, 'within_16mib_cap': True, 'avail_bytes': 16359424, 'frsize': 4096, 'bsize': 2097152, 'benign_write_unlink': True}",
+  "completed_utc": "2026-12-20T12:08:57.602540+00:00",
+  "procedure_path": "/Users/adam/dev/cross/DryDock/docs/q03-gate-c1a2/apfs_capability_procedure.py",
+  "procedure_sha256": "05e31b9d022601831a94cea4a51c8eb6e9eec594ef232b1b003f5d9e7776509e",
+  "host": {
+    "macos_version": "27.2.1",
+    "build_version": "26B131",
+    "arch": "arm64",
+    "host_st_dev": 16777234,
+    "host_avail_bytes": 356132892672,
+    "diskutil_sha256": "ff405d21781cde02f92cc6e0b5c33ef0880f5af4c46d673a5c73adb53c3252e7",
+    "hdiutil_sha256": "726137735d3cc07985520204bc7ae135c988ec9f3c52eb39bcb1c5b299cfe55c"
+  },
+  "stages": [
+    {
+      "stage": 1,
+      "requested_size": "16MiB",
+      "image_path": "/tmp/drydock-c1a2-apfs-scratch/c1a2-stage1.dmg",
+      "image_size_bytes": 16777216,
+      "mount_point": "/tmp/drydock-c1a2-apfs-scratch/mnt-stage1",
+      "attach_output": "/dev/disk23  \tGUID_partition_scheme\n/dev/disk23s1\tApple_APFS\n/dev/disk24  \tApple_APFS_Container\n/dev/disk24s1\tApple_APFS_Volume    \t/private/tmp/drydock-c1a2-apfs-scratch/mnt-stage1",
+      "fs_is_apfs": false,
+      "st_dev": 16777278,
+      "distinct_from_host": true,
+      "total_bytes": 16736256,
+      "within_16mib_cap": true,
+      "avail_bytes": 16359424,
+      "frsize": 4096,
+      "bsize": 2097152,
+      "benign_write_unlink": true
+    }
+  ],
+  "cleanup": {
+    "owned_mounts_attempted": [
+      "/tmp/drydock-c1a2-apfs-scratch/mnt-stage1"
+    ],
+    "owned_images_attempted": [
+      "/tmp/drydock-c1a2-apfs-scratch/c1a2-stage1.dmg"
+    ],
+    "scratch_root_absent": true,
+    "mounts_restored_identical": true,
+    "attachments_restored_identical": true,
+    "errors": []
+  }
+}

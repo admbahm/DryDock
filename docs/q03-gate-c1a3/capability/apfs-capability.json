@@ -1,0 +1,382 @@
+{
+  "verdict": "PASS",
+  "stop_reason": null,
+  "completed_utc": "2026-12-20T12:22:52.712960+00:00",
+  "procedure_path": "/Users/adam/dev/cross/DryDock/docs/q03-gate-c1a3/apfs_capability_procedure.py",
+  "procedure_sha256": "65b6ee194219f09c7d52f5ff42d1eb56dee88f3c6f385c3086f14db8dd14c937",
+  "host": {
+    "macos_version": "27.2.1",
+    "build_version": "26B131",
+    "arch": "arm64",
+    "host_st_dev": 16777234,
+    "host_avail_bytes": 356138225664,
+    "diskutil_sha256": "ff405d21781cde02f92cc6e0b5c33ef0880f5af4c46d673a5c73adb53c3252e7",
+    "hdiutil_sha256": "726137735d3cc07985520204bc7ae135c988ec9f3c52eb39bcb1c5b299cfe55c"
+  },
+  "command_inventory": [
+    {
+      "step": "MOUNT_BEFORE",
+      "argv": [
+        "/sbin/mount"
+      ],
+      "exit": 0,
+      "started_utc": "2026-12-20T12:22:49.069432+00:00",
+      "finished_utc": "2026-12-20T12:22:49.073605+00:00"
+    },
+    {
+      "step": "HDIUTIL_INFO_BEFORE",
+      "argv": [
+        "/usr/bin/hdiutil",
+        "info"
+      ],
+      "exit": 0,
+      "started_utc": "2026-12-20T12:22:49.073617+00:00",
+      "finished_utc": "2026-12-20T12:22:49.085270+00:00"
+    },
+    {
+      "step": "CREATE_STAGE_1",
+      "argv": [
+        "/usr/sbin/diskutil",
+        "image",
+        "create",
+        "blank",
+        "--format",
+        "RAW",
+        "--size",
+        "16MiB",
+        "--volumeName",
+        "DDC1A3_S1",
+        "-fs",
+        "APFS",
+        "/tmp/drydock-c1a3-apfs-scratch/c1a3-stage1.dmg"
+      ],
+      "exit": 0,
+      "started_utc": "2026-12-20T12:22:49.085658+00:00",
+      "finished_utc": "2026-12-20T12:22:49.582400+00:00"
+    },
+    {
+      "step": "ATTACH_STAGE_1",
+      "argv": [
+        "/usr/sbin/diskutil",
+        "image",
+        "attach",
+        "--nobrowse",
+        "--mountPoint",
+        "/tmp/drydock-c1a3-apfs-scratch/mnt-stage1",
+        "/tmp/drydock-c1a3-apfs-scratch/c1a3-stage1.dmg"
+      ],
+      "exit": 0,
+      "started_utc": "2026-12-20T12:22:49.582437+00:00",
+      "finished_utc": "2026-12-20T12:22:49.968267+00:00"
+    },
+    {
+      "step": "MOUNT_STAGE_1",
+      "argv": [
+        "/sbin/mount"
+      ],
+      "exit": 0,
+      "started_utc": "2026-12-20T12:22:49.968304+00:00",
+      "finished_utc": "2026-12-20T12:22:49.973308+00:00"
+    },
+    {
+      "step": "CREATE_STAGE_2",
+      "argv": [
+        "/usr/sbin/diskutil",
+        "image",
+        "create",
+        "blank",
+        "--format",
+        "RAW",
+        "--size",
+        "16MiB",
+        "--volumeName",
+        "DDC1A3_S2",
+        "-fs",
+        "APFS",
+        "/tmp/drydock-c1a3-apfs-scratch/c1a3-stage2.dmg"
+      ],
+      "exit": 0,
+      "started_utc": "2026-12-20T12:22:49.973970+00:00",
+      "finished_utc": "2026-12-20T12:22:50.534734+00:00"
+    },
+    {
+      "step": "ATTACH_STAGE_2",
+      "argv": [
+        "/usr/sbin/diskutil",
+        "image",
+        "attach",
+        "--nobrowse",
+        "--mountPoint",
+        "/tmp/drydock-c1a3-apfs-scratch/mnt-stage2",
+        "/tmp/drydock-c1a3-apfs-scratch/c1a3-stage2.dmg"
+      ],
+      "exit": 0,
+      "started_utc": "2026-12-20T12:22:50.534804+00:00",
+      "finished_utc": "2026-12-20T12:22:50.922964+00:00"
+    },
+    {
+      "step": "MOUNT_STAGE_2",
+      "argv": [
+        "/sbin/mount"
+      ],
+      "exit": 0,
+      "started_utc": "2026-12-20T12:22:50.922998+00:00",
+      "finished_utc": "2026-12-20T12:22:50.927912+00:00"
+    },
+    {
+      "step": "CREATE_STAGE_3",
+      "argv": [
+        "/usr/sbin/diskutil",
+        "image",
+        "create",
+        "blank",
+        "--format",
+        "RAW",
+        "--size",
+        "16MiB",
+        "--volumeName",
+        "DDC1A3_S3",
+        "-fs",
+        "APFS",
+        "/tmp/drydock-c1a3-apfs-scratch/c1a3-stage3.dmg"
+      ],
+      "exit": 0,
+      "started_utc": "2026-12-20T12:22:50.928562+00:00",
+      "finished_utc": "2026-12-20T12:22:51.442855+00:00"
+    },
+    {
+      "step": "ATTACH_STAGE_3",
+      "argv": [
+        "/usr/sbin/diskutil",
+        "image",
+        "attach",
+        "--nobrowse",
+        "--mountPoint",
+        "/tmp/drydock-c1a3-apfs-scratch/mnt-stage3",
+        "/tmp/drydock-c1a3-apfs-scratch/c1a3-stage3.dmg"
+      ],
+      "exit": 0,
+      "started_utc": "2026-12-20T12:22:51.442889+00:00",
+      "finished_utc": "2026-12-20T12:22:51.871196+00:00"
+    },
+    {
+      "step": "MOUNT_STAGE_3",
+      "argv": [
+        "/sbin/mount"
+      ],
+      "exit": 0,
+      "started_utc": "2026-12-20T12:22:51.871223+00:00",
+      "finished_utc": "2026-12-20T12:22:51.876175+00:00"
+    },
+    {
+      "step": "MOUNT_SIMULTANEOUS_ALL_3",
+      "argv": [
+        "/sbin/mount"
+      ],
+      "exit": 0,
+      "started_utc": "2026-12-20T12:22:51.876734+00:00",
+      "finished_utc": "2026-12-20T12:22:51.880496+00:00"
+    },
+    {
+      "step": "EJECT_STAGE_3",
+      "argv": [
+        "/usr/sbin/diskutil",
+        "eject",
+        "/private/tmp/drydock-c1a3-apfs-scratch/mnt-stage3"
+      ],
+      "exit": 0,
+      "started_utc": "2026-12-20T12:22:51.880584+00:00",
+      "finished_utc": "2026-12-20T12:22:52.151086+00:00"
+    },
+    {
+      "step": "VERIFY_DETACH_STAGE_3",
+      "argv": [
+        "/sbin/mount"
+      ],
+      "exit": 0,
+      "started_utc": "2026-12-20T12:22:52.151111+00:00",
+      "finished_utc": "2026-12-20T12:22:52.155756+00:00"
+    },
+    {
+      "step": "EJECT_STAGE_2",
+      "argv": [
+        "/usr/sbin/diskutil",
+        "eject",
+        "/private/tmp/drydock-c1a3-apfs-scratch/mnt-stage2"
+      ],
+      "exit": 0,
+      "started_utc": "2026-12-20T12:22:52.156092+00:00",
+      "finished_utc": "2026-12-20T12:22:52.428910+00:00"
+    },
+    {
+      "step": "VERIFY_DETACH_STAGE_2",
+      "argv": [
+        "/sbin/mount"
+      ],
+      "exit": 0,
+      "started_utc": "2026-12-20T12:22:52.428945+00:00",
+      "finished_utc": "2026-12-20T12:22:52.434000+00:00"
+    },
+    {
+      "step": "EJECT_STAGE_1",
+      "argv": [
+        "/usr/sbin/diskutil",
+        "eject",
+        "/private/tmp/drydock-c1a3-apfs-scratch/mnt-stage1"
+      ],
+      "exit": 0,
+      "started_utc": "2026-12-20T12:22:52.434534+00:00",
+      "finished_utc": "2026-12-20T12:22:52.693513+00:00"
+    },
+    {
+      "step": "VERIFY_DETACH_STAGE_1",
+      "argv": [
+        "/sbin/mount"
+      ],
+      "exit": 0,
+      "started_utc": "2026-12-20T12:22:52.693541+00:00",
+      "finished_utc": "2026-12-20T12:22:52.697647+00:00"
+    },
+    {
+      "step": "MOUNT_AFTER",
+      "argv": [
+        "/sbin/mount"
+      ],
+      "exit": 0,
+      "started_utc": "2026-12-20T12:22:52.698127+00:00",
+      "finished_utc": "2026-12-20T12:22:52.702525+00:00"
+    },
+    {
+      "step": "HDIUTIL_INFO_AFTER",
+      "argv": [
+        "/usr/bin/hdiutil",
+        "info"
+      ],
+      "exit": 0,
+      "started_utc": "2026-12-20T12:22:52.702551+00:00",
+      "finished_utc": "2026-12-20T12:22:52.712901+00:00"
+    }
+  ],
+  "stages": [
+    {
+      "ok": true,
+      "stage": 1,
+      "mount_path": "/tmp/drydock-c1a3-apfs-scratch/mnt-stage1",
+      "canonical_mount_path": "/private/tmp/drydock-c1a3-apfs-scratch/mnt-stage1",
+      "mount_record": {
+        "device": "/dev/disk24s1",
+        "mount_point": "/private/tmp/drydock-c1a3-apfs-scratch/mnt-stage1",
+        "fstype": "apfs",
+        "raw_line": "/dev/disk24s1 on /private/tmp/drydock-c1a3-apfs-scratch/mnt-stage1 (apfs, local, nodev, nosuid, journaled, noowners, nobrowse, mounted by adam)"
+      },
+      "fs_is_apfs": true,
+      "st_dev": 16777278,
+      "distinct_from_host": true,
+      "distinct_from_prior": true,
+      "total_bytes": 16736256,
+      "within_16mib_cap": true,
+      "avail_bytes": 16359424,
+      "f_frsize": 4096,
+      "f_bsize": 2097152,
+      "host_avail_bytes": 356138225664,
+      "directory_entries_before_write": [],
+      "directory_empty": true,
+      "errors": [],
+      "requested_size": "16MiB",
+      "image_path": "/tmp/drydock-c1a3-apfs-scratch/c1a3-stage1.dmg",
+      "image_size_bytes": 16777216,
+      "attach_output": "/dev/disk23  \tGUID_partition_scheme\n/dev/disk23s1\tApple_APFS\n/dev/disk24  \tApple_APFS_Container\n/dev/disk24s1\tApple_APFS_Volume    \t/private/tmp/drydock-c1a3-apfs-scratch/mnt-stage1",
+      "benign_write_unlink": true,
+      "directory_entries_after_write": []
+    },
+    {
+      "ok": true,
+      "stage": 2,
+      "mount_path": "/tmp/drydock-c1a3-apfs-scratch/mnt-stage2",
+      "canonical_mount_path": "/private/tmp/drydock-c1a3-apfs-scratch/mnt-stage2",
+      "mount_record": {
+        "device": "/dev/disk26s1",
+        "mount_point": "/private/tmp/drydock-c1a3-apfs-scratch/mnt-stage2",
+        "fstype": "apfs",
+        "raw_line": "/dev/disk26s1 on /private/tmp/drydock-c1a3-apfs-scratch/mnt-stage2 (apfs, local, nodev, nosuid, journaled, noowners, nobrowse, mounted by adam)"
+      },
+      "fs_is_apfs": true,
+      "st_dev": 16777282,
+      "distinct_from_host": true,
+      "distinct_from_prior": true,
+      "total_bytes": 16736256,
+      "within_16mib_cap": true,
+      "avail_bytes": 16359424,
+      "f_frsize": 4096,
+      "f_bsize": 2097152,
+      "host_avail_bytes": 356138225664,
+      "directory_entries_before_write": [],
+      "directory_empty": true,
+      "errors": [],
+      "requested_size": "16MiB",
+      "image_path": "/tmp/drydock-c1a3-apfs-scratch/c1a3-stage2.dmg",
+      "image_size_bytes": 16777216,
+      "attach_output": "/dev/disk25  \tGUID_partition_scheme\n/dev/disk25s1\tApple_APFS\n/dev/disk26  \tApple_APFS_Container\n/dev/disk26s1\tApple_APFS_Volume    \t/private/tmp/drydock-c1a3-apfs-scratch/mnt-stage2",
+      "benign_write_unlink": true,
+      "directory_entries_after_write": []
+    },
+    {
+      "ok": true,
+      "stage": 3,
+      "mount_path": "/tmp/drydock-c1a3-apfs-scratch/mnt-stage3",
+      "canonical_mount_path": "/private/tmp/drydock-c1a3-apfs-scratch/mnt-stage3",
+      "mount_record": {
+        "device": "/dev/disk28s1",
+        "mount_point": "/private/tmp/drydock-c1a3-apfs-scratch/mnt-stage3",
+        "fstype": "apfs",
+        "raw_line": "/dev/disk28s1 on /private/tmp/drydock-c1a3-apfs-scratch/mnt-stage3 (apfs, local, nodev, nosuid, journaled, noowners, nobrowse, mounted by adam)"
+      },
+      "fs_is_apfs": true,
+      "st_dev": 16777286,
+      "distinct_from_host": true,
+      "distinct_from_prior": true,
+      "total_bytes": 16736256,
+      "within_16mib_cap": true,
+      "avail_bytes": 16359424,
+      "f_frsize": 4096,
+      "f_bsize": 2097152,
+      "host_avail_bytes": 356138225664,
+      "directory_entries_before_write": [],
+      "directory_empty": true,
+      "errors": [],
+      "requested_size": "16MiB",
+      "image_path": "/tmp/drydock-c1a3-apfs-scratch/c1a3-stage3.dmg",
+      "image_size_bytes": 16777216,
+      "attach_output": "/dev/disk27  \tGUID_partition_scheme\n/dev/disk27s1\tApple_APFS\n/dev/disk28  \tApple_APFS_Container\n/dev/disk28s1\tApple_APFS_Volume    \t/private/tmp/drydock-c1a3-apfs-scratch/mnt-stage3",
+      "benign_write_unlink": true,
+      "directory_entries_after_write": []
+    }
+  ],
+  "cleanup": {
+    "ok": true,
+    "detached_mounts": [
+      "/private/tmp/drydock-c1a3-apfs-scratch/mnt-stage3",
+      "/private/tmp/drydock-c1a3-apfs-scratch/mnt-stage2",
+      "/private/tmp/drydock-c1a3-apfs-scratch/mnt-stage1"
+    ],
+    "unlinked_images": [
+      "/tmp/drydock-c1a3-apfs-scratch/c1a3-stage3.dmg",
+      "/tmp/drydock-c1a3-apfs-scratch/c1a3-stage2.dmg",
+      "/tmp/drydock-c1a3-apfs-scratch/c1a3-stage1.dmg"
+    ],
+    "preserved_images": [],
+    "removed_mount_dirs": [
+      "/tmp/drydock-c1a3-apfs-scratch/mnt-stage3",
+      "/tmp/drydock-c1a3-apfs-scratch/mnt-stage2",
+      "/tmp/drydock-c1a3-apfs-scratch/mnt-stage1"
+    ],
+    "unresolved_mounts": [],
+    "scratch_root_absent": true,
+    "mounts_commands_ok": true,
+    "mounts_restored_identical": true,
+    "attachments_commands_ok": true,
+    "attachments_restored_identical": true,
+    "outstanding_obligations": [],
+    "errors": []
+  }
+}

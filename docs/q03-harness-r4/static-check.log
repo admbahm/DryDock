@@ -1,0 +1,15 @@
+[PASS] R1 preserved byte-for-byte (6c194d1621f7...)
+[PASS] R2 preserved byte-for-byte (6c14b5c95ad9...)
+[PASS] R3 preserved byte-for-byte (ef887994fb31...)
+[PASS] Python AST parse: launch.py
+[PASS] Python AST parse: checks.py
+[PASS] Python AST parse: runner.py
+[PASS] Python AST parse: reconcile.py
+[PASS] Go syntax parse (/opt/homebrew/bin/gofmt -e): overlay.go.txt
+[PASS] Go syntax parse (/opt/homebrew/bin/gofmt -e): hooks_uninstrumented.go.txt
+[PASS] Go syntax parse (/opt/homebrew/bin/gofmt -e): hooks_instrumented.go.txt
+[PASS] R3-01/R3-02/R3-03/R3-04/R2-01 source audit: zero hardcoded verification booleans, zero ContractRecord, separate dirs, real readback, Option B test present
+[PASS] 4-hook Option B open.go.patch --dry-run PASS (0 fuzz, 0 repo mutation)
+[PASS] JSON cases.json == matrix.json cross-check PASS (10 cmds, 173 cells, 37+9=46 snaps, 42 helpers, 18 copy-obs)
+[PASS] source.sha256 (23/23), candidate.sha256 (36/36), 4 Issue #1 files, clean tracked tree & empty index PASS
+[PASS] Markdown relative links PASS (0 broken across all R4 *.md)

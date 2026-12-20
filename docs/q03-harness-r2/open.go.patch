@@ -1,0 +1,49 @@
+--- a/internal/storage/open.go
++++ b/internal/storage/open.go
+@@ -52,6 +52,23 @@
+ 	faultHook FaultHook
+ }
+ 
++// Test-only Q03 qualification seams (Option 2 overlay). All nil by default.
++var (
++	q03HooksMu                 sync.RWMutex
++	q03HookAfterMainCopy       func(dbPath string)
++	q03HookAfterOwnerPreflight func(dbPath string)
++	q03HookAfterOwnerAcquire   func(dbPath string)
++)
++
++func invokeQ03Hook(get func() func(string), dbPath string) {
++	q03HooksMu.RLock()
++	fn := get()
++	q03HooksMu.RUnlock()
++	if fn != nil {
++		fn(dbPath)
++	}
++}
++
+ // OpenOwned acquires exclusive controller ownership on dbPath and opens a
+ // writable Store fenced by that lease. It is the only open path that creates
+ // or initializes a ledger. Fails closed with ErrControllerOwned if another
+@@ -63,10 +80,12 @@
+ 	if err := preflightSchema(ctx, dbPath); err != nil {
+ 		return nil, err
+ 	}
++	invokeQ03Hook(func() func(string) { return q03HookAfterOwnerPreflight }, dbPath)
+ 	lease, err := AcquireControllerOwnership(dbPath, ownerID)
+ 	if err != nil {
+ 		return nil, err
+ 	}
++	invokeQ03Hook(func() func(string) { return q03HookAfterOwnerAcquire }, dbPath)
+ 	s, err := openInternal(ctx, dbPath, false, lease, true)
+ 	if err != nil {
+ 		_ = lease.Release()
+@@ -566,6 +585,9 @@
+ 		if closeErr != nil {
+ 			return closeErr
+ 		}
++		if suffix == "" {
++			invokeQ03Hook(func() func(string) { return q03HookAfterMainCopy }, path)
++		}
+ 	}
+ 	db, err := sql.Open("sqlite", tmp)
+ 	if err != nil {

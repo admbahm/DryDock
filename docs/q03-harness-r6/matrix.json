@@ -1,0 +1,132 @@
+{
+  "schema_version": "q03-matrix-r6",
+  "execution_authorized": false,
+  "candidate": "ecfc0e5004d780156f4c25be1798c59a1641cd08",
+  "go_version": "go1.24.5",
+  "offline_env": {
+    "GOPROXY": "off",
+    "GOSUMDB": "off",
+    "CGO_ENABLED": "0"
+  },
+  "deadlines_sec": {
+    "go_test_internal": 180,
+    "outer_command": 195,
+    "helper_process": 55,
+    "row_e_child": 60
+  },
+  "binaries": {
+    "uninstrumented": {
+      "name": "storage.uninstrumented.test",
+      "open_go_sha256": "b05e4f12efe6ddb1447e642f1ad9807e3007b657f8e7cf346f2af95570ddefa8",
+      "hooks_file": "hooks_uninstrumented.go.txt",
+      "overlay_file": "overlay.go.txt"
+    },
+    "instrumented": {
+      "name": "storage.instrumented.test",
+      "open_go_sha256": "eb258e5f744a4fd9b3b7bfe4c492b843c7626a708d4f7f2bbc0b794a64a56fb8",
+      "patch_file": "open.go.patch",
+      "hooks_file": "hooks_instrumented.go.txt",
+      "overlay_file": "overlay.go.txt"
+    }
+  },
+  "commands": [
+    {
+      "id": "REG1",
+      "binary": "uninstrumented",
+      "instrumented": false,
+      "hooks_nil": false,
+      "run": "^Test002UnsupportedEvidence$"
+    },
+    {
+      "id": "REG2",
+      "binary": "uninstrumented",
+      "instrumented": false,
+      "hooks_nil": false,
+      "run": "^Test002ProbeSchemaV1Rejected$"
+    },
+    {
+      "id": "ROW_A",
+      "binary": "uninstrumented",
+      "instrumented": false,
+      "hooks_nil": false,
+      "run": "^TestQ03RowAPositiveControls$"
+    },
+    {
+      "id": "ROW_A_PARITY",
+      "binary": "instrumented",
+      "instrumented": true,
+      "hooks_nil": true,
+      "run": "^TestQ03RowAPositiveControls$"
+    },
+    {
+      "id": "ROW_B",
+      "binary": "uninstrumented",
+      "instrumented": false,
+      "hooks_nil": false,
+      "run": "^TestQ03RowBStableRejection$"
+    },
+    {
+      "id": "ROW_C",
+      "binary": "instrumented",
+      "instrumented": true,
+      "hooks_nil": false,
+      "run": "^TestQ03RowCWALTransitions$"
+    },
+    {
+      "id": "ROW_D_OBS",
+      "binary": "uninstrumented",
+      "instrumented": false,
+      "hooks_nil": false,
+      "run": "^TestQ03RowDValidationToOpenObserver$"
+    },
+    {
+      "id": "ROW_D_OWN",
+      "binary": "instrumented",
+      "instrumented": true,
+      "hooks_nil": false,
+      "run": "^TestQ03RowDValidationToOpenOwner$"
+    },
+    {
+      "id": "ROW_E",
+      "binary": "uninstrumented",
+      "instrumented": false,
+      "hooks_nil": false,
+      "isolated_tmpdir_child": true,
+      "run": "^TestQ03RowEScratchExhaustion$"
+    },
+    {
+      "id": "ROW_E_COPY_OBS",
+      "binary": "instrumented",
+      "instrumented": true,
+      "hooks_nil": false,
+      "isolated_tmpdir_child": true,
+      "run": "^TestQ03RowECopyObservation$"
+    }
+  ],
+  "platforms": {
+    "macos": {
+      "goos": "darwin",
+      "goarch": "arm64",
+      "fs": "apfs",
+      "min_host_free_bytes": 2147483648,
+      "cap_image_max_bytes": 16777216
+    },
+    "linux": {
+      "goos": "linux",
+      "goarch": "amd64",
+      "fs": "ext4",
+      "min_host_free_bytes": 2147483648,
+      "min_free_inodes": 100000,
+      "cap_image_max_bytes": 16777216
+    }
+  },
+  "calibration_policy": {
+    "three_distinct_non_host_devices_required": true,
+    "serial_recalibration_allowed": false,
+    "min_main_bytes": 262144,
+    "min_wal_bytes": 262144,
+    "max_cap_bytes": 16777216,
+    "min_host_free_bytes": 2147483648,
+    "max_size_tolerance_bytes": 65536
+  }
+}

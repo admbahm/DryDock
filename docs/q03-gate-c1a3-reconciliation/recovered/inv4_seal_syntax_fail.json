@@ -1,0 +1,45 @@
+{
+  "transcript_source": "/Users/adam/.gemini/antigravity/brain/8fc5e25d-9a86-4bd7-b76e-029470337ce2/.system_generated/logs/transcript_full.jsonl",
+  "failed_invocation_request_line": 1483,
+  "failed_invocation_response_line": 1486,
+  "failed_invocation_request": {
+    "step_index": 1482,
+    "created_at": "2026-12-20T12:24:48Z",
+    "tool_calls": [
+      {
+        "id": null,
+        "name": "run_command",
+        "arguments": null
+      }
+    ]
+  },
+  "failed_invocation_response": {
+    "step_index": 1485,
+    "type": "GENERIC",
+    "status": "DONE",
+    "exit_code": 1,
+    "created_at": "2026-12-20T12:24:59Z",
+    "content": "Created At: 2026-12-20T07:24:59-05:00\nCompleted At: 2026-12-20T07:25:00-05:00\nCommand exited with code 1.\n\nThere were sandbox errors that may or may not be related to the failure. If you think the failure is because of running in the sandbox, you can run the command again with `BypassSandbox` set to true to request explicit user permission.\n\nCommand output:\n  File \"<string>\", line 64\r\n    print(f\"FIXTURE_SIZES_SHA256={sha256_file(C1A3 / \\\"measurement/fixture-sizes.json\\\")}\")\r\n                                                      ^\r\nSyntaxError: unexpected character after line continuation character\r\n"
+  },
+  "subsequent_invocation_request_line": 1487,
+  "subsequent_invocation_response_line": 1488,
+  "subsequent_invocation_request": {
+    "step_index": 1486,
+    "created_at": "2026-12-20T12:25:00Z",
+    "tool_calls": [
+      {
+        "id": null,
+        "name": "run_command",
+        "arguments": null
+      }
+    ]
+  },
+  "subsequent_invocation_response": {
+    "step_index": 1487,
+    "type": "GENERIC",
+    "status": "DONE",
+    "exit_code": 0,
+    "created_at": "2026-12-20T12:25:08Z",
+    "content": "Created At: 2026-12-20T07:25:08-05:00\nCompleted At: 2026-12-20T07:25:09-05:00\nCommand exited with code 0.\n\nCommand output:\nENTRIES=21\r\nFROZEN_MANIFEST_SHA256=4eb9e7b88c9fde58ecf4f2ea0fd798f23928920734e62be5ec0c4c5d6f123316\r\nPOST_SEAL_SHA256=99819dde0cc1b632ae2d477b83fe86deaa51b79e72f5084fb38f7d70b26beed0\r\nFIXTURE_SIZES_SHA256=67d2a514f03b9a89cd8b74138bbe627711d19af16d4c1048d23c8ad14943bdfd\r\nMEAS_PROV_SHA256=a912b51baaa2b9631f2ea732d3815de3071b3773952df6aef1b798d923988b28\r\nBUILD_PROV_SHA256=8bf5c35022a29b5d3b4cf015554e2b4de47a4f874c262eec5faaa8e8a64b2eb2\r\nCAP_JSON_SHA256=9706f913f4e46de895cc3352bd447009f968cb4728e191a42069cb16a78c85b1\r\nCAL_FEAS_SHA256=3fa7358b7050363152b0532523c40dad7a0dab966e4748d5c140964cc6229937\r\n"
+  }
+}

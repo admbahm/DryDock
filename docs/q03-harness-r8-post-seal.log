@@ -1,0 +1,2 @@
+[2026-12-20T11:10:22.311014+00:00] FV-13 START: external post-seal verification of docs/q03-harness-r8/frozen.sha256
+[2026-12-20T11:10:22.312509+00:00] FV-13 PASS: frozen.sha256=96ffc0249f91ab07707d5aa3584f5530bea50412d4ef5af557857a3dd6e4c8ed entries=31/31 verified, 0 __pycache__, R1-R7 untouched

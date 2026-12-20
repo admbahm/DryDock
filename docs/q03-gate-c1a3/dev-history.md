@@ -1,0 +1,10 @@
+# Gate C1-A3 Phase A Development History
+
+1. **Initial Status Check (Section 1):** Verified clean tracked working tree at `HEAD = 37ccbc10780270beb38ca3d45d57a69fd0fbe2d4` (`feat/i2-persistent-control-plane`), absence of `docs/q03-gate-c1a3/` and `/tmp/drydock-c1a3*`, confirming no prior C1-A3 formal attempt had occurred.
+2. **Platform Documentation Inspection (`C1A2-01`):** Inspected macOS `STATVFS(3)`, `STATFS(2)`, and `go doc syscall.Statfs_t` to verify exact field semantics (`statvfs.f_frsize` = `statfs.f_bsize` = fundamental allocation unit `4096`; `statvfs.f_bsize` = `statfs.f_iosize` = preferred I/O transfer length `2097152`).
+3. **Draft Implementation:** Authored `preflight.py` (`C1A2-02`, `C1A2-05`), `zz_q03_measure_test.go.txt` (`C1A2-03`), `apfs_capability_procedure.py` (`C1A2-04`), and `tests/test_c1a3_components.py` (30 test methods across Section 7A–D).
+4. **Draft Unit-Test Failure & Correction (Preserved Truthfully):**
+   - **Run 1:** 29/30 passed; `test_7B_05_approval_record_outside_intended_operational_scope_rejected` failed because `_has_symlink_component(p, op_root)` ran *before* checking whether `p.resolve()` was inside `op_root.resolve()`. On macOS, walking ancestors of a path outside `op_root` under `/var/folders/...` encountered the system `/var -> /private/var` symlink and reported `unexpected symlink` instead of `resolves outside approved operational scope`.
+   - **Fix:** Reordered checks in `validate_path_isolation` (`named_dirs` loop and `check_file_artifact`) so operational-scope containment (`p.resolve()` inside `op_root.resolve()`) is evaluated before `_has_symlink_component(p, op_root)`.
+   - **Run 2:** 30/30 test methods passed (0 failures, 0 errors, 0 skips) in 0.135s; `/opt/homebrew/bin/gofmt -e docs/q03-gate-c1a3/zz_q03_measure_test.go.txt` passed with exit code `0`.
+5. **Phase A Freeze:** Froze `preflight.py`, `zz_q03_measure_test.go.txt`, `apfs_capability_procedure.py`, and `tests/test_c1a3_components.py` in `phase-a-freeze.json` prior to formal Phase B execution.

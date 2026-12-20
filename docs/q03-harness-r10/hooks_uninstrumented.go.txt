@@ -1,0 +1,19 @@
+// Inert Gate B R4 test-only overlay: materialized as zz_q03_hooks_test.go ONLY in
+// the uninstrumented disposable build (storage.uninstrumented.test).
+package storage
+
+import "testing"
+
+func q03HooksAvailable() bool { return false }
+
+func q03SetHooks(
+	t *testing.T,
+	afterMainCopy, afterOwnerPreflight, afterOwnerAcquire func(string),
+	copyResult func(dbPath, suffix string, copied int64, err error),
+) func() {
+	t.Helper()
+	if afterMainCopy != nil || afterOwnerPreflight != nil || afterOwnerAcquire != nil || copyResult != nil {
+		t.Fatal("Q03_VERDICT=INCONCLUSIVE Q03 instrumentation hooks requested on uninstrumented binary")
+	}
+	return func() {}
+}

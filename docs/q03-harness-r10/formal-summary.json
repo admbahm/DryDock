@@ -1,0 +1,26 @@
+{
+  "completed_utc": "2026-12-20T12:47:29.334983+00:00",
+  "verdict": "PASS",
+  "stop_reason": null,
+  "checks": {
+    "FV-01_py_compile": {
+      "ok": true,
+      "files_checked": 14,
+      "errors": []
+    },
+    "FV-02_unit_and_property_tests": {
+      "ok": true,
+      "exit": 0
+    },
+    "FV-03_compile_inheritance": {
+      "ok": true,
+      "checked": 9,
+      "mismatches": 0
+    },
+    "FV-04_historical_preservation": {
+      "ok": true,
+      "total": 1011,
+      "mismatches": 0
+    }
+  }
+}

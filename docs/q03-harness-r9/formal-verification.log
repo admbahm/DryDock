@@ -1,0 +1,13 @@
+[2026-12-20T11:35:40.680699+00:00] FV-01 PASS: branch=feat/i2-persistent-control-plane HEAD=37ccbc10780270beb38ca3d45d57a69fd0fbe2d4 candidate_ancestor=True tracked_clean=True staged_clean=True
+[2026-12-20T11:35:40.689137+00:00] FV-02 PASS: R1-R8 frozen manifests, memberships, entries, and R8 external post-seal verified
+[2026-12-20T11:35:40.689300+00:00] FV-03 PASS: Attempt 001 and Attempt 002 manifests, post-seal logs, and procedure verified
+[2026-12-20T11:35:40.699284+00:00] FV-04 PASS: 4 unrelated Issue #1 files verified against machine-read preserve.sha256 (d4e8791b...)
+[2026-12-20T11:35:40.725328+00:00] FV-05 PASS: All 28 historical manifests and all 614 individual entries verified (1 documented filename mapping)
+[2026-12-20T11:35:41.235008+00:00] FV-06 PASS: source.sha256 (23/23 vs ecfc0e5) and candidate.sha256 (36/36 vs 37ccbc10) verified
+[2026-12-20T11:35:41.235659+00:00] FV-07 PASS: All 4 compiled Go/patch inputs and 7 unchanged spec/pin/module files verified byte-for-byte equal to R8
+[2026-12-20T11:35:41.236158+00:00] FV-08 PASS: cases.json == matrix.json PASS (173 cells, 102 denials, 44 helpers, 46 snapshots)
+[2026-12-20T11:35:41.256816+00:00] FV-09 PASS: 11/11 Python files parsed cleanly via ast.parse
+[2026-12-20T11:35:41.290620+00:00] FV-10 PASS: All 131 R8 test methods preserved intact + 35 new R9 methods = 166 total
+[2026-12-20T11:35:42.627346+00:00] FV-11 PASS: 166 test methods (181 behavioral cases) PASS, 0 failed, 0 errors, 0 skipped, rc=0, 0 __pycache__
+[2026-12-20T11:35:42.627956+00:00] FV-12 PASS: 0 broken Markdown links across docs/q03-harness-r9/*.md
+[2026-12-20T11:35:42.628317+00:00] FV-13 PASS: All 13 pre-seal formal verification steps (FV-01..FV-13) PASS; sealing frozen.sha256 (33 entries)
