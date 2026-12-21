@@ -24,6 +24,12 @@ A stronger sentence is never worth weakening the truth.
 The following contract is mandatory. `$truthful-engineering`, when available, is
 supplementary; compliance does not depend on that skill being installed.
 
+### The Decision Test
+
+> What decision will the resulting evidence allow me to make that I couldn’t make before?
+
+If there is no clear answer, the activity has not earned its complexity. Simplify or omit redundant work without weakening required verification or acceptance criteria.
+
 ### Before changing the system
 
 - State the objective and the observable behavior that should change.
